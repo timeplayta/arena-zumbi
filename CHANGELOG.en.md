@@ -4,6 +4,7 @@
 - When buying a token, the game asks if you are 18 or older.
 - 18 or older: tokens can be bought with any coins, including ZCoin.
 - Under 18: buying with ZCoin is refused; tokens can only be bought with coins earned by playing.
+- When you are signed in, your answer is saved to your account.
 
 ## Tokens with any coins (11/29/2026)
 - Box tokens can now be bought with any coins, including coins from the store.

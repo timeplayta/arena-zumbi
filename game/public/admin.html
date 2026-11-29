@@ -30,6 +30,7 @@ td.ok { color: var(--ok); } td.bad { color: var(--bad); }
 td.n { text-align: right; font-variant-numeric: tabular-nums; color: var(--amber); }
 tr.pick { cursor: pointer; } tr.pick:hover td { background: #241c15; }
 .small { color: var(--muted); font-size: 13px; }
+td.age { font-weight: 600; white-space: nowrap; } td.age.maior { color: #4ddc84; } td.age.menor { color: #ff6b5b; } td.age.none { color: var(--muted); font-weight: 400; }
 [hidden] { display: none !important; }
 .top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
 </style></head><body><main>
@@ -60,7 +61,7 @@ tr.pick { cursor: pointer; } tr.pick:hover td { background: #241c15; }
   <section class="card">
     <div class="top"><h2>Contas</h2><button class="ghost" id="reload" type="button">Atualizar</button></div>
     <input id="search" placeholder="Procurar conta por nome ou id..." autocomplete="off" style="margin-bottom:10px">
-    <table><thead><tr><th>Nome</th><th style="text-align:right">Moedas</th><th>Criada</th></tr></thead><tbody id="list"></tbody></table>
+    <table><thead><tr><th>Nome</th><th style="text-align:right">Moedas</th><th>Idade (fichas)</th><th>Criada</th></tr></thead><tbody id="list"></tbody></table>
     <p class="small" id="count"></p>
   </section>
 
@@ -103,7 +104,10 @@ function renderList() {
   for (const a of rows) {
     const tr = document.createElement("tr"); tr.className = "pick"; tr.title = "Usar esta conta";
     const td = (t, c) => { const e = document.createElement("td"); e.textContent = t; if (c) e.className = c; tr.appendChild(e); };
-    td(a.name); if (a.id) { const s = document.createElement("div"); s.className = "small"; s.textContent = "ID #" + a.id; tr.lastChild.appendChild(s); } td(fmt(a.coins) + (a.pending ? " (+" + fmt(a.pending) + " a entregar)" : ""), "n"); td(day(a.created));
+    td(a.name); if (a.id) { const s = document.createElement("div"); s.className = "small"; s.textContent = "ID #" + a.id; tr.lastChild.appendChild(s); } td(fmt(a.coins) + (a.pending ? " (+" + fmt(a.pending) + " a entregar)" : ""), "n");
+    td(a.age === "maior" ? "Maior de 18" : a.age === "menor" ? "Menor de 18" : "Não respondeu", "age " + (a.age || "none"));
+    if (a.age) { const s = document.createElement("div"); s.className = "small"; s.textContent = (a.ageMix ? "Já respondeu diferente · " : "") + "em " + day(a.ageAt); tr.lastChild.appendChild(s); }
+    td(day(a.created));
     tr.addEventListener("click", () => { $("name").value = a.name; $("coins").focus(); });
     $("list").appendChild(tr);
   }

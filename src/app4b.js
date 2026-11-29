@@ -30,7 +30,7 @@
   const CONS_MAX = 5;
 
   // ---------------- carteira ----------------
-  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, v: 2, fichas: 1, pity: 0 });
+  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, v: 2, fichas: 1, pity: 0, age: "", ageAt: 0, ageMix: false });
   const wallet = newWallet();
   const int = (v, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
   function loadWallet() {
@@ -39,7 +39,8 @@
       if (!o || typeof o !== "object") return;
       wallet.coins = int(o.coins, 0, 9999999); wallet.total = int(o.total, 0, 99999999); wallet.runs = int(o.runs, 0, 999999);
       wallet.earned = Math.min(wallet.coins, int(o.earned, 0, 9999999));   // moedas ganhas jogando (as compradas não abrem caixa)
-      wallet.fichas = int(o.fichas, 0, 9999) + int(o.freeBox, 0, 1); wallet.pity = int(o.pity, 0, 99);   // fichas da caixa (a caixa grátis antiga vira 1 ficha); caixas seguidas sem arma
+      wallet.fichas = int(o.fichas, 0, 9999) + int(o.freeBox, 0, 1); wallet.pity = int(o.pity, 0, 99);
+      wallet.age = o.age === "maior" || o.age === "menor" ? o.age : ""; wallet.ageAt = int(o.ageAt, 0, 9e15); wallet.ageMix = o.ageMix === true;   // resposta "maior/menor de 18" (o painel do administrador mostra)   // fichas da caixa (a caixa grátis antiga vira 1 ficha); caixas seguidas sem arma
       for (const u of UPG) wallet.perks[u.k] = int(o.perks && o.perks[u.k], 0, u.p.length);
       for (const c of CONS) { wallet.stock[c.k] = int(o.stock && o.stock[c.k], 0, CONS_MAX); wallet.use[c.k] = !(o.use && o.use[c.k] === false); }
       if (o.own && typeof o.own === "object") for (const k in o.own) if (o.own[k] === true) wallet.own[k] = true;
@@ -390,7 +391,9 @@
     const t = e.target.closest("[data-age]"); if (!t) return;
     const a = t.getAttribute("data-age");
     if (a === "close") { $("ageOvl").hidden = true; return; }
-    const adult = a === "18";
+    const adult = a === "18", ans = adult ? "maior" : "menor";
+    if (wallet.age && wallet.age !== ans) wallet.ageMix = true;          // já respondeu diferente antes
+    wallet.age = ans; wallet.ageAt = Date.now(); saveWallet();
     if (buyFicha(adult)) { $("ageOvl").hidden = true; updateWho(); renderStore(); return; }
     const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false;
     m.innerHTML = adult ? "<p>Moedas insuficientes: cada ficha custa 5.000 moedas.</p>" :

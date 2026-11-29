@@ -4,6 +4,7 @@
 - Al comprar una ficha, el juego pregunta si eres mayor de 18 años.
 - Mayor de 18: la ficha se puede comprar con cualquier moneda, incluido ZCoin.
 - Menor de 18: la compra con ZCoin se rechaza; la ficha solo se compra con monedas ganadas jugando.
+- Con la cuenta conectada, la respuesta queda registrada en tu cuenta.
 
 ## Fichas con cualquier moneda (29/11/2026)
 - Las fichas de la caja ahora se pueden comprar con cualquier moneda, incluidas las de la tienda.

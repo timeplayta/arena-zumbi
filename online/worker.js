@@ -275,7 +275,8 @@ export class Accounts {
     if (cmd === "check") return J({ ok: true });
     if (cmd === "list") {
       const all = await this.st.list({ prefix: "u:" }), out = [];
-      for (const [, u] of all) { const w = walletOf(u); out.push({ name: u.name, id: u.id || "", coins: (Number(w.coins) || 0) + (Number(u.credit) || 0), pending: Number(u.credit) || 0, created: u.created || 0, saved: u.saved || 0 }); }
+      for (const [, u] of all) { const w = walletOf(u); out.push({ name: u.name, id: u.id || "", coins: (Number(w.coins) || 0) + (Number(u.credit) || 0), pending: Number(u.credit) || 0, created: u.created || 0, saved: u.saved || 0,
+        age: w.age === "maior" || w.age === "menor" ? w.age : "", ageAt: Number(w.ageAt) || 0, ageMix: w.ageMix === true }); }
       out.sort((a, b) => b.created - a.created);
       return J({ accounts: out });
     }
