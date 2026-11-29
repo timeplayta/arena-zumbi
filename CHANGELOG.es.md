@@ -1,5 +1,12 @@
 # Novedades — Arena Zumbi
 
+## Caja de recompensa (29/11/2026)
+- Nueva caja en la Tienda: cuesta 10.000 monedas ganadas jugando y sortea 500 monedas (26%), 1.000 monedas (22%), 2.500 monedas (17%), una skin de arma (25%) o un arma (10%).
+- Solo las monedas ganadas en partidas abren cajas. Las monedas compradas siguen sirviendo para el resto de la tienda.
+- Las skins y armas de la caja siempre son nuevas para ti. Si ya tienes todo del tipo sorteado, recibes monedas.
+- 3 skins que solo salen en la caja: Lava, Galaxia y Oro digital.
+- Las cuentas nuevas empiezan con el Fusil AX-4 y la P45 Marshal; las demás armas salen de la caja. Quienes ya jugaban conservan todas sus armas.
+
 ## 6 armas nuevas y skins por arma (29/11/2026)
 - En la tienda: Kalash K-47 (4.000), Kalash Corta K-74U (3.000), Cuervo B-24 bullpup (6.000), Mosca PDW-7 (3.500), Aguijón G-18 automática (2.500) y Águila .50 (4.000).
 - Cada arma nueva tiene atributos, sonido de disparo y modelo propios, con cargador o corredera que se mueven.

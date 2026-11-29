@@ -123,7 +123,7 @@
     $("wlist").innerHTML = WEAPON_ORDER.map((id) => {
       const w = W[id], used = S.loadout.indexOf(id);
       return '<button type="button" class="wcard' + (S.loadout[slot] === id ? " on" : "") + '" data-weapon="' + id + '"><b>' + esc(w.name) + "</b><span>" + esc(w.cls) + "</span>" +
-        (!ownsWeapon(id) ? "<em>Na loja · ver</em>" : used >= 0 && used !== slot ? "<em>" + (used ? "Secundária" : "Primária") + "</em>" : "") + "</button>";
+        (!ownsWeapon(id) ? "<em>Na caixa · ver</em>" : used >= 0 && used !== slot ? "<em>" + (used ? "Secundária" : "Primária") + "</em>" : "") + "</button>";
     }).join("");
     const id = S.loadout[slot], w = W[id], at = attOf(id);
     $("winfo").innerHTML = '<h4>' + esc(w.name) + '</h4><div class="cls">' + esc(w.cls) + "</div><p>" + esc(w.desc) + "</p>";

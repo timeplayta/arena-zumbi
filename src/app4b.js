@@ -21,7 +21,6 @@
     { k: "ammoPack", n: "Mochila dupla", d: "Dobra a munição de reserva (e o limite) durante a partida.", p: 150 },
     { k: "revive", n: "Segunda chance", d: "Se você morrer, o mapa aparece com os zumbis em vermelho: clique duas vezes onde quer reviver. Volta com a vida CHEIA e 4 s invencível. Só gasta se você reviver.", p: 700 },
   ];
-  const GUN_PRICE = { revolver: 5000, titan: 10000, g18: 2500, deagle: 4000, pdw: 3500, k74: 3000, ak47: 4000, bull: 6000 };
   const MELEE = {
     knife: { n: "Faca de combate", d: "A de sempre. Rápida e discreta.", price: 0, stats: { dmg: 55, range: 1.9, cd: 0.75, knock: 6 } },
     machete: { n: "Facão", d: "Mais dano e golpe rápido.", price: 300, stats: { dmg: 75, range: 1.95, cd: 0.6, knock: 6 } },
@@ -31,7 +30,7 @@
   const CONS_MAX = 5;
 
   // ---------------- carteira ----------------
-  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0 });
+  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, v: 2 });
   const wallet = newWallet();
   const int = (v, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
   function loadWallet() {
@@ -39,15 +38,21 @@
       const o = JSON.parse(localStorage.getItem(WALLET_KEY) || "null");
       if (!o || typeof o !== "object") return;
       wallet.coins = int(o.coins, 0, 9999999); wallet.total = int(o.total, 0, 99999999); wallet.runs = int(o.runs, 0, 999999);
+      wallet.earned = Math.min(wallet.coins, int(o.earned, 0, 9999999));   // moedas ganhas jogando (as compradas não abrem caixa)
       for (const u of UPG) wallet.perks[u.k] = int(o.perks && o.perks[u.k], 0, u.p.length);
       for (const c of CONS) { wallet.stock[c.k] = int(o.stock && o.stock[c.k], 0, CONS_MAX); wallet.use[c.k] = !(o.use && o.use[c.k] === false); }
       if (o.own && typeof o.own === "object") for (const k in o.own) if (o.own[k] === true) wallet.own[k] = true;
+      // conta de antes das caixas (sem v): Vespa, Brutus e Falcão eram liberadas para todos, então continuam com quem já jogava
+      if (!(o.v >= 2)) for (const k of ["smg", "brutus", "falcao"]) wallet.own["w_" + k] = true;
+      wallet.v = 2;
       if (MELEE[o.melee]) wallet.melee = o.melee;
     } catch (e) {}
   }
   function saveWalletLocal() { try { localStorage.setItem(WALLET_KEY, JSON.stringify(wallet)); } catch (e) {} }
   function saveWallet() { saveWalletLocal(); pushWallet(); }        // aparelho + conta online
-  const ownsWeapon = (id) => !W[id].shop || !!wallet.own["w_" + id];
+  // contas novas começam só com o Fuzil AX-4 e a P45; as outras armas saem da caixa de recompensa
+  const STARTER = ["ax4", "p45"];
+  const ownsWeapon = (id) => STARTER.indexOf(id) >= 0 || !!wallet.own["w_" + id];
   const ownsCamo = (k) => !CAMOS[k].prem || !!wallet.own["c_" + k];
   // skin da arma: a escolhida para ela no Arsenal, ou a pintura geral (Personalizar)
   const skinOf = (id) => { const k = S.skins && S.skins[id]; return k && CAMOS[k] && ownsCamo(k) ? k : S.camo; };
@@ -102,6 +107,7 @@
   // moedas enviadas pelo administrador: chegam em até 1 minuto com o jogo aberto
   function gotCredit(c) {
     wallet.coins = Math.max(0, Math.min(9999999, wallet.coins + c)); if (c > 0) wallet.total += c;
+    wallet.earned = Math.min(wallet.earned, wallet.coins);
     saveWalletLocal(); try { updateWho(); renderStore(); } catch (e) {}
     setTimeout(() => { try { feedLine((c > 0 ? "+" : "") + c.toLocaleString("pt-BR") + " MOEDAS NA SUA CONTA", c > 0); } catch (e) {} }, 300);
   }
@@ -243,7 +249,7 @@
   const coin = (n) => '<span class="coin">' + n + "</span>";
   function spend(price) {
     if (wallet.coins < price) { Snd.init(); Snd.play("deny", 0.7); return false; }
-    wallet.coins -= price; saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
+    wallet.coins -= price; wallet.earned = Math.min(wallet.earned, wallet.coins); saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
   }
   function renderStore() {
     const c = wallet.coins;
@@ -259,17 +265,18 @@
         (n > 0 ? '<button type="button" class="buy alt" data-buy="use:' + u.k + '">' + (on ? "Usar: sim" : "Usar: não") + "</button>" : "") + '</div><div class="meta">' + coin(u.p) +
         '<button type="button" class="buy" data-buy="cons:' + u.k + '"' + (c < u.p || n >= CONS_MAX ? " disabled" : "") + ">Comprar</button></div></div>";
     }).join("");
-    $("shopGuns").innerHTML = WEAPON_ORDER.filter((id) => W[id].shop).map((id) => {
-      const w = W[id], own = ownsWeapon(id), price = GUN_PRICE[id];
+    $("shopGuns").innerHTML = WEAPON_ORDER.filter((id) => STARTER.indexOf(id) < 0).map((id) => {      // armas não se compram: saem da caixa
+      const w = W[id], own = ownsWeapon(id);
       return '<div class="si' + (own ? " own" : "") + '"><b>' + esc(w.name) + '</b><span class="d">' + esc(w.cls) + ". " + esc(w.desc) + '</span><div class="meta">' +
-        (own ? '<span class="stk">COMPRADA</span><button type="button" class="buy alt" data-buy="arsenal">Ver no Arsenal</button>' : coin(price) + '<button type="button" class="buy" data-buy="gun:' + id + '"' + (c < price ? " disabled" : "") + ">Comprar</button>") + "</div></div>";
+        (own ? '<span class="stk">NO ARSENAL</span><button type="button" class="buy alt" data-buy="arsenal">Ver no Arsenal</button>' : '<span class="stk">SÓ NA CAIXA</span>') + "</div></div>";
     }).join("");
     $("shopMelee").innerHTML = Object.keys(MELEE).map((k) => {
       const m = MELEE[k], own = ownsMelee(k), eq = wallet.melee === k;
       return '<div class="si' + (eq ? " eq" : own ? " own" : "") + '"><b>' + esc(m.n) + '</b><span class="d">' + esc(m.d) + " Dano " + m.stats.dmg + " · alcance " + m.stats.range.toFixed(1) + " m · " + (1 / m.stats.cd).toFixed(1) + " golpes/s.</span><div class=\"meta\">" +
         (eq ? '<span class="stk">EQUIPADA</span>' : own ? '<button type="button" class="buy" data-buy="eqm:' + k + '">Equipar</button>' : coin(m.price) + '<button type="button" class="buy" data-buy="melee:' + k + '"' + (c < m.price ? " disabled" : "") + ">Comprar</button>") + "</div></div>";
     }).join("");
-    $("shopSkins").innerHTML = Object.keys(CAMOS).filter((k) => CAMOS[k].prem).map((k) => {
+    renderBox();
+    $("shopSkins").innerHTML = Object.keys(CAMOS).filter((k) => CAMOS[k].prem && !CAMOS[k].box).map((k) => {
       const m = CAMOS[k], own = ownsCamo(k), eq = S.camo === k;
       return '<div class="si' + (eq ? " eq" : own ? " own" : "") + '"><b>' + esc(m.n) + '</b><div class="sw3" style="background:linear-gradient(90deg,' + hexCss(m.c) + ',' + hexCss(m.c) + 'cc 55%,#0008)"></div><div class="meta">' +
         (eq ? '<span class="stk">EM USO</span>' : own ? '<button type="button" class="buy" data-buy="eqc:' + k + '">Usar</button>' : coin(m.price) + '<button type="button" class="buy" data-buy="camo:' + k + '"' + (c < m.price ? " disabled" : "") + ">Comprar</button>") + "</div></div>";
@@ -288,13 +295,80 @@
       const u = CONS.find((x) => x.k === key);
       if (u && wallet.stock[key] < CONS_MAX && spend(u.p)) wallet.stock[key]++;
     } else if (kind === "use") wallet.use[key] = !wallet.use[key];
-    else if (kind === "gun") { if (GUN_PRICE[key] && !ownsWeapon(key) && spend(GUN_PRICE[key])) wallet.own["w_" + key] = true; }
     else if (kind === "melee") { if (MELEE[key] && !ownsMelee(key) && spend(MELEE[key].price)) { wallet.own["m_" + key] = true; wallet.melee = key; } }
     else if (kind === "eqm") { if (ownsMelee(key)) wallet.melee = key; }
     else if (kind === "camo") { if (CAMOS[key] && !ownsCamo(key) && spend(CAMOS[key].price)) { wallet.own["c_" + key] = true; S.camo = key; vmKey = ""; saveSettings(); } }
     else if (kind === "eqc") { if (ownsCamo(key)) { S.camo = key; vmKey = ""; saveSettings(); } }
+    else if (kind === "box") { const res = openBox(); if (res) { updateWho(); showBox(res); } }
     saveWallet(); renderStore(); renderCustom();
   });
+
+  // ---------------- caixa de recompensa ----------------
+  // Só abre com moedas GANHAS jogando (wallet.earned): moedas compradas não entram no sorteio (ECA Digital, art. 20).
+  // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
+  const BOX_PRICE = 10000;
+  const BOX_ODDS = [
+    { k: "c500", n: "500 moedas", w: 26 }, { k: "c1000", n: "1.000 moedas", w: 22 }, { k: "c2500", n: "2.500 moedas", w: 17 },
+    { k: "skin", n: "Skin de arma", w: 25 }, { k: "gun", n: "Arma", w: 10 },
+  ];
+  const boxSkins = () => Object.keys(CAMOS).filter((k) => CAMOS[k].prem && !ownsCamo(k));
+  const boxGuns = () => WEAPON_ORDER.filter((id) => !ownsWeapon(id));
+  const boxPick = (a) => a[Math.floor(Math.random() * a.length)];
+  function rollBox() {
+    let r = Math.random() * BOX_ODDS.reduce((s, o) => s + o.w, 0), k = BOX_ODDS[0].k;
+    for (const o of BOX_ODDS) { if (r < o.w) { k = o.k; break; } r -= o.w; }
+    if (k === "skin") { const a = boxSkins(); return a.length ? { k: "skin", id: boxPick(a) } : { k: "coins", n: 2500, swap: "skin" }; }
+    if (k === "gun") { const a = boxGuns(); return a.length ? { k: "gun", id: boxPick(a) } : { k: "coins", n: 5000, swap: "gun" }; }
+    return { k: "coins", n: { c500: 500, c1000: 1000, c2500: 2500 }[k] };
+  }
+  function openBox() {
+    if (wallet.earned < BOX_PRICE) { Snd.init(); Snd.play("deny", 0.7); return null; }
+    const res = rollBox();
+    wallet.coins -= BOX_PRICE; wallet.earned -= BOX_PRICE;
+    if (res.k === "coins") { wallet.coins = Math.min(9999999, wallet.coins + res.n); wallet.earned = Math.min(wallet.coins, wallet.earned + res.n); }
+    else if (res.k === "skin") wallet.own["c_" + res.id] = true;
+    else if (res.k === "gun") wallet.own["w_" + res.id] = true;
+    wallet.boxes = (wallet.boxes || 0) + 1;
+    saveWallet();                                   // salva antes da animação: fechar a tela não muda o resultado
+    return res;
+  }
+  const boxTile = (r) => r.k === "skin" ? { cls: "sk", t: CAMOS[r.id].n, s: "Skin", bg: camoBg(r.id) }
+    : r.k === "gun" ? { cls: "gn", t: W[r.id].name, s: "Arma", bg: "" }
+    : { cls: r.n >= 2500 ? "c3" : r.n >= 1000 ? "c2" : "c1", t: r.n.toLocaleString("pt-BR"), s: "Moedas", bg: "" };
+  function fakeRoll() {                              // itens só de enfeite na roleta, com as mesmas chances
+    const o = boxPick(BOX_ODDS.flatMap((x) => Array(x.w).fill(x.k)));
+    if (o === "skin") return { k: "skin", id: boxPick(Object.keys(CAMOS).filter((k) => CAMOS[k].prem)) };
+    if (o === "gun") return { k: "gun", id: boxPick(WEAPON_ORDER.filter((id) => STARTER.indexOf(id) < 0)) };
+    return { k: "coins", n: { c500: 500, c1000: 1000, c2500: 2500 }[o] };
+  }
+  function renderBox() {
+    const e = wallet.earned, ok = e >= BOX_PRICE;
+    $("shopBox").innerHTML = '<div class="boxw"><div class="boxl"><div class="boxico"></div></div><div class="boxr">' +
+      '<div class="boxe"><span>Moedas ganhas jogando</span> <b>' + e.toLocaleString("pt-BR") + "</b></div>" +
+      '<p class="d">Só moedas ganhas nas partidas abrem caixas. Moedas compradas na loja não contam.</p>' +
+      '<div class="odds">' + BOX_ODDS.map((o) => '<span class="o-' + o.k + '"><i>' + o.w + "%</i> <em>" + o.n + "</em></span>").join("") + "</div>" +
+      '<div class="meta">' + coin(BOX_PRICE.toLocaleString("pt-BR")) + '<button type="button" class="buy" data-buy="box:1"' + (ok ? "" : " disabled") + ">Abrir caixa</button></div>" +
+      "</div></div>";
+  }
+  function showBox(res) {
+    const ov = $("boxOvl"), strip = $("boxStrip"), N = 44, WIN = 38, TW = 128;
+    const items = []; for (let i = 0; i < N; i++) items.push(i === WIN ? res : fakeRoll());
+    strip.innerHTML = items.map((r) => { const t = boxTile(r); return '<div class="bt ' + t.cls + '"' + (t.bg ? ' style="--bg:' + t.bg.replace(/"/g, "") + '"' : "") + '><i></i><b>' + esc(t.t) + "</b><span>" + t.s + "</span></div>"; }).join("");
+    $("boxRes").hidden = true; ov.hidden = false;
+    strip.style.transition = "none"; strip.style.transform = "translateX(0)";
+    const vw = strip.parentElement.clientWidth, x = -(WIN * TW + TW / 2 - vw / 2) + (Math.random() - 0.5) * TW * 0.6;
+    requestAnimationFrame(() => requestAnimationFrame(() => { strip.style.transition = "transform 4.6s cubic-bezier(.1,.65,.12,1)"; strip.style.transform = "translateX(" + x + "px)"; }));
+    Snd.init();
+    let ticks = 0; const tick = setInterval(() => { if (++ticks > 22) { clearInterval(tick); return; } Snd.play("pickup", 0.12, 1.6 + ticks * 0.02); }, 90 + ticks * 8);
+    setTimeout(() => {
+      const t = boxTile(res), r = $("boxRes");
+      r.className = "boxres " + t.cls;
+      r.innerHTML = "<span>" + (res.k === "coins" ? (res.swap ? "Você já tinha tudo desse tipo. Ganhou" : "Você ganhou") : res.k === "skin" ? "Skin nova" : "Arma nova") + "</span><b>" + esc(t.t) + (res.k === "coins" ? " <small>moedas</small>" : "") + "</b>" +
+        (res.k === "skin" ? "<p>Escolha a skin no Arsenal, em cada arma.</p>" : res.k === "gun" ? "<p>Já está no seu Arsenal.</p>" : "") + '<button type="button" class="buy" data-boxok>OK</button>';
+      r.hidden = false; Snd.play("buy", 0.9);
+    }, 4800);
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-boxok]")) { $("boxOvl").hidden = true; renderStore(); renderCustom(); } });
 
   // código secreto do dono do jogo: digite "moedas50k" fora das partidas para ganhar 50.000 moedas
   let secretBuf = "";
@@ -303,7 +377,7 @@
     secretBuf = (secretBuf + e.key.toLowerCase()).slice(-9);
     if (secretBuf === "moedas50k") {
       secretBuf = "";
-      wallet.coins = Math.min(9999999, wallet.coins + 50000); saveWallet(); updateWho(); renderStore(); renderCustom();
+      wallet.coins = Math.min(9999999, wallet.coins + 50000); wallet.earned = Math.min(wallet.coins, wallet.earned + 50000); saveWallet(); updateWho(); renderStore(); renderCustom();
       Snd.init(); Snd.play("buy", 0.8);
     }
   });
@@ -320,7 +394,7 @@
     if (!g || g.paid || g.time < 1) return 0;
     g.paid = true;
     const n = g.coins();
-    wallet.coins += n; wallet.total += n; wallet.runs += 1;
+    wallet.coins += n; wallet.total += n; wallet.runs += 1; wallet.earned = Math.min(wallet.coins, wallet.earned + n);
     if (used && used.indexOf("revive") >= 0 && g.revives > 0) wallet.stock.revive = Math.min(CONS_MAX, wallet.stock.revive + 1);   // segunda chance não usada volta pro estoque
     saveWallet(); updateWho();
     return n;

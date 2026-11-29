@@ -252,6 +252,47 @@ input[type="text"], input[type="password"], input[type="number"] { background: v
 .si .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--font-display); letter-spacing: 0.08em; font-size: 18px; color: var(--muted); }
 .pips { display: flex; gap: 4px; } .pips i { width: 16px; height: 6px; background: #0b0f16; border: 1px solid var(--line); } .pips i.on { background: var(--amber); border-color: var(--amber); }
 .si .sw3 { height: 26px; border: 1px solid var(--line); border-radius: 2px; }
+/* caixa de recompensa */
+.boxw { display: flex; gap: 14px; background: var(--surface-2); border: 1px solid var(--line); padding: 12px; border-radius: 2px; }
+.boxl { flex: 0 0 96px; display: flex; align-items: center; justify-content: center; }
+.boxico { width: 84px; height: 72px; border-radius: 4px; background: linear-gradient(160deg, #3a2f1a, #1d1a14 55%, #0f0e0c); border: 2px solid var(--amber); position: relative; box-shadow: 0 0 18px #ffb02033; }
+.boxico::before { content: ""; position: absolute; left: -2px; right: -2px; top: 20px; height: 8px; background: var(--amber); }
+.boxico::after { content: "?"; position: absolute; inset: 30px 0 0; text-align: center; font: 700 30px var(--font-display); color: var(--amber); }
+.boxr { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.boxe { font-family: var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; font-size: 15px; color: var(--muted); }
+.boxe b { color: #fff; font-size: 22px; margin-left: 6px; }
+.boxr .d { font-size: 13px; color: var(--muted); margin: 0; }
+.odds { display: flex; flex-wrap: wrap; gap: 6px; }
+.odds span { font-size: 13px; padding: 3px 8px; border: 1px solid var(--line); border-left-width: 3px; border-radius: 2px; }
+.odds i { font-style: normal; font-weight: 700; }
+.odds em { font-style: normal; color: var(--muted); }
+.odds .o-c500 { border-left-color: #8a9099; } .odds .o-c1000 { border-left-color: #4b8fe0; } .odds .o-c2500 { border-left-color: #3fc1d0; }
+.odds .o-skin { border-left-color: #b65cf0; } .odds .o-gun { border-left-color: #ffb020; }
+.boxr .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.boxovl { position: fixed; inset: 0; z-index: 9000; background: #000c; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.boxovl[hidden] { display: none; }
+.boxpanel { width: min(820px, 100%); background: #14161a; border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.boxpanel h3 { margin: 0; align-self: flex-start; }
+.reel { position: relative; width: 100%; height: 140px; overflow: hidden; background: #0b0c0e; border: 1px solid var(--line); }
+.reel .strip { display: flex; height: 100%; will-change: transform; }
+.reel .mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+.bt { flex: 0 0 120px; margin: 10px 4px; background: #1a1c21; border-bottom: 4px solid #8a9099; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; text-align: center; box-sizing: border-box; }
+.bt i { width: 64px; height: 34px; border-radius: 2px; background: var(--bg, #2a2c32); }
+.bt b { font-family: var(--font-display); font-size: 15px; letter-spacing: 0.04em; line-height: 1.05; }
+.bt span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.bt.c1 i { background: radial-gradient(circle, #c9ced6 30%, #6b7078 70%); border-radius: 50%; width: 34px; } .bt.c1 { border-bottom-color: #8a9099; }
+.bt.c2 i { background: radial-gradient(circle, #9cc4ff 30%, #3b6fb6 70%); border-radius: 50%; width: 34px; } .bt.c2 { border-bottom-color: #4b8fe0; }
+.bt.c3 i { background: radial-gradient(circle, #9ff1f8 30%, #2a9aa6 70%); border-radius: 50%; width: 34px; } .bt.c3 { border-bottom-color: #3fc1d0; }
+.bt.sk { border-bottom-color: #b65cf0; } .bt.gn { border-bottom-color: #ffb020; background: linear-gradient(180deg, #2a2312, #1a1c21); }
+.bt.gn i { background: linear-gradient(#ffb020, #ffb020) 10% 20%/80% 35% no-repeat, linear-gradient(#ffb020, #ffb020) 25% 100%/14% 60% no-repeat; }
+.boxres { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.boxres[hidden] { display: none; }
+.boxres span { color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 13px; }
+.boxres b { font-family: var(--font-display); font-size: 34px; letter-spacing: 0.05em; }
+.boxres b small { font-size: 18px; color: var(--muted); }
+.boxres.sk b { color: #d49bff; } .boxres.gn b { color: var(--amber); } .boxres.c3 b { color: #7fe3ee; } .boxres.c2 b { color: #8fb8ff; }
+.boxres p { margin: 0; color: var(--muted); font-size: 13px; }
+@media (max-width: 560px) { .boxw { flex-direction: column; } .boxl { flex-basis: auto; } }
 button.buy { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: 0.1em; text-transform: uppercase; background: var(--amber); color: #1a1205; border: 0; padding: 4px 14px 2px; cursor: pointer; border-radius: 2px; white-space: nowrap; }
 button.buy:hover { background: #ffc46f; } button.buy[disabled] { background: #2a3140; color: #7b8698; cursor: not-allowed; }
 button.buy.alt { background: transparent; color: var(--fg); border: 1px solid #3a4352; } button.buy.alt:hover { border-color: var(--amber); color: var(--amber); }
@@ -540,6 +581,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
     <button class="btn" id="revQuit" type="button">Sair da partida</button>
   </div>
 </div>
+<div id="boxOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel"><h3>Caixa de recompensa</h3><div class="reel"><div class="strip" id="boxStrip"></div><div class="mark"></div></div><div class="boxres" id="boxRes" hidden></div></div></div>
 <div id="appUpd" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
   <div class="au-in">
     <div class="au-k">Aviso</div>
@@ -669,9 +711,10 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
       <section class="panel" data-panel="store" hidden>
         <h2>Loja</h2>
         <div class="sec bal"><div>Suas moedas <b id="storeCoins" data-shop title="Comprar moedas">0</b> <button type="button" class="buy shopbtn" data-shop>Comprar moedas</button></div><p>Você ganha moedas em toda partida: abates, ondas vencidas, headshots e zumbis especiais. Dificuldades mais altas pagam mais. Tudo que você compra fica salvo na sua conta.</p></div>
+        <div class="sec"><h3>Caixa de recompensa</h3><div id="shopBox"></div></div>
         <div class="sec"><h3>Melhorias permanentes</h3><div class="shop" id="shopUp"></div></div>
         <div class="sec"><h3>Itens de uma partida</h3><div class="shop" id="shopCons"></div></div>
-        <div class="sec"><h3>Armas de fogo</h3><div class="shop" id="shopGuns"></div></div>
+        <div class="sec"><h3>Armas de fogo (saem na caixa)</h3><div class="shop" id="shopGuns"></div></div>
         <div class="sec"><h3>Armas brancas (tecla 3 pega a faca)</h3><div class="shop" id="shopMelee"></div></div>
         <div class="sec"><h3>Acabamentos de arma</h3><div class="shop" id="shopSkins"></div></div>
       </section>
@@ -844,7 +887,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202611291858, GAME_NOTES = {"t": "6 armas novas e skins por arma (29/11/2026)", "b": ["Na loja: Kalash K-47 (4.000), Kalash Curta K-74U (3.000), Corvo B-24 bullpup (6.000), Mosca PDW-7 (3.500), Ferrão G-18 automática (2.500) e Águia .50 (4.000).", "Cada arma nova tem atributos, som de tiro e modelo próprios, com carregador ou ferrolho que se mexem.", "Skin por arma: no Arsenal, escolha a skin de cada arma em \"Skin desta arma\". \"Padrão\" usa a pintura geral de Personalizar.", "6 camuflagens novas e grátis: Digital urbano, Digital deserto, Mata, Tigre, Neve e Fibra de carbono.", "As pinturas premium compradas também podem ser usadas em uma arma só."], "en": {"t": "6 new weapons and per-weapon skins (11/29/2026)", "b": ["In the store: Kalash K-47 (4,000), Short Kalash K-74U (3,000), Raven B-24 bullpup (6,000), Fly PDW-7 (3,500), Stinger G-18 machine pistol (2,500) and Eagle .50 (4,000).", "Each new weapon has its own stats, firing sound and model, with a moving magazine or slide.", "Per-weapon skins: in the Arsenal, pick each weapon's skin under \"Skin for this weapon\". \"Default\" uses the general finish from Customize.", "6 new free camos: Urban digital, Desert digital, Woodland camo, Tiger stripe, Snow and Carbon fiber.", "Premium finishes you bought can also be used on a single weapon."]}, "es": {"t": "6 armas nuevas y skins por arma (29/11/2026)", "b": ["En la tienda: Kalash K-47 (4.000), Kalash Corta K-74U (3.000), Cuervo B-24 bullpup (6.000), Mosca PDW-7 (3.500), Aguijón G-18 automática (2.500) y Águila .50 (4.000).", "Cada arma nueva tiene atributos, sonido de disparo y modelo propios, con cargador o corredera que se mueven.", "Skin por arma: en el Arsenal, elige la skin de cada arma en \"Skin de esta arma\". \"Predeterminada\" usa el acabado general de Personalizar.", "6 camuflajes nuevos y gratis: Digital urbano, Digital desierto, Camuflaje de bosque, Rayas de tigre, Nieve y Fibra de carbono.", "Los acabados premium comprados también se pueden usar en una sola arma."]}};
+const GAME_VERSION = 202611291942, GAME_NOTES = {"t": "Caixa de recompensa (29/11/2026)", "b": ["Nova caixa na Loja: custa 10.000 moedas ganhas jogando e sorteia 500 moedas (26%), 1.000 moedas (22%), 2.500 moedas (17%), skin de arma (25%) ou arma (10%).", "Só moedas ganhas nas partidas abrem caixas. Moedas compradas continuam valendo para o resto da loja.", "Skins e armas da caixa são sempre novas para você. Se já tiver tudo do tipo sorteado, ganha moedas no lugar.", "3 skins que só saem na caixa: Lava, Galáxia e Ouro digital.", "Contas novas começam com o Fuzil AX-4 e a P45 Marshal; as outras armas saem da caixa. Quem já jogava mantém todas as armas que tinha."], "en": {"t": "Reward box (11/29/2026)", "b": ["New box in the Store: costs 10,000 coins earned by playing and draws 500 coins (26%), 1,000 coins (22%), 2,500 coins (17%), a weapon skin (25%) or a weapon (10%).", "Only coins earned in matches open boxes. Bought coins still work for the rest of the store.", "Box skins and weapons are always new to you. If you already own everything of the drawn kind, you get coins instead.", "3 box-only skins: Lava, Galaxy and Digital gold.", "New accounts start with the AX-4 Rifle and the P45 Marshal; other weapons come from the box. Existing players keep every weapon they had."]}, "es": {"t": "Caja de recompensa (29/11/2026)", "b": ["Nueva caja en la Tienda: cuesta 10.000 monedas ganadas jugando y sortea 500 monedas (26%), 1.000 monedas (22%), 2.500 monedas (17%), una skin de arma (25%) o un arma (10%).", "Solo las monedas ganadas en partidas abren cajas. Las monedas compradas siguen sirviendo para el resto de la tienda.", "Las skins y armas de la caja siempre son nuevas para ti. Si ya tienes todo del tipo sorteado, recibes monedas.", "3 skins que solo salen en la caja: Lava, Galaxia y Oro digital.", "Las cuentas nuevas empiezan con el Fusil AX-4 y la P45 Marshal; las demás armas salen de la caja. Quienes ya jugaban conservan todas sus armas."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -975,6 +1018,14 @@ const GAME_VERSION = 202611291858, GAME_NOTES = {"t": "6 armas novas e skins por
       "Digital urbano": ["Urban digital", "Digital urbano"], "Digital deserto": ["Desert digital", "Digital desierto"], "Mata": ["Woodland camo", "Camuflaje de bosque"],
       "Tigre": ["Tiger stripe", "Rayas de tigre"], "Neve": ["Snow", "Nieve"], "Fibra de carbono": ["Carbon fiber", "Fibra de carbono"],
       "Skin desta arma": ["Skin for this weapon", "Skin de esta arma"], "Padrão": ["Default", "Predeterminada"],
+      "Na caixa · ver": ["In the box · view", "En la caja · ver"], "NO ARSENAL": ["IN ARSENAL", "EN EL ARSENAL"], "SÓ NA CAIXA": ["BOX ONLY", "SOLO EN LA CAJA"], "Armas de fogo (saem na caixa)": ["Firearms (from the box)", "Armas de fuego (salen en la caja)"],
+      "Caixa de recompensa": ["Reward box", "Caja de recompensa"], "Moedas ganhas jogando": ["Coins earned by playing", "Monedas ganadas jugando"], "Só moedas ganhas nas partidas abrem caixas. Moedas compradas na loja não contam.": ["Only coins earned in matches open boxes. Coins bought in the store don't count.", "Solo las monedas ganadas en partidas abren cajas. Las monedas compradas en la tienda no cuentan."],
+      "500 moedas": ["500 coins", "500 monedas"], "1.000 moedas": ["1,000 coins", "1.000 monedas"], "2.500 moedas": ["2,500 coins", "2.500 monedas"],
+      "Skin de arma": ["Weapon skin", "Skin de arma"], "Arma": ["Weapon", "Arma"], "Abrir caixa": ["Open box", "Abrir caja"],
+      "Skin": ["Skin", "Skin"], "Você ganhou": ["You won", "Ganaste"], "Skin nova": ["New skin", "Skin nueva"],
+      "Arma nova": ["New weapon", "Arma nueva"], "Você já tinha tudo desse tipo. Ganhou": ["You already had everything of this kind. You got", "Ya tenías todo de este tipo. Ganaste"], "moedas": ["coins", "monedas"],
+      "Escolha a skin no Arsenal, em cada arma.": ["Pick the skin in the Arsenal, for each weapon.", "Elige la skin en el Arsenal, en cada arma."], "Já está no seu Arsenal.": ["It's already in your Arsenal.", "Ya está en tu Arsenal."], "Lava": ["Lava", "Lava"],
+      "Galáxia": ["Galaxy", "Galaxia"], "Ouro digital": ["Digital gold", "Oro digital"],
       "Ouro 24k": ["24k Gold", "Oro 24k"], "Cromado": ["Chrome", "Cromado"], "Neon ciano": ["Cyan neon", "Neón cian"], "Sangue seco": ["Dried blood", "Sangre seca"], "Espectral": ["Spectral", "Espectral"],
       "Branco": ["White", "Blanco"], "Âmbar": ["Amber", "Ámbar"], "Verde": ["Green", "Verde"], "Ciano": ["Cyan", "Cian"], "Vermelho": ["Red", "Rojo"], "Rosa": ["Pink", "Rosa"],
       "Cruz": ["Cross", "Cruz"], "Cruz em T": ["T cross", "Cruz en T"], "Ponto": ["Dot", "Punto"], "Círculo": ["Circle", "Círculo"],
@@ -4621,6 +4672,10 @@ const Logic = (function () {
     tiger: { n: "Tigre", c: 0x55603a, pat: "tiger", cols: [0x55603a, 0x1b1f15, 0x8a8d55] },
     snowcamo: { n: "Neve", c: 0xc9d0d6, pat: "blob", cols: [0x5e666e, 0x9aa3ab, 0xc9d0d6, 0xe8ecef] },
     carbon: { n: "Fibra de carbono", c: 0x26292d, pat: "carbon", cols: [0x17191c, 0x3a3e44], m: 0.35, r: 0.36 },
+    // só saem na caixa de recompensa (não são vendidas)
+    lava: { n: "Lava", c: 0xc23a0c, pat: "blob", cols: [0x1a0a06, 0x5a1408, 0xc23a0c, 0xff8a1e], em: 0x2a0800, prem: 1, box: 1 },
+    galaxy: { n: "Galáxia", c: 0x5a2ca0, pat: "blob", cols: [0x0b0820, 0x2a1a5e, 0x5a2ca0, 0x9be8ff], em: 0x0a0618, prem: 1, box: 1 },
+    golddig: { n: "Ouro digital", c: 0xd4af37, pat: "digital", cols: [0x6b4e12, 0xa8801e, 0xd4af37, 0xf3dd7a], m: 0.8, r: 0.3, prem: 1, box: 1 },
   };
   const ENVS = {
     tarde: { n: "Tarde italiana", sub: "Sol baixo e céu dourado.", fog: 0x9c8466, dens: 0.011, hemi: [0xffe6c0, 0x5a4636, 1.2], moon: [0xffd9a0, 1.15], lamp: 0.7 },
@@ -11681,7 +11736,7 @@ window.GUNMDL = (function () {
     $("wlist").innerHTML = WEAPON_ORDER.map((id) => {
       const w = W[id], used = S.loadout.indexOf(id);
       return '<button type="button" class="wcard' + (S.loadout[slot] === id ? " on" : "") + '" data-weapon="' + id + '"><b>' + esc(w.name) + "</b><span>" + esc(w.cls) + "</span>" +
-        (!ownsWeapon(id) ? "<em>Na loja · ver</em>" : used >= 0 && used !== slot ? "<em>" + (used ? "Secundária" : "Primária") + "</em>" : "") + "</button>";
+        (!ownsWeapon(id) ? "<em>Na caixa · ver</em>" : used >= 0 && used !== slot ? "<em>" + (used ? "Secundária" : "Primária") + "</em>" : "") + "</button>";
     }).join("");
     const id = S.loadout[slot], w = W[id], at = attOf(id);
     $("winfo").innerHTML = '<h4>' + esc(w.name) + '</h4><div class="cls">' + esc(w.cls) + "</div><p>" + esc(w.desc) + "</p>";
@@ -11812,7 +11867,6 @@ window.GUNMDL = (function () {
     { k: "ammoPack", n: "Mochila dupla", d: "Dobra a munição de reserva (e o limite) durante a partida.", p: 150 },
     { k: "revive", n: "Segunda chance", d: "Se você morrer, o mapa aparece com os zumbis em vermelho: clique duas vezes onde quer reviver. Volta com a vida CHEIA e 4 s invencível. Só gasta se você reviver.", p: 700 },
   ];
-  const GUN_PRICE = { revolver: 5000, titan: 10000, g18: 2500, deagle: 4000, pdw: 3500, k74: 3000, ak47: 4000, bull: 6000 };
   const MELEE = {
     knife: { n: "Faca de combate", d: "A de sempre. Rápida e discreta.", price: 0, stats: { dmg: 55, range: 1.9, cd: 0.75, knock: 6 } },
     machete: { n: "Facão", d: "Mais dano e golpe rápido.", price: 300, stats: { dmg: 75, range: 1.95, cd: 0.6, knock: 6 } },
@@ -11822,7 +11876,7 @@ window.GUNMDL = (function () {
   const CONS_MAX = 5;
 
   // ---------------- carteira ----------------
-  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0 });
+  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, v: 2 });
   const wallet = newWallet();
   const int = (v, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
   function loadWallet() {
@@ -11830,15 +11884,21 @@ window.GUNMDL = (function () {
       const o = JSON.parse(localStorage.getItem(WALLET_KEY) || "null");
       if (!o || typeof o !== "object") return;
       wallet.coins = int(o.coins, 0, 9999999); wallet.total = int(o.total, 0, 99999999); wallet.runs = int(o.runs, 0, 999999);
+      wallet.earned = Math.min(wallet.coins, int(o.earned, 0, 9999999));   // moedas ganhas jogando (as compradas não abrem caixa)
       for (const u of UPG) wallet.perks[u.k] = int(o.perks && o.perks[u.k], 0, u.p.length);
       for (const c of CONS) { wallet.stock[c.k] = int(o.stock && o.stock[c.k], 0, CONS_MAX); wallet.use[c.k] = !(o.use && o.use[c.k] === false); }
       if (o.own && typeof o.own === "object") for (const k in o.own) if (o.own[k] === true) wallet.own[k] = true;
+      // conta de antes das caixas (sem v): Vespa, Brutus e Falcão eram liberadas para todos, então continuam com quem já jogava
+      if (!(o.v >= 2)) for (const k of ["smg", "brutus", "falcao"]) wallet.own["w_" + k] = true;
+      wallet.v = 2;
       if (MELEE[o.melee]) wallet.melee = o.melee;
     } catch (e) {}
   }
   function saveWalletLocal() { try { localStorage.setItem(WALLET_KEY, JSON.stringify(wallet)); } catch (e) {} }
   function saveWallet() { saveWalletLocal(); pushWallet(); }        // aparelho + conta online
-  const ownsWeapon = (id) => !W[id].shop || !!wallet.own["w_" + id];
+  // contas novas começam só com o Fuzil AX-4 e a P45; as outras armas saem da caixa de recompensa
+  const STARTER = ["ax4", "p45"];
+  const ownsWeapon = (id) => STARTER.indexOf(id) >= 0 || !!wallet.own["w_" + id];
   const ownsCamo = (k) => !CAMOS[k].prem || !!wallet.own["c_" + k];
   // skin da arma: a escolhida para ela no Arsenal, ou a pintura geral (Personalizar)
   const skinOf = (id) => { const k = S.skins && S.skins[id]; return k && CAMOS[k] && ownsCamo(k) ? k : S.camo; };
@@ -11893,6 +11953,7 @@ window.GUNMDL = (function () {
   // moedas enviadas pelo administrador: chegam em até 1 minuto com o jogo aberto
   function gotCredit(c) {
     wallet.coins = Math.max(0, Math.min(9999999, wallet.coins + c)); if (c > 0) wallet.total += c;
+    wallet.earned = Math.min(wallet.earned, wallet.coins);
     saveWalletLocal(); try { updateWho(); renderStore(); } catch (e) {}
     setTimeout(() => { try { feedLine((c > 0 ? "+" : "") + c.toLocaleString("pt-BR") + " MOEDAS NA SUA CONTA", c > 0); } catch (e) {} }, 300);
   }
@@ -12034,7 +12095,7 @@ window.GUNMDL = (function () {
   const coin = (n) => '<span class="coin">' + n + "</span>";
   function spend(price) {
     if (wallet.coins < price) { Snd.init(); Snd.play("deny", 0.7); return false; }
-    wallet.coins -= price; saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
+    wallet.coins -= price; wallet.earned = Math.min(wallet.earned, wallet.coins); saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
   }
   function renderStore() {
     const c = wallet.coins;
@@ -12050,17 +12111,18 @@ window.GUNMDL = (function () {
         (n > 0 ? '<button type="button" class="buy alt" data-buy="use:' + u.k + '">' + (on ? "Usar: sim" : "Usar: não") + "</button>" : "") + '</div><div class="meta">' + coin(u.p) +
         '<button type="button" class="buy" data-buy="cons:' + u.k + '"' + (c < u.p || n >= CONS_MAX ? " disabled" : "") + ">Comprar</button></div></div>";
     }).join("");
-    $("shopGuns").innerHTML = WEAPON_ORDER.filter((id) => W[id].shop).map((id) => {
-      const w = W[id], own = ownsWeapon(id), price = GUN_PRICE[id];
+    $("shopGuns").innerHTML = WEAPON_ORDER.filter((id) => STARTER.indexOf(id) < 0).map((id) => {      // armas não se compram: saem da caixa
+      const w = W[id], own = ownsWeapon(id);
       return '<div class="si' + (own ? " own" : "") + '"><b>' + esc(w.name) + '</b><span class="d">' + esc(w.cls) + ". " + esc(w.desc) + '</span><div class="meta">' +
-        (own ? '<span class="stk">COMPRADA</span><button type="button" class="buy alt" data-buy="arsenal">Ver no Arsenal</button>' : coin(price) + '<button type="button" class="buy" data-buy="gun:' + id + '"' + (c < price ? " disabled" : "") + ">Comprar</button>") + "</div></div>";
+        (own ? '<span class="stk">NO ARSENAL</span><button type="button" class="buy alt" data-buy="arsenal">Ver no Arsenal</button>' : '<span class="stk">SÓ NA CAIXA</span>') + "</div></div>";
     }).join("");
     $("shopMelee").innerHTML = Object.keys(MELEE).map((k) => {
       const m = MELEE[k], own = ownsMelee(k), eq = wallet.melee === k;
       return '<div class="si' + (eq ? " eq" : own ? " own" : "") + '"><b>' + esc(m.n) + '</b><span class="d">' + esc(m.d) + " Dano " + m.stats.dmg + " · alcance " + m.stats.range.toFixed(1) + " m · " + (1 / m.stats.cd).toFixed(1) + " golpes/s.</span><div class=\"meta\">" +
         (eq ? '<span class="stk">EQUIPADA</span>' : own ? '<button type="button" class="buy" data-buy="eqm:' + k + '">Equipar</button>' : coin(m.price) + '<button type="button" class="buy" data-buy="melee:' + k + '"' + (c < m.price ? " disabled" : "") + ">Comprar</button>") + "</div></div>";
     }).join("");
-    $("shopSkins").innerHTML = Object.keys(CAMOS).filter((k) => CAMOS[k].prem).map((k) => {
+    renderBox();
+    $("shopSkins").innerHTML = Object.keys(CAMOS).filter((k) => CAMOS[k].prem && !CAMOS[k].box).map((k) => {
       const m = CAMOS[k], own = ownsCamo(k), eq = S.camo === k;
       return '<div class="si' + (eq ? " eq" : own ? " own" : "") + '"><b>' + esc(m.n) + '</b><div class="sw3" style="background:linear-gradient(90deg,' + hexCss(m.c) + ',' + hexCss(m.c) + 'cc 55%,#0008)"></div><div class="meta">' +
         (eq ? '<span class="stk">EM USO</span>' : own ? '<button type="button" class="buy" data-buy="eqc:' + k + '">Usar</button>' : coin(m.price) + '<button type="button" class="buy" data-buy="camo:' + k + '"' + (c < m.price ? " disabled" : "") + ">Comprar</button>") + "</div></div>";
@@ -12079,13 +12141,80 @@ window.GUNMDL = (function () {
       const u = CONS.find((x) => x.k === key);
       if (u && wallet.stock[key] < CONS_MAX && spend(u.p)) wallet.stock[key]++;
     } else if (kind === "use") wallet.use[key] = !wallet.use[key];
-    else if (kind === "gun") { if (GUN_PRICE[key] && !ownsWeapon(key) && spend(GUN_PRICE[key])) wallet.own["w_" + key] = true; }
     else if (kind === "melee") { if (MELEE[key] && !ownsMelee(key) && spend(MELEE[key].price)) { wallet.own["m_" + key] = true; wallet.melee = key; } }
     else if (kind === "eqm") { if (ownsMelee(key)) wallet.melee = key; }
     else if (kind === "camo") { if (CAMOS[key] && !ownsCamo(key) && spend(CAMOS[key].price)) { wallet.own["c_" + key] = true; S.camo = key; vmKey = ""; saveSettings(); } }
     else if (kind === "eqc") { if (ownsCamo(key)) { S.camo = key; vmKey = ""; saveSettings(); } }
+    else if (kind === "box") { const res = openBox(); if (res) { updateWho(); showBox(res); } }
     saveWallet(); renderStore(); renderCustom();
   });
+
+  // ---------------- caixa de recompensa ----------------
+  // Só abre com moedas GANHAS jogando (wallet.earned): moedas compradas não entram no sorteio (ECA Digital, art. 20).
+  // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
+  const BOX_PRICE = 10000;
+  const BOX_ODDS = [
+    { k: "c500", n: "500 moedas", w: 26 }, { k: "c1000", n: "1.000 moedas", w: 22 }, { k: "c2500", n: "2.500 moedas", w: 17 },
+    { k: "skin", n: "Skin de arma", w: 25 }, { k: "gun", n: "Arma", w: 10 },
+  ];
+  const boxSkins = () => Object.keys(CAMOS).filter((k) => CAMOS[k].prem && !ownsCamo(k));
+  const boxGuns = () => WEAPON_ORDER.filter((id) => !ownsWeapon(id));
+  const boxPick = (a) => a[Math.floor(Math.random() * a.length)];
+  function rollBox() {
+    let r = Math.random() * BOX_ODDS.reduce((s, o) => s + o.w, 0), k = BOX_ODDS[0].k;
+    for (const o of BOX_ODDS) { if (r < o.w) { k = o.k; break; } r -= o.w; }
+    if (k === "skin") { const a = boxSkins(); return a.length ? { k: "skin", id: boxPick(a) } : { k: "coins", n: 2500, swap: "skin" }; }
+    if (k === "gun") { const a = boxGuns(); return a.length ? { k: "gun", id: boxPick(a) } : { k: "coins", n: 5000, swap: "gun" }; }
+    return { k: "coins", n: { c500: 500, c1000: 1000, c2500: 2500 }[k] };
+  }
+  function openBox() {
+    if (wallet.earned < BOX_PRICE) { Snd.init(); Snd.play("deny", 0.7); return null; }
+    const res = rollBox();
+    wallet.coins -= BOX_PRICE; wallet.earned -= BOX_PRICE;
+    if (res.k === "coins") { wallet.coins = Math.min(9999999, wallet.coins + res.n); wallet.earned = Math.min(wallet.coins, wallet.earned + res.n); }
+    else if (res.k === "skin") wallet.own["c_" + res.id] = true;
+    else if (res.k === "gun") wallet.own["w_" + res.id] = true;
+    wallet.boxes = (wallet.boxes || 0) + 1;
+    saveWallet();                                   // salva antes da animação: fechar a tela não muda o resultado
+    return res;
+  }
+  const boxTile = (r) => r.k === "skin" ? { cls: "sk", t: CAMOS[r.id].n, s: "Skin", bg: camoBg(r.id) }
+    : r.k === "gun" ? { cls: "gn", t: W[r.id].name, s: "Arma", bg: "" }
+    : { cls: r.n >= 2500 ? "c3" : r.n >= 1000 ? "c2" : "c1", t: r.n.toLocaleString("pt-BR"), s: "Moedas", bg: "" };
+  function fakeRoll() {                              // itens só de enfeite na roleta, com as mesmas chances
+    const o = boxPick(BOX_ODDS.flatMap((x) => Array(x.w).fill(x.k)));
+    if (o === "skin") return { k: "skin", id: boxPick(Object.keys(CAMOS).filter((k) => CAMOS[k].prem)) };
+    if (o === "gun") return { k: "gun", id: boxPick(WEAPON_ORDER.filter((id) => STARTER.indexOf(id) < 0)) };
+    return { k: "coins", n: { c500: 500, c1000: 1000, c2500: 2500 }[o] };
+  }
+  function renderBox() {
+    const e = wallet.earned, ok = e >= BOX_PRICE;
+    $("shopBox").innerHTML = '<div class="boxw"><div class="boxl"><div class="boxico"></div></div><div class="boxr">' +
+      '<div class="boxe"><span>Moedas ganhas jogando</span> <b>' + e.toLocaleString("pt-BR") + "</b></div>" +
+      '<p class="d">Só moedas ganhas nas partidas abrem caixas. Moedas compradas na loja não contam.</p>' +
+      '<div class="odds">' + BOX_ODDS.map((o) => '<span class="o-' + o.k + '"><i>' + o.w + "%</i> <em>" + o.n + "</em></span>").join("") + "</div>" +
+      '<div class="meta">' + coin(BOX_PRICE.toLocaleString("pt-BR")) + '<button type="button" class="buy" data-buy="box:1"' + (ok ? "" : " disabled") + ">Abrir caixa</button></div>" +
+      "</div></div>";
+  }
+  function showBox(res) {
+    const ov = $("boxOvl"), strip = $("boxStrip"), N = 44, WIN = 38, TW = 128;
+    const items = []; for (let i = 0; i < N; i++) items.push(i === WIN ? res : fakeRoll());
+    strip.innerHTML = items.map((r) => { const t = boxTile(r); return '<div class="bt ' + t.cls + '"' + (t.bg ? ' style="--bg:' + t.bg.replace(/"/g, "") + '"' : "") + '><i></i><b>' + esc(t.t) + "</b><span>" + t.s + "</span></div>"; }).join("");
+    $("boxRes").hidden = true; ov.hidden = false;
+    strip.style.transition = "none"; strip.style.transform = "translateX(0)";
+    const vw = strip.parentElement.clientWidth, x = -(WIN * TW + TW / 2 - vw / 2) + (Math.random() - 0.5) * TW * 0.6;
+    requestAnimationFrame(() => requestAnimationFrame(() => { strip.style.transition = "transform 4.6s cubic-bezier(.1,.65,.12,1)"; strip.style.transform = "translateX(" + x + "px)"; }));
+    Snd.init();
+    let ticks = 0; const tick = setInterval(() => { if (++ticks > 22) { clearInterval(tick); return; } Snd.play("pickup", 0.12, 1.6 + ticks * 0.02); }, 90 + ticks * 8);
+    setTimeout(() => {
+      const t = boxTile(res), r = $("boxRes");
+      r.className = "boxres " + t.cls;
+      r.innerHTML = "<span>" + (res.k === "coins" ? (res.swap ? "Você já tinha tudo desse tipo. Ganhou" : "Você ganhou") : res.k === "skin" ? "Skin nova" : "Arma nova") + "</span><b>" + esc(t.t) + (res.k === "coins" ? " <small>moedas</small>" : "") + "</b>" +
+        (res.k === "skin" ? "<p>Escolha a skin no Arsenal, em cada arma.</p>" : res.k === "gun" ? "<p>Já está no seu Arsenal.</p>" : "") + '<button type="button" class="buy" data-boxok>OK</button>';
+      r.hidden = false; Snd.play("buy", 0.9);
+    }, 4800);
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-boxok]")) { $("boxOvl").hidden = true; renderStore(); renderCustom(); } });
 
   // código secreto do dono do jogo: digite "moedas50k" fora das partidas para ganhar 50.000 moedas
   let secretBuf = "";
@@ -12094,7 +12223,7 @@ window.GUNMDL = (function () {
     secretBuf = (secretBuf + e.key.toLowerCase()).slice(-9);
     if (secretBuf === "moedas50k") {
       secretBuf = "";
-      wallet.coins = Math.min(9999999, wallet.coins + 50000); saveWallet(); updateWho(); renderStore(); renderCustom();
+      wallet.coins = Math.min(9999999, wallet.coins + 50000); wallet.earned = Math.min(wallet.coins, wallet.earned + 50000); saveWallet(); updateWho(); renderStore(); renderCustom();
       Snd.init(); Snd.play("buy", 0.8);
     }
   });
@@ -12111,7 +12240,7 @@ window.GUNMDL = (function () {
     if (!g || g.paid || g.time < 1) return 0;
     g.paid = true;
     const n = g.coins();
-    wallet.coins += n; wallet.total += n; wallet.runs += 1;
+    wallet.coins += n; wallet.total += n; wallet.runs += 1; wallet.earned = Math.min(wallet.coins, wallet.earned + n);
     if (used && used.indexOf("revive") >= 0 && g.revives > 0) wallet.stock.revive = Math.min(CONS_MAX, wallet.stock.revive + 1);   // segunda chance não usada volta pro estoque
     saveWallet(); updateWho();
     return n;

@@ -1,5 +1,12 @@
 # What's new — Arena Zumbi
 
+## Reward box (11/29/2026)
+- New box in the Store: costs 10,000 coins earned by playing and draws 500 coins (26%), 1,000 coins (22%), 2,500 coins (17%), a weapon skin (25%) or a weapon (10%).
+- Only coins earned in matches open boxes. Bought coins still work for the rest of the store.
+- Box skins and weapons are always new to you. If you already own everything of the drawn kind, you get coins instead.
+- 3 box-only skins: Lava, Galaxy and Digital gold.
+- New accounts start with the AX-4 Rifle and the P45 Marshal; other weapons come from the box. Existing players keep every weapon they had.
+
 ## 6 new weapons and per-weapon skins (11/29/2026)
 - In the store: Kalash K-47 (4,000), Short Kalash K-74U (3,000), Raven B-24 bullpup (6,000), Fly PDW-7 (3,500), Stinger G-18 machine pistol (2,500) and Eagle .50 (4,000).
 - Each new weapon has its own stats, firing sound and model, with a moving magazine or slide.

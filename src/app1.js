@@ -78,6 +78,10 @@
     tiger: { n: "Tigre", c: 0x55603a, pat: "tiger", cols: [0x55603a, 0x1b1f15, 0x8a8d55] },
     snowcamo: { n: "Neve", c: 0xc9d0d6, pat: "blob", cols: [0x5e666e, 0x9aa3ab, 0xc9d0d6, 0xe8ecef] },
     carbon: { n: "Fibra de carbono", c: 0x26292d, pat: "carbon", cols: [0x17191c, 0x3a3e44], m: 0.35, r: 0.36 },
+    // só saem na caixa de recompensa (não são vendidas)
+    lava: { n: "Lava", c: 0xc23a0c, pat: "blob", cols: [0x1a0a06, 0x5a1408, 0xc23a0c, 0xff8a1e], em: 0x2a0800, prem: 1, box: 1 },
+    galaxy: { n: "Galáxia", c: 0x5a2ca0, pat: "blob", cols: [0x0b0820, 0x2a1a5e, 0x5a2ca0, 0x9be8ff], em: 0x0a0618, prem: 1, box: 1 },
+    golddig: { n: "Ouro digital", c: 0xd4af37, pat: "digital", cols: [0x6b4e12, 0xa8801e, 0xd4af37, 0xf3dd7a], m: 0.8, r: 0.3, prem: 1, box: 1 },
   };
   const ENVS = {
     tarde: { n: "Tarde italiana", sub: "Sol baixo e céu dourado.", fog: 0x9c8466, dens: 0.011, hemi: [0xffe6c0, 0x5a4636, 1.2], moon: [0xffd9a0, 1.15], lamp: 0.7 },
