@@ -1,5 +1,10 @@
 # Novedades — Arena Zumbi
 
+## Confirmación de edad en las fichas (29/11/2026)
+- Al comprar una ficha, el juego pregunta si eres mayor de 18 años.
+- Mayor de 18: la ficha se puede comprar con cualquier moneda, incluido ZCoin.
+- Menor de 18: la compra con ZCoin se rechaza; la ficha solo se compra con monedas ganadas jugando.
+
 ## Fichas con cualquier moneda (29/11/2026)
 - Las fichas de la caja ahora se pueden comprar con cualquier moneda, incluidas las de la tienda.
 - Cada ficha sigue costando 5.000 monedas, y 1 ficha abre 1 caja.

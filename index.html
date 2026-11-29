@@ -271,6 +271,9 @@ input[type="text"], input[type="password"], input[type="number"] { background: v
 .pity { font-size: 13px; color: var(--muted); } .pity b { color: var(--amber); font-size: 16px; }
 .boxe .sep { margin: 0 6px; } .boxr .meta .buy.alt { margin-left: auto; }
 .boxr .meta .buy:disabled { opacity: 0.35; cursor: not-allowed; }
+.agep { width: min(460px, 100%); align-items: stretch; } .ageq { font-size: 20px; margin: 0; text-align: center; }
+.agebtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .agemsg { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+.agemsg[hidden], .agebtns[hidden] { display: none; } .agemsg p { margin: 0; color: var(--muted); }
 .boxr .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .boxovl { position: fixed; inset: 0; z-index: 9000; background: #000c; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .boxovl[hidden] { display: none; }
@@ -584,6 +587,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
     <button class="btn" id="revQuit" type="button">Sair da partida</button>
   </div>
 </div>
+<div id="ageOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel agep"><h3>Comprar ficha</h3><p class="ageq">Você é maior de 18 anos?</p><div class="agebtns" id="ageBtns"><button type="button" class="buy" data-age="18">Sou maior de 18</button><button type="button" class="buy alt" data-age="menor">Sou menor de 18</button><button type="button" class="buy alt" data-age="close">Cancelar</button></div><div class="agemsg" id="ageMsg" hidden></div></div></div>
 <div id="boxOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel"><h3>Caixa de recompensa</h3><div class="reel"><div class="strip" id="boxStrip"></div><div class="mark"></div></div><div class="boxres" id="boxRes" hidden></div></div></div>
 <div id="appUpd" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
   <div class="au-in">
@@ -890,7 +894,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202611292030, GAME_NOTES = {"t": "Fichas com qualquer moeda (29/11/2026)", "b": ["As fichas da caixa agora podem ser compradas com qualquer moeda, inclusive as da loja.", "Cada ficha continua custando 5.000 moedas, e 1 ficha abre 1 caixa."], "en": {"t": "Tokens with any coins (11/29/2026)", "b": ["Box tokens can now be bought with any coins, including coins from the store.", "Each token still costs 5,000 coins, and 1 token opens 1 box."]}, "es": {"t": "Fichas con cualquier moneda (29/11/2026)", "b": ["Las fichas de la caja ahora se pueden comprar con cualquier moneda, incluidas las de la tienda.", "Cada ficha sigue costando 5.000 monedas, y 1 ficha abre 1 caja."]}};
+const GAME_VERSION = 202611292037, GAME_NOTES = {"t": "Confirmação de idade nas fichas (29/11/2026)", "b": ["Ao comprar uma ficha, o jogo pergunta se você é maior de 18 anos.", "Maior de 18: a ficha pode ser comprada com qualquer moeda, inclusive ZCoin.", "Menor de 18: a compra com ZCoin é recusada; a ficha só sai com moedas ganhas jogando."], "en": {"t": "Age check for tokens (11/29/2026)", "b": ["When buying a token, the game asks if you are 18 or older.", "18 or older: tokens can be bought with any coins, including ZCoin.", "Under 18: buying with ZCoin is refused; tokens can only be bought with coins earned by playing."]}, "es": {"t": "Confirmación de edad en las fichas (29/11/2026)", "b": ["Al comprar una ficha, el juego pregunta si eres mayor de 18 años.", "Mayor de 18: la ficha se puede comprar con cualquier moneda, incluido ZCoin.", "Menor de 18: la compra con ZCoin se rechaza; la ficha solo se compra con monedas ganadas jugando."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -1021,6 +1025,10 @@ const GAME_VERSION = 202611292030, GAME_NOTES = {"t": "Fichas com qualquer moeda
       "Digital urbano": ["Urban digital", "Digital urbano"], "Digital deserto": ["Desert digital", "Digital desierto"], "Mata": ["Woodland camo", "Camuflaje de bosque"],
       "Tigre": ["Tiger stripe", "Rayas de tigre"], "Neve": ["Snow", "Nieve"], "Fibra de carbono": ["Carbon fiber", "Fibra de carbono"],
       "Skin desta arma": ["Skin for this weapon", "Skin de esta arma"], "Padrão": ["Default", "Predeterminada"],
+      "Você é maior de 18 anos?": ["Are you 18 or older?", "¿Eres mayor de 18 años?"], "Sou maior de 18": ["I'm 18 or older", "Soy mayor de 18"],
+      "Sou menor de 18": ["I'm under 18", "Soy menor de 18"], "Cancelar": ["Cancel", "Cancelar"],
+      "Moedas insuficientes: cada ficha custa 5.000 moedas.": ["Not enough coins: each token costs 5,000 coins.", "Monedas insuficientes: cada ficha cuesta 5.000 monedas."], "Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).": ["Sale refused: players under 18 can't buy tokens with ZCoin (coins bought in the store).", "Venta rechazada: los menores de 18 no pueden comprar fichas con ZCoin (monedas compradas en la tienda)."],
+      "Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.": ["For players under 18, a token can only be bought with 5,000 coins earned by playing.", "Para menores de 18, la ficha solo se compra con 5.000 monedas ganadas jugando."],
       "Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas.": ["Each box costs 1 token. Each token costs 5,000 coins.", "Cada caja cuesta 1 ficha. Cada ficha cuesta 5.000 monedas."],
       "Fichas": ["Tokens", "Fichas"], "Comprar ficha": ["Buy token", "Comprar ficha"], "Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas ganhas jogando; moedas compradas na loja não compram fichas.": ["Each box costs 1 token. Each token costs 5,000 coins earned by playing; coins bought in the store can't buy tokens.", "Cada caja cuesta 1 ficha. Cada ficha cuesta 5.000 monedas ganadas jugando; las monedas compradas en la tienda no compran fichas."],
       "Arma garantida em até": ["Weapon guaranteed in at most", "Arma garantizada en máximo"], "caixa": ["box", "caja"], "caixas": ["boxes", "cajas"], "PRIMEIRA CAIXA GRÁTIS": ["FIRST BOX FREE", "PRIMERA CAJA GRATIS"], "Abrir caixa grátis": ["Open free box", "Abrir caja gratis"], "Arma garantida": ["Guaranteed weapon", "Arma garantizada"],
@@ -12152,19 +12160,20 @@ window.GUNMDL = (function () {
     else if (kind === "eqm") { if (ownsMelee(key)) wallet.melee = key; }
     else if (kind === "camo") { if (CAMOS[key] && !ownsCamo(key) && spend(CAMOS[key].price)) { wallet.own["c_" + key] = true; S.camo = key; vmKey = ""; saveSettings(); } }
     else if (kind === "eqc") { if (ownsCamo(key)) { S.camo = key; vmKey = ""; saveSettings(); } }
-    else if (kind === "ficha") { buyFicha(); updateWho(); }
+    else if (kind === "ficha") { askAge(); return; }
     else if (kind === "box") { const res = openBox(); if (res) { updateWho(); showBox(res); } }
     saveWallet(); renderStore(); renderCustom();
   });
 
   // ---------------- caixa de recompensa ----------------
-  // Abre com fichas; a ficha se compra com qualquer moeda (inclusive as da loja ZPAY), por decisão do dono do jogo.
+  // Abre com fichas. Na compra da ficha o jogo pergunta a idade: maior de 18 usa qualquer moeda (inclusive ZCoin, da loja ZPAY);
+  // menor de 18 só usa moedas ganhas jogando (wallet.earned) e a venda com ZCoin é recusada. Decisão do dono do jogo.
   // Atenção: isso faz da caixa uma "caixa de recompensa" paga no sentido do ECA Digital (Lei 15.211/2025, art. 20).
   // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
   const FICHA_PRICE = 5000, BOX_PITY = 10;          // 1 ficha abre 1 caixa; a cada 10 caixas sem arma, a 10ª dá arma com certeza
-  function buyFicha() {                               // ficha com qualquer moeda (ganha ou comprada)
-    if (wallet.coins < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
-    wallet.coins -= FICHA_PRICE; wallet.earned = Math.min(wallet.earned, wallet.coins); wallet.fichas = Math.min(9999, wallet.fichas + 1);
+  function buyFicha(adult) {                          // maior de 18: qualquer moeda; menor: só moedas ganhas jogando
+    if ((adult ? wallet.coins : wallet.earned) < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
+    wallet.coins -= FICHA_PRICE; wallet.earned = adult ? Math.min(wallet.earned, wallet.coins) : wallet.earned - FICHA_PRICE; wallet.fichas = Math.min(9999, wallet.fichas + 1);
     saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
   }
   const BOX_ODDS = [
@@ -12233,6 +12242,22 @@ window.GUNMDL = (function () {
     }, 4800);
   }
   document.addEventListener("click", (e) => { if (e.target.closest("[data-boxok]")) { $("boxOvl").hidden = true; renderStore(); renderCustom(); } });
+  // confirmação de idade a cada compra de ficha
+  function askAge() {
+    $("ageMsg").hidden = true; $("ageBtns").hidden = false; $("ageOvl").hidden = false;
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-age]"); if (!t) return;
+    const a = t.getAttribute("data-age");
+    if (a === "close") { $("ageOvl").hidden = true; return; }
+    const adult = a === "18";
+    if (buyFicha(adult)) { $("ageOvl").hidden = true; updateWho(); renderStore(); return; }
+    const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false;
+    m.innerHTML = adult ? "<p>Moedas insuficientes: cada ficha custa 5.000 moedas.</p>" :
+      (wallet.coins >= FICHA_PRICE ? "<p>Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).</p>" : "") +
+      "<p>Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.</p>";
+    m.innerHTML += '<button type="button" class="buy" data-age="close">OK</button>';
+  });
 
   // código secreto do dono do jogo: digite "moedas50k" fora das partidas para ganhar 50.000 moedas
   let secretBuf = "";

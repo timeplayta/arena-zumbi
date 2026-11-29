@@ -271,6 +271,9 @@ input[type="text"], input[type="password"], input[type="number"] { background: v
 .pity { font-size: 13px; color: var(--muted); } .pity b { color: var(--amber); font-size: 16px; }
 .boxe .sep { margin: 0 6px; } .boxr .meta .buy.alt { margin-left: auto; }
 .boxr .meta .buy:disabled { opacity: 0.35; cursor: not-allowed; }
+.agep { width: min(460px, 100%); align-items: stretch; } .ageq { font-size: 20px; margin: 0; text-align: center; }
+.agebtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; } .agemsg { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+.agemsg[hidden], .agebtns[hidden] { display: none; } .agemsg p { margin: 0; color: var(--muted); }
 .boxr .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .boxovl { position: fixed; inset: 0; z-index: 9000; background: #000c; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .boxovl[hidden] { display: none; }
@@ -584,6 +587,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
     <button class="btn" id="revQuit" type="button">Sair da partida</button>
   </div>
 </div>
+<div id="ageOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel agep"><h3>Comprar ficha</h3><p class="ageq">Você é maior de 18 anos?</p><div class="agebtns" id="ageBtns"><button type="button" class="buy" data-age="18">Sou maior de 18</button><button type="button" class="buy alt" data-age="menor">Sou menor de 18</button><button type="button" class="buy alt" data-age="close">Cancelar</button></div><div class="agemsg" id="ageMsg" hidden></div></div></div>
 <div id="boxOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel"><h3>Caixa de recompensa</h3><div class="reel"><div class="strip" id="boxStrip"></div><div class="mark"></div></div><div class="boxres" id="boxRes" hidden></div></div></div>
 <div id="appUpd" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
   <div class="au-in">
