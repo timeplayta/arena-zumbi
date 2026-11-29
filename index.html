@@ -291,6 +291,35 @@ input[type="text"], input[type="password"], input[type="number"] { background: v
 .bt.c3 i { background: radial-gradient(circle, #9ff1f8 30%, #2a9aa6 70%); border-radius: 50%; width: 34px; } .bt.c3 { border-bottom-color: #3fc1d0; }
 .bt.sk { border-bottom-color: #b65cf0; } .bt.gn { border-bottom-color: #ffb020; background: linear-gradient(180deg, #2a2312, #1a1c21); }
 .bt.gn i { background: linear-gradient(#ffb020, #ffb020) 10% 20%/80% 35% no-repeat, linear-gradient(#ffb020, #ffb020) 25% 100%/14% 60% no-repeat; }
+.bt img { width: 112px; height: 56px; object-fit: contain; display: block; }
+.bt.gn { background: radial-gradient(ellipse 62% 48% at 50% 38%, #ffb02040, transparent 72%), linear-gradient(180deg, #2a2312, #1a1c21); }
+.insovl { position: fixed; inset: 0; z-index: 9001; background: #000d; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.insovl[hidden] { display: none; }
+.inspanel { width: min(900px, 100%); background: #14161a; border: 1px solid var(--line); display: flex; flex-direction: column; }
+.insovl:fullscreen { padding: 0; }
+.insovl:fullscreen .inspanel { width: 100%; height: 100%; }
+.insview { position: relative; height: min(58vh, 460px); cursor: grab; touch-action: none; overflow: hidden;
+  background: radial-gradient(ellipse 58% 62% at 50% 46%, #6b5523 0%, #3d321a 38%, #1b1813 78%, #121110 100%); }
+.insovl:fullscreen .insview { flex: 1; height: auto; }
+.inspanel.sk .insview { background: radial-gradient(ellipse 58% 62% at 50% 46%, #5a3a78 0%, #34243f 38%, #17141b 78%, #111014 100%); }
+.insview:active { cursor: grabbing; }
+@media (max-width: 640px) { .insview { height: min(46vh, 380px); } .insname { font-size: 26px; } }
+.insview canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.insview.nogl canvas { display: none; }
+.insico { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 1; }
+.insico button { width: 34px; height: 34px; border: 0; border-radius: 4px; background: #0006; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.insico button:hover { background: #000a; }
+.inshint { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font-size: 12px; color: #fff9; pointer-events: none; }
+.insbar { display: flex; align-items: center; gap: 14px; padding: 14px 18px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.insinfo { display: flex; flex-direction: column; gap: 2px; margin-right: auto; }
+.instag { color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; }
+.insname { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.04em; line-height: 1; color: var(--amber); }
+.inspanel.sk .insname { color: #d49bff; }
+.insnav { display: flex; align-items: center; gap: 8px; }
+.insnav[hidden], .insbtns [hidden] { display: none; }
+.insnav span { min-width: 120px; text-align: center; font-family: var(--font-display); letter-spacing: 0.04em; }
+.insnav .buy { padding-left: 12px; padding-right: 12px; }
+.insbtns { display: flex; gap: 8px; }
 .boxres { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .boxres[hidden] { display: none; }
 .boxres span { color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 13px; }
@@ -589,6 +618,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <div id="ageOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel agep"><h3>Comprar ficha</h3><p class="ageq">Você é maior de 18 anos?</p><div class="agebtns" id="ageBtns"><button type="button" class="buy" data-age="18">Sou maior de 18</button><button type="button" class="buy alt" data-age="menor">Sou menor de 18</button><button type="button" class="buy alt" data-age="close">Cancelar</button></div><div class="agemsg" id="ageMsg" hidden></div></div></div>
 <div id="boxOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel"><h3>Caixa de recompensa</h3><div class="reel"><div class="strip" id="boxStrip"></div><div class="mark"></div></div><div class="boxres" id="boxRes" hidden></div></div></div>
+<div id="insOvl" class="insovl" hidden role="dialog" aria-modal="true" aria-labelledby="insName"><div class="inspanel gn"><div class="insview" id="insView"><div class="insico"><button type="button" data-ins="full" title="Tela cheia" aria-label="Tela cheia">⛶</button><button type="button" data-ins="reset" title="Voltar à posição inicial" aria-label="Voltar à posição inicial">⟲</button></div><p class="inshint">Arraste para girar</p></div><div class="insbar"><div class="insinfo"><span class="instag" id="insTag"></span><b class="insname" id="insName"></b></div><div class="insnav" id="insNav" hidden><button type="button" class="buy alt" data-ins="prev" aria-label="Arma anterior">◀</button><span id="insOn"></span><button type="button" class="buy alt" data-ins="next" aria-label="Próxima arma">▶</button></div><div class="insbtns"><button type="button" class="buy alt" data-ins="use" id="insUse" hidden>Usar nesta arma</button><button type="button" class="buy" data-ins="ok">OK</button></div></div></div></div>
 <div id="appUpd" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
   <div class="au-in">
     <div class="au-k">Aviso</div>
@@ -894,7 +924,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202611292101, GAME_NOTES = {"t": "Idade salva na conta (29/11/2026)", "b": ["A pergunta de idade aparece só na primeira compra de ficha.", "A resposta fica salva na conta e vale para as próximas compras.", "A caixa mostra a idade informada."], "en": {"t": "Age saved to your account (11/29/2026)", "b": ["The age question only appears on your first token purchase.", "Your answer is saved to your account and used for later purchases.", "The box shows the age you gave."]}, "es": {"t": "Edad guardada en la cuenta (29/11/2026)", "b": ["La pregunta de edad solo aparece en la primera compra de ficha.", "La respuesta queda guardada en la cuenta y vale para las próximas compras.", "La caja muestra la edad indicada."]}};
+const GAME_VERSION = 202611292125, GAME_NOTES = {"t": "Foto da arma e tela de inspeção (29/11/2026)", "b": ["Na roleta da caixa, as armas aparecem com a foto de cada uma e um brilho dourado atrás.", "Ao ganhar uma arma ou skin, abre uma tela para inspecionar: arraste para girar, use tela cheia ou volte à posição inicial.", "Na skin nova, dá para ver ela em cada arma sua e usar na arma escolhida."], "en": {"t": "Weapon photos and inspect screen (11/29/2026)", "b": ["In the box reel, weapons now show a photo of each gun with a golden glow behind it.", "When you win a weapon or skin, an inspect screen opens: drag to rotate, go full screen or reset the view.", "For a new skin, you can preview it on each of your weapons and use it on the one you pick."]}, "es": {"t": "Foto del arma y pantalla de inspección (29/11/2026)", "b": ["En la ruleta de la caja, las armas aparecen con la foto de cada una y un brillo dorado detrás.", "Al ganar un arma o skin, se abre una pantalla para inspeccionarla: arrastra para girar, usa pantalla completa o vuelve a la posición inicial.", "Con una skin nueva, puedes verla en cada una de tus armas y usarla en la que elijas."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -1028,6 +1058,7 @@ const GAME_VERSION = 202611292101, GAME_NOTES = {"t": "Idade salva na conta (29/
       "Você é maior de 18 anos?": ["Are you 18 or older?", "¿Eres mayor de 18 años?"], "Sou maior de 18": ["I'm 18 or older", "Soy mayor de 18"],
       "Sou menor de 18": ["I'm under 18", "Soy menor de 18"], "Cancelar": ["Cancel", "Cancelar"],
       "Idade informada: maior de 18 anos.": ["Age given: 18 or older.", "Edad indicada: mayor de 18 años."], "Idade informada: menor de 18 anos.": ["Age given: under 18.", "Edad indicada: menor de 18 años."],
+      "Arraste para girar": ["Drag to rotate", "Arrastra para girar"], "Usar nesta arma": ["Use on this weapon", "Usar en esta arma"], "Em uso nesta arma": ["In use on this weapon", "En uso en esta arma"], "Tela cheia": ["Full screen", "Pantalla completa"], "Voltar à posição inicial": ["Reset view", "Volver a la posición inicial"], "Arma anterior": ["Previous weapon", "Arma anterior"], "Próxima arma": ["Next weapon", "Siguiente arma"],
       "Moedas insuficientes: cada ficha custa 5.000 moedas.": ["Not enough coins: each token costs 5,000 coins.", "Monedas insuficientes: cada ficha cuesta 5.000 monedas."], "Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).": ["Sale refused: players under 18 can't buy tokens with ZCoin (coins bought in the store).", "Venta rechazada: los menores de 18 no pueden comprar fichas con ZCoin (monedas compradas en la tienda)."],
       "Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.": ["For players under 18, a token can only be bought with 5,000 coins earned by playing.", "Para menores de 18, la ficha solo se compra con 5.000 monedas ganadas jugando."],
       "Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas.": ["Each box costs 1 token. Each token costs 5,000 coins.", "Cada caja cuesta 1 ficha. Cada ficha cuesta 5.000 monedas."],
@@ -12206,7 +12237,7 @@ window.GUNMDL = (function () {
     return res;
   }
   const boxTile = (r) => r.k === "skin" ? { cls: "sk", t: CAMOS[r.id].n, s: "Skin", bg: camoBg(r.id) }
-    : r.k === "gun" ? { cls: "gn", t: W[r.id].name, s: "Arma", bg: "" }
+    : r.k === "gun" ? { cls: "gn", t: W[r.id].name, s: "Arma", bg: "", img: gunShot(r.id) }
     : { cls: r.n >= 2500 ? "c3" : r.n >= 1000 ? "c2" : "c1", t: r.n.toLocaleString("pt-BR"), s: "Moedas", bg: "" };
   function fakeRoll() {                              // itens só de enfeite na roleta, com as mesmas chances
     const o = boxPick(BOX_ODDS.flatMap((x) => Array(x.w).fill(x.k)));
@@ -12229,7 +12260,7 @@ window.GUNMDL = (function () {
   function showBox(res) {
     const ov = $("boxOvl"), strip = $("boxStrip"), N = 44, WIN = 38, TW = 128;
     const items = []; for (let i = 0; i < N; i++) items.push(i === WIN ? res : fakeRoll());
-    strip.innerHTML = items.map((r) => { const t = boxTile(r); return '<div class="bt ' + t.cls + '"' + (t.bg ? ' style="--bg:' + t.bg.replace(/"/g, "") + '"' : "") + '><i></i><b>' + esc(t.t) + "</b><span>" + t.s + "</span></div>"; }).join("");
+    strip.innerHTML = items.map((r) => { const t = boxTile(r); return '<div class="bt ' + t.cls + '"' + (t.bg ? ' style="--bg:' + t.bg.replace(/"/g, "") + '"' : "") + '>' + (t.img ? '<img src="' + t.img + '" alt="">' : "<i></i>") + '<b>' + esc(t.t) + "</b><span>" + t.s + "</span></div>"; }).join("");
     $("boxRes").hidden = true; ov.hidden = false;
     strip.style.transition = "none"; strip.style.transform = "translateX(0)";
     const vw = strip.parentElement.clientWidth, x = -(WIN * TW + TW / 2 - vw / 2) + (Math.random() - 0.5) * TW * 0.6;
@@ -12237,6 +12268,7 @@ window.GUNMDL = (function () {
     Snd.init();
     let ticks = 0; const tick = setInterval(() => { if (++ticks > 22) { clearInterval(tick); return; } Snd.play("pickup", 0.12, 1.6 + ticks * 0.02); }, 90 + ticks * 8);
     setTimeout(() => {
+      if (res.k === "gun" || res.k === "skin") { Snd.play("buy", 0.9); setTimeout(() => { $("boxOvl").hidden = true; openInspect(res); }, 650); return; }   // arma ou skin: abre a tela de inspeção
       const t = boxTile(res), r = $("boxRes");
       r.className = "boxres " + t.cls;
       r.innerHTML = "<span>" + (res.k === "coins" ? (res.swap ? "Você já tinha tudo desse tipo. Ganhou" : "Você ganhou") : res.k === "skin" ? "Skin nova" : res.pity ? "Arma garantida" : "Arma nova") + "</span><b>" + esc(t.t) + (res.k === "coins" ? " <small>moedas</small>" : "") + "</b>" +
@@ -12245,6 +12277,114 @@ window.GUNMDL = (function () {
     }, 4800);
   }
   document.addEventListener("click", (e) => { if (e.target.closest("[data-boxok]")) { $("boxOvl").hidden = true; renderStore(); renderCustom(); } });
+  // ---------------- foto e inspeção da arma ----------------
+  // Um renderizador só: tira as fotos da roleta (arma de lado, cano para a direita, brilho dourado desfocado atrás)
+  // e depois mostra a arma ganha girando na tela de inspeção, no estilo das páginas de modelo do poly.pizza.
+  let ins = null; const shots = {};
+  function insInit() {
+    if (ins !== null) return ins;
+    try {
+      const cv = document.createElement("canvas");
+      const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setClearColor(0x000000, 0);
+      const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 2, 0.1, 20);
+      cam.position.set(0, 0, 2.6); cam.lookAt(0, 0, 0);
+      sc.add(new THREE.HemisphereLight(0xd8dde8, 0x3a3228, 1.2));
+      const k1 = new THREE.DirectionalLight(0xfff0d8, 1.25); k1.position.set(1.5, 3, 3); sc.add(k1);
+      const k2 = new THREE.DirectionalLight(0xffc870, 0.7); k2.position.set(-3, 1, -2); sc.add(k2);
+      const piv = new THREE.Group(); sc.add(piv);
+      ins = { cv, r, sc, cam, piv };
+    } catch (e) { ins = false; }
+    return ins;
+  }
+  function insGun(id, camo, len, hgt) {              // arma centralizada e de lado; cabe em len (comprimento) x hgt (altura)
+    const I = ins; while (I.piv.children.length) I.piv.remove(I.piv.children[0]);
+    const g = buildGun(id, camo, {}, false, I.r).group;
+    const box = new THREE.Box3().setFromObject(g), size = new THREE.Vector3(), ctr = new THREE.Vector3();
+    box.getSize(size); box.getCenter(ctr); g.position.set(-ctr.x, -ctr.y, -ctr.z);
+    const k = Math.min(len / Math.max(size.z, size.x, 0.2), hgt / Math.max(size.y, 0.05)), h = new THREE.Group(); h.add(g); h.scale.set(k, k, k); h.rotation.y = -Math.PI / 2;
+    I.piv.rotation.set(0, 0, 0); I.piv.add(h);
+  }
+  function gunShot(id) {
+    const camo = skinOf(id), key = id + "|" + camo; if (shots[key] !== undefined) return shots[key];
+    const I = insInit(); if (!I) return (shots[key] = "");
+    try {
+      const SW = 240, SH = 120;
+      insGun(id, camo, 2.3, 1.05); I.r.setPixelRatio(1); I.r.setSize(SW, SH, false); I.cam.aspect = SW / SH; I.cam.position.z = 2.6; I.cam.updateProjectionMatrix();
+      I.r.render(I.sc, I.cam);
+      const c = document.createElement("canvas"), t = document.createElement("canvas"); c.width = t.width = SW; c.height = t.height = SH;
+      const x = c.getContext("2d"), tx = t.getContext("2d");
+      tx.drawImage(I.cv, 0, 0); tx.globalCompositeOperation = "source-in"; tx.fillStyle = "#ffb020"; tx.fillRect(0, 0, SW, SH);
+      x.filter = "blur(10px)"; x.globalAlpha = 0.9; x.drawImage(t, 0, 0); x.drawImage(t, 0, 0); x.filter = "none"; x.globalAlpha = 1;
+      x.drawImage(I.cv, 0, 0);
+      shots[key] = c.toDataURL("image/png");
+    } catch (e) { shots[key] = ""; }
+    return shots[key];
+  }
+  let insRes = null, insList = [], insAt = 0, insRaf = 0, insDrag = null, insYaw = 0, insPitch = 0, insIdle = 0;
+  function openInspect(res) {
+    insRes = res;
+    const I = insInit(), ov = $("insOvl"), pan = ov.querySelector(".inspanel");
+    pan.className = "inspanel " + (res.k === "skin" ? "sk" : "gn");
+    $("insTag").textContent = res.k === "skin" ? "Skin nova" : res.pity ? "Arma garantida" : "Arma nova";
+    $("insName").textContent = res.k === "skin" ? CAMOS[res.id].n : W[res.id].name;
+    if (res.k === "skin") { insList = WEAPON_ORDER.filter(ownsWeapon); const cur = insList.indexOf(S.loadout[0]); insAt = cur >= 0 ? cur : 0; }
+    else { insList = [res.id]; insAt = 0; }
+    $("insNav").hidden = res.k !== "skin";
+    ov.hidden = false;
+    if (!I) { $("insView").classList.add("nogl"); insShow(); return; }
+    if (I.cv.parentNode !== $("insView")) $("insView").insertBefore(I.cv, $("insView").firstChild);
+    insShow(); insReset(); insSize();
+    cancelAnimationFrame(insRaf); let last = performance.now();
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!insDrag) { insIdle += dt; if (insIdle > 1.2) insYaw += dt * 0.5; insPitch *= 1 - Math.min(1, dt * 2); }
+      I.piv.rotation.set(insPitch, insYaw, 0); I.r.render(I.sc, I.cam);
+      insRaf = requestAnimationFrame(loop);
+    };
+    insRaf = requestAnimationFrame(loop);
+  }
+  function insShow() {                               // arma da vez (na skin: cada arma do jogador com a skin nova)
+    const id = insList[insAt], camo = insRes.k === "skin" ? insRes.id : skinOf(id);
+    if (ins) insGun(id, camo, 1.6, 0.85);
+    if (insRes.k === "skin") {
+      $("insOn").textContent = W[id].name;
+      const on = S.skins[id] === insRes.id, b = $("insUse"); b.hidden = false; b.disabled = on;
+      b.textContent = on ? "Em uso nesta arma" : "Usar nesta arma";
+    } else $("insUse").hidden = true;
+  }
+  function insSize() {
+    if (!ins) return; const v = $("insView"), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    ins.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ins.r.setSize(w, h, false);
+    ins.cam.aspect = w / h; ins.cam.position.z = Math.max(2.6, 1.95 / (0.536 * (w / h)));   // tela estreita (celular): afasta a câmera para a arma caber ins.cam.updateProjectionMatrix();
+  }
+  function insReset() { insYaw = 0; insPitch = 0; insIdle = 0; }
+  function closeInspect() {
+    cancelAnimationFrame(insRaf); insRaf = 0; insRes = null; $("insOvl").hidden = true;
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    for (const k in shots) delete shots[k];          // a skin pode ter mudado: refaz as fotos na próxima caixa
+    renderStore(); renderCustom();
+  }
+  window.addEventListener("resize", () => { if (insRaf) insSize(); });
+  document.addEventListener("fullscreenchange", () => { if (insRaf) setTimeout(insSize, 50); });
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-ins]"); if (!t || !insRes) return;
+    const a = t.getAttribute("data-ins");
+    if (a === "ok") closeInspect();
+    else if (a === "reset") insReset();
+    else if (a === "full") { const v = $("insOvl"); try { if (document.fullscreenElement) document.exitFullscreen(); else if (v.requestFullscreen) v.requestFullscreen(); } catch (er) {} }
+    else if (a === "prev" || a === "next") { insAt = (insAt + (a === "next" ? 1 : insList.length - 1)) % insList.length; insShow(); }
+    else if (a === "use") { const id = insList[insAt]; S.skins[id] = insRes.id; vmKey = ""; saveSettings(); insShow(); }
+  });
+  (function () {                                     // arrastar gira a arma (mouse e toque)
+    const v = $("insView");
+    v.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; insDrag = { x: e.clientX, y: e.clientY }; insIdle = 0; try { v.setPointerCapture(e.pointerId); } catch (er) {} });
+    v.addEventListener("pointermove", (e) => {
+      if (!insDrag) return; insYaw += (e.clientX - insDrag.x) * 0.012; insPitch = Math.max(-0.8, Math.min(0.8, insPitch + (e.clientY - insDrag.y) * 0.008));
+      insDrag = { x: e.clientX, y: e.clientY };
+    });
+    const up = () => { insDrag = null; insIdle = 0; }; v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
+  })();
+
   // confirmação de idade: perguntada na primeira compra de ficha e salva na carteira (vai junto com a conta)
   function askAge() {
     $("ageMsg").hidden = true; $("ageBtns").hidden = false; $("ageOvl").hidden = false;

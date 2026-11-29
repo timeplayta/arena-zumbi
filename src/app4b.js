@@ -345,7 +345,7 @@
     return res;
   }
   const boxTile = (r) => r.k === "skin" ? { cls: "sk", t: CAMOS[r.id].n, s: "Skin", bg: camoBg(r.id) }
-    : r.k === "gun" ? { cls: "gn", t: W[r.id].name, s: "Arma", bg: "" }
+    : r.k === "gun" ? { cls: "gn", t: W[r.id].name, s: "Arma", bg: "", img: gunShot(r.id) }
     : { cls: r.n >= 2500 ? "c3" : r.n >= 1000 ? "c2" : "c1", t: r.n.toLocaleString("pt-BR"), s: "Moedas", bg: "" };
   function fakeRoll() {                              // itens só de enfeite na roleta, com as mesmas chances
     const o = boxPick(BOX_ODDS.flatMap((x) => Array(x.w).fill(x.k)));
@@ -368,7 +368,7 @@
   function showBox(res) {
     const ov = $("boxOvl"), strip = $("boxStrip"), N = 44, WIN = 38, TW = 128;
     const items = []; for (let i = 0; i < N; i++) items.push(i === WIN ? res : fakeRoll());
-    strip.innerHTML = items.map((r) => { const t = boxTile(r); return '<div class="bt ' + t.cls + '"' + (t.bg ? ' style="--bg:' + t.bg.replace(/"/g, "") + '"' : "") + '><i></i><b>' + esc(t.t) + "</b><span>" + t.s + "</span></div>"; }).join("");
+    strip.innerHTML = items.map((r) => { const t = boxTile(r); return '<div class="bt ' + t.cls + '"' + (t.bg ? ' style="--bg:' + t.bg.replace(/"/g, "") + '"' : "") + '>' + (t.img ? '<img src="' + t.img + '" alt="">' : "<i></i>") + '<b>' + esc(t.t) + "</b><span>" + t.s + "</span></div>"; }).join("");
     $("boxRes").hidden = true; ov.hidden = false;
     strip.style.transition = "none"; strip.style.transform = "translateX(0)";
     const vw = strip.parentElement.clientWidth, x = -(WIN * TW + TW / 2 - vw / 2) + (Math.random() - 0.5) * TW * 0.6;
@@ -376,6 +376,7 @@
     Snd.init();
     let ticks = 0; const tick = setInterval(() => { if (++ticks > 22) { clearInterval(tick); return; } Snd.play("pickup", 0.12, 1.6 + ticks * 0.02); }, 90 + ticks * 8);
     setTimeout(() => {
+      if (res.k === "gun" || res.k === "skin") { Snd.play("buy", 0.9); setTimeout(() => { $("boxOvl").hidden = true; openInspect(res); }, 650); return; }   // arma ou skin: abre a tela de inspeção
       const t = boxTile(res), r = $("boxRes");
       r.className = "boxres " + t.cls;
       r.innerHTML = "<span>" + (res.k === "coins" ? (res.swap ? "Você já tinha tudo desse tipo. Ganhou" : "Você ganhou") : res.k === "skin" ? "Skin nova" : res.pity ? "Arma garantida" : "Arma nova") + "</span><b>" + esc(t.t) + (res.k === "coins" ? " <small>moedas</small>" : "") + "</b>" +
@@ -384,6 +385,114 @@
     }, 4800);
   }
   document.addEventListener("click", (e) => { if (e.target.closest("[data-boxok]")) { $("boxOvl").hidden = true; renderStore(); renderCustom(); } });
+  // ---------------- foto e inspeção da arma ----------------
+  // Um renderizador só: tira as fotos da roleta (arma de lado, cano para a direita, brilho dourado desfocado atrás)
+  // e depois mostra a arma ganha girando na tela de inspeção, no estilo das páginas de modelo do poly.pizza.
+  let ins = null; const shots = {};
+  function insInit() {
+    if (ins !== null) return ins;
+    try {
+      const cv = document.createElement("canvas");
+      const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setClearColor(0x000000, 0);
+      const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 2, 0.1, 20);
+      cam.position.set(0, 0, 2.6); cam.lookAt(0, 0, 0);
+      sc.add(new THREE.HemisphereLight(0xd8dde8, 0x3a3228, 1.2));
+      const k1 = new THREE.DirectionalLight(0xfff0d8, 1.25); k1.position.set(1.5, 3, 3); sc.add(k1);
+      const k2 = new THREE.DirectionalLight(0xffc870, 0.7); k2.position.set(-3, 1, -2); sc.add(k2);
+      const piv = new THREE.Group(); sc.add(piv);
+      ins = { cv, r, sc, cam, piv };
+    } catch (e) { ins = false; }
+    return ins;
+  }
+  function insGun(id, camo, len, hgt) {              // arma centralizada e de lado; cabe em len (comprimento) x hgt (altura)
+    const I = ins; while (I.piv.children.length) I.piv.remove(I.piv.children[0]);
+    const g = buildGun(id, camo, {}, false, I.r).group;
+    const box = new THREE.Box3().setFromObject(g), size = new THREE.Vector3(), ctr = new THREE.Vector3();
+    box.getSize(size); box.getCenter(ctr); g.position.set(-ctr.x, -ctr.y, -ctr.z);
+    const k = Math.min(len / Math.max(size.z, size.x, 0.2), hgt / Math.max(size.y, 0.05)), h = new THREE.Group(); h.add(g); h.scale.set(k, k, k); h.rotation.y = -Math.PI / 2;
+    I.piv.rotation.set(0, 0, 0); I.piv.add(h);
+  }
+  function gunShot(id) {
+    const camo = skinOf(id), key = id + "|" + camo; if (shots[key] !== undefined) return shots[key];
+    const I = insInit(); if (!I) return (shots[key] = "");
+    try {
+      const SW = 240, SH = 120;
+      insGun(id, camo, 2.3, 1.05); I.r.setPixelRatio(1); I.r.setSize(SW, SH, false); I.cam.aspect = SW / SH; I.cam.position.z = 2.6; I.cam.updateProjectionMatrix();
+      I.r.render(I.sc, I.cam);
+      const c = document.createElement("canvas"), t = document.createElement("canvas"); c.width = t.width = SW; c.height = t.height = SH;
+      const x = c.getContext("2d"), tx = t.getContext("2d");
+      tx.drawImage(I.cv, 0, 0); tx.globalCompositeOperation = "source-in"; tx.fillStyle = "#ffb020"; tx.fillRect(0, 0, SW, SH);
+      x.filter = "blur(10px)"; x.globalAlpha = 0.9; x.drawImage(t, 0, 0); x.drawImage(t, 0, 0); x.filter = "none"; x.globalAlpha = 1;
+      x.drawImage(I.cv, 0, 0);
+      shots[key] = c.toDataURL("image/png");
+    } catch (e) { shots[key] = ""; }
+    return shots[key];
+  }
+  let insRes = null, insList = [], insAt = 0, insRaf = 0, insDrag = null, insYaw = 0, insPitch = 0, insIdle = 0;
+  function openInspect(res) {
+    insRes = res;
+    const I = insInit(), ov = $("insOvl"), pan = ov.querySelector(".inspanel");
+    pan.className = "inspanel " + (res.k === "skin" ? "sk" : "gn");
+    $("insTag").textContent = res.k === "skin" ? "Skin nova" : res.pity ? "Arma garantida" : "Arma nova";
+    $("insName").textContent = res.k === "skin" ? CAMOS[res.id].n : W[res.id].name;
+    if (res.k === "skin") { insList = WEAPON_ORDER.filter(ownsWeapon); const cur = insList.indexOf(S.loadout[0]); insAt = cur >= 0 ? cur : 0; }
+    else { insList = [res.id]; insAt = 0; }
+    $("insNav").hidden = res.k !== "skin";
+    ov.hidden = false;
+    if (!I) { $("insView").classList.add("nogl"); insShow(); return; }
+    if (I.cv.parentNode !== $("insView")) $("insView").insertBefore(I.cv, $("insView").firstChild);
+    insShow(); insReset(); insSize();
+    cancelAnimationFrame(insRaf); let last = performance.now();
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!insDrag) { insIdle += dt; if (insIdle > 1.2) insYaw += dt * 0.5; insPitch *= 1 - Math.min(1, dt * 2); }
+      I.piv.rotation.set(insPitch, insYaw, 0); I.r.render(I.sc, I.cam);
+      insRaf = requestAnimationFrame(loop);
+    };
+    insRaf = requestAnimationFrame(loop);
+  }
+  function insShow() {                               // arma da vez (na skin: cada arma do jogador com a skin nova)
+    const id = insList[insAt], camo = insRes.k === "skin" ? insRes.id : skinOf(id);
+    if (ins) insGun(id, camo, 1.6, 0.85);
+    if (insRes.k === "skin") {
+      $("insOn").textContent = W[id].name;
+      const on = S.skins[id] === insRes.id, b = $("insUse"); b.hidden = false; b.disabled = on;
+      b.textContent = on ? "Em uso nesta arma" : "Usar nesta arma";
+    } else $("insUse").hidden = true;
+  }
+  function insSize() {
+    if (!ins) return; const v = $("insView"), w = v.clientWidth, h = v.clientHeight; if (!w || !h) return;
+    ins.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); ins.r.setSize(w, h, false);
+    ins.cam.aspect = w / h; ins.cam.position.z = Math.max(2.6, 1.95 / (0.536 * (w / h)));   // tela estreita (celular): afasta a câmera para a arma caber ins.cam.updateProjectionMatrix();
+  }
+  function insReset() { insYaw = 0; insPitch = 0; insIdle = 0; }
+  function closeInspect() {
+    cancelAnimationFrame(insRaf); insRaf = 0; insRes = null; $("insOvl").hidden = true;
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    for (const k in shots) delete shots[k];          // a skin pode ter mudado: refaz as fotos na próxima caixa
+    renderStore(); renderCustom();
+  }
+  window.addEventListener("resize", () => { if (insRaf) insSize(); });
+  document.addEventListener("fullscreenchange", () => { if (insRaf) setTimeout(insSize, 50); });
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-ins]"); if (!t || !insRes) return;
+    const a = t.getAttribute("data-ins");
+    if (a === "ok") closeInspect();
+    else if (a === "reset") insReset();
+    else if (a === "full") { const v = $("insOvl"); try { if (document.fullscreenElement) document.exitFullscreen(); else if (v.requestFullscreen) v.requestFullscreen(); } catch (er) {} }
+    else if (a === "prev" || a === "next") { insAt = (insAt + (a === "next" ? 1 : insList.length - 1)) % insList.length; insShow(); }
+    else if (a === "use") { const id = insList[insAt]; S.skins[id] = insRes.id; vmKey = ""; saveSettings(); insShow(); }
+  });
+  (function () {                                     // arrastar gira a arma (mouse e toque)
+    const v = $("insView");
+    v.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; insDrag = { x: e.clientX, y: e.clientY }; insIdle = 0; try { v.setPointerCapture(e.pointerId); } catch (er) {} });
+    v.addEventListener("pointermove", (e) => {
+      if (!insDrag) return; insYaw += (e.clientX - insDrag.x) * 0.012; insPitch = Math.max(-0.8, Math.min(0.8, insPitch + (e.clientY - insDrag.y) * 0.008));
+      insDrag = { x: e.clientX, y: e.clientY };
+    });
+    const up = () => { insDrag = null; insIdle = 0; }; v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
+  })();
+
   // confirmação de idade: perguntada na primeira compra de ficha e salva na carteira (vai junto com a conta)
   function askAge() {
     $("ageMsg").hidden = true; $("ageBtns").hidden = false; $("ageOvl").hidden = false;

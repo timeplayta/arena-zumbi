@@ -291,6 +291,35 @@ input[type="text"], input[type="password"], input[type="number"] { background: v
 .bt.c3 i { background: radial-gradient(circle, #9ff1f8 30%, #2a9aa6 70%); border-radius: 50%; width: 34px; } .bt.c3 { border-bottom-color: #3fc1d0; }
 .bt.sk { border-bottom-color: #b65cf0; } .bt.gn { border-bottom-color: #ffb020; background: linear-gradient(180deg, #2a2312, #1a1c21); }
 .bt.gn i { background: linear-gradient(#ffb020, #ffb020) 10% 20%/80% 35% no-repeat, linear-gradient(#ffb020, #ffb020) 25% 100%/14% 60% no-repeat; }
+.bt img { width: 112px; height: 56px; object-fit: contain; display: block; }
+.bt.gn { background: radial-gradient(ellipse 62% 48% at 50% 38%, #ffb02040, transparent 72%), linear-gradient(180deg, #2a2312, #1a1c21); }
+.insovl { position: fixed; inset: 0; z-index: 9001; background: #000d; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.insovl[hidden] { display: none; }
+.inspanel { width: min(900px, 100%); background: #14161a; border: 1px solid var(--line); display: flex; flex-direction: column; }
+.insovl:fullscreen { padding: 0; }
+.insovl:fullscreen .inspanel { width: 100%; height: 100%; }
+.insview { position: relative; height: min(58vh, 460px); cursor: grab; touch-action: none; overflow: hidden;
+  background: radial-gradient(ellipse 58% 62% at 50% 46%, #6b5523 0%, #3d321a 38%, #1b1813 78%, #121110 100%); }
+.insovl:fullscreen .insview { flex: 1; height: auto; }
+.inspanel.sk .insview { background: radial-gradient(ellipse 58% 62% at 50% 46%, #5a3a78 0%, #34243f 38%, #17141b 78%, #111014 100%); }
+.insview:active { cursor: grabbing; }
+@media (max-width: 640px) { .insview { height: min(46vh, 380px); } .insname { font-size: 26px; } }
+.insview canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.insview.nogl canvas { display: none; }
+.insico { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 1; }
+.insico button { width: 34px; height: 34px; border: 0; border-radius: 4px; background: #0006; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.insico button:hover { background: #000a; }
+.inshint { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font-size: 12px; color: #fff9; pointer-events: none; }
+.insbar { display: flex; align-items: center; gap: 14px; padding: 14px 18px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.insinfo { display: flex; flex-direction: column; gap: 2px; margin-right: auto; }
+.instag { color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; }
+.insname { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.04em; line-height: 1; color: var(--amber); }
+.inspanel.sk .insname { color: #d49bff; }
+.insnav { display: flex; align-items: center; gap: 8px; }
+.insnav[hidden], .insbtns [hidden] { display: none; }
+.insnav span { min-width: 120px; text-align: center; font-family: var(--font-display); letter-spacing: 0.04em; }
+.insnav .buy { padding-left: 12px; padding-right: 12px; }
+.insbtns { display: flex; gap: 8px; }
 .boxres { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .boxres[hidden] { display: none; }
 .boxres span { color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 13px; }
@@ -589,6 +618,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <div id="ageOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel agep"><h3>Comprar ficha</h3><p class="ageq">Você é maior de 18 anos?</p><div class="agebtns" id="ageBtns"><button type="button" class="buy" data-age="18">Sou maior de 18</button><button type="button" class="buy alt" data-age="menor">Sou menor de 18</button><button type="button" class="buy alt" data-age="close">Cancelar</button></div><div class="agemsg" id="ageMsg" hidden></div></div></div>
 <div id="boxOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel"><h3>Caixa de recompensa</h3><div class="reel"><div class="strip" id="boxStrip"></div><div class="mark"></div></div><div class="boxres" id="boxRes" hidden></div></div></div>
+<div id="insOvl" class="insovl" hidden role="dialog" aria-modal="true" aria-labelledby="insName"><div class="inspanel gn"><div class="insview" id="insView"><div class="insico"><button type="button" data-ins="full" title="Tela cheia" aria-label="Tela cheia">⛶</button><button type="button" data-ins="reset" title="Voltar à posição inicial" aria-label="Voltar à posição inicial">⟲</button></div><p class="inshint">Arraste para girar</p></div><div class="insbar"><div class="insinfo"><span class="instag" id="insTag"></span><b class="insname" id="insName"></b></div><div class="insnav" id="insNav" hidden><button type="button" class="buy alt" data-ins="prev" aria-label="Arma anterior">◀</button><span id="insOn"></span><button type="button" class="buy alt" data-ins="next" aria-label="Próxima arma">▶</button></div><div class="insbtns"><button type="button" class="buy alt" data-ins="use" id="insUse" hidden>Usar nesta arma</button><button type="button" class="buy" data-ins="ok">OK</button></div></div></div></div>
 <div id="appUpd" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
   <div class="au-in">
     <div class="au-k">Aviso</div>

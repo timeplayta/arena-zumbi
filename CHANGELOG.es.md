@@ -1,5 +1,10 @@
 # Novedades — Arena Zumbi
 
+## Foto del arma y pantalla de inspección (29/11/2026)
+- En la ruleta de la caja, las armas aparecen con la foto de cada una y un brillo dorado detrás.
+- Al ganar un arma o skin, se abre una pantalla para inspeccionarla: arrastra para girar, usa pantalla completa o vuelve a la posición inicial.
+- Con una skin nueva, puedes verla en cada una de tus armas y usarla en la que elijas.
+
 ## Edad guardada en la cuenta (29/11/2026)
 - La pregunta de edad solo aparece en la primera compra de ficha.
 - La respuesta queda guardada en la cuenta y vale para las próximas compras.

@@ -1,5 +1,10 @@
 # What's new — Arena Zumbi
 
+## Weapon photos and inspect screen (11/29/2026)
+- In the box reel, weapons now show a photo of each gun with a golden glow behind it.
+- When you win a weapon or skin, an inspect screen opens: drag to rotate, go full screen or reset the view.
+- For a new skin, you can preview it on each of your weapons and use it on the one you pick.
+
 ## Age saved to your account (11/29/2026)
 - The age question only appears on your first token purchase.
 - Your answer is saved to your account and used for later purchases.
