@@ -1,5 +1,11 @@
 # Novidades — Arena Zumbi
 
+## Caixa mais barata e arma garantida (29/11/2026)
+- A caixa de recompensa agora custa 5.000 moedas ganhas jogando.
+- Arma garantida: se passar 10 caixas sem arma, a 10ª dá uma arma com certeza. A loja mostra quantas caixas faltam.
+- Contas novas ganham a primeira caixa grátis.
+- Chances: 500 moedas (28%), 1.000 moedas (27%), 2.500 moedas (15%), skin de arma (20%) e arma (10%).
+
 ## Caixa de recompensa (29/11/2026)
 - Nova caixa na Loja: custa 10.000 moedas ganhas jogando e sorteia 500 moedas (26%), 1.000 moedas (27%), 2.500 moedas (17%), skin de arma (20%) ou arma (10%).
 - Só moedas ganhas nas partidas abrem caixas. Moedas compradas continuam valendo para o resto da loja.

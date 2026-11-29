@@ -1,5 +1,11 @@
 # What's new — Arena Zumbi
 
+## Cheaper box and guaranteed weapon (11/29/2026)
+- The reward box now costs 5,000 coins earned by playing.
+- Guaranteed weapon: after 10 boxes without a weapon, the 10th always gives one. The store shows how many boxes are left.
+- New accounts get their first box free.
+- Odds: 500 coins (28%), 1,000 coins (27%), 2,500 coins (15%), weapon skin (20%) and weapon (10%).
+
 ## Reward box (11/29/2026)
 - New box in the Store: costs 10,000 coins earned by playing and draws 500 coins (26%), 1,000 coins (27%), 2,500 coins (17%), a weapon skin (20%) or a weapon (10%).
 - Only coins earned in matches open boxes. Bought coins still work for the rest of the store.

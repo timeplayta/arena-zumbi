@@ -1,5 +1,11 @@
 # Novedades — Arena Zumbi
 
+## Caja más barata y arma garantizada (29/11/2026)
+- La caja de recompensa ahora cuesta 5.000 monedas ganadas jugando.
+- Arma garantizada: tras 10 cajas sin arma, la 10.ª siempre da una. La tienda muestra cuántas cajas faltan.
+- Las cuentas nuevas reciben la primera caja gratis.
+- Probabilidades: 500 monedas (28%), 1.000 monedas (27%), 2.500 monedas (15%), skin de arma (20%) y arma (10%).
+
 ## Caja de recompensa (29/11/2026)
 - Nueva caja en la Tienda: cuesta 10.000 monedas ganadas jugando y sortea 500 monedas (26%), 1.000 monedas (27%), 2.500 monedas (17%), una skin de arma (20%) o un arma (10%).
 - Solo las monedas ganadas en partidas abren cajas. Las monedas compradas siguen sirviendo para el resto de la tienda.
