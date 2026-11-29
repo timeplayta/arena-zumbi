@@ -1,5 +1,10 @@
 # Novedades — Arena Zumbi
 
+## Edad al entrar en la cuenta (29/11/2026)
+- Al entrar o crear la cuenta, el juego pregunta una vez si eres mayor o menor de 18 años.
+- Los menores de 18 compran fichas con puntos acumulados jugando (100.000 puntos por ficha), en lugar de monedas.
+- Las cuentas antiguas reciben puntos iniciales: 20 puntos por cada moneda ya ganada.
+
 ## Fichas para menores con puntos (29/11/2026)
 - Las cuentas que indicaron menor de 18 años no compran fichas con ZCoin.
 - Para ellas, cada ficha cuesta 100.000 puntos acumulados en las partidas.

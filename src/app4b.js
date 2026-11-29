@@ -30,7 +30,7 @@
   const CONS_MAX = 5;
 
   // ---------------- carteira ----------------
-  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, pts: 0, v: 2, fichas: 1, pity: 0, age: "", ageAt: 0, ageMix: false });
+  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, pts: 0, v: 3, fichas: 1, pity: 0, age: "", ageAt: 0, ageMix: false });
   const wallet = newWallet();
   const int = (v, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
   function loadWallet() {
@@ -47,7 +47,9 @@
       if (o.own && typeof o.own === "object") for (const k in o.own) if (o.own[k] === true) wallet.own[k] = true;
       // conta de antes das caixas (sem v): Vespa, Brutus e Falcão eram liberadas para todos, então continuam com quem já jogava
       if (!(o.v >= 2)) for (const k of ["smg", "brutus", "falcao"]) wallet.own["w_" + k] = true;
-      wallet.v = 2;
+      // conta de antes dos pontos (v < 3): ganha um ponto de partida, 20 pontos por moeda já ganha (um zumbi vale ~100 pontos e ~3-5 moedas)
+      if (!(o.v >= 3)) wallet.pts = Math.max(wallet.pts, Math.min(999999999, wallet.total * 20));
+      wallet.v = 3;
       if (MELEE[o.melee]) wallet.melee = o.melee;
     } catch (e) {}
   }
@@ -154,6 +156,7 @@
     try { $("pname").value = name; } catch (e) {}
     gErr.hidden = true; gateBusy(false);
     setGate(false); updateWho(); renderStore(); renderCustom(); renderMission(); renderSummary();
+    if (session && !wallet.age) setTimeout(() => askAge("login"), 300);   // entrou ou criou a conta: pergunta a idade uma vez
     if (offline) setTimeout(() => { try { feedLine(session ? "SEM INTERNET · SEU PROGRESSO SERÁ SALVO DEPOIS" : "SEM CONTA · PROGRESSO SÓ NESTE APARELHO", false); } catch (e) {} }, 800);
     try { $("btnPlay").focus(); } catch (err) {}
   }
@@ -498,7 +501,11 @@
   })();
 
   // confirmação de idade: perguntada na primeira compra de ficha e salva na carteira (vai junto com a conta)
-  function askAge() {
+  let ageMode = "buy";                                // "buy": na compra da ficha; "login": logo depois de entrar ou criar a conta
+  function askAge(mode) {
+    ageMode = mode === "login" ? "login" : "buy";
+    $("ageTitle").textContent = ageMode === "login" ? "Sua idade" : "Comprar ficha";
+    $("ageCancel").hidden = ageMode === "login";
     $("ageMsg").hidden = true; $("ageBtns").hidden = false; $("ageOvl").hidden = false;
   }
   function tryFicha(adult) {                          // compra com a idade já informada; se não der, explica o motivo
@@ -516,6 +523,14 @@
     const adult = a === "18", ans = adult ? "maior" : "menor";
     if (wallet.age && wallet.age !== ans) wallet.ageMix = true;          // já respondeu diferente antes
     wallet.age = ans; wallet.ageAt = Date.now(); saveWallet();
+    if (ageMode === "login") {                          // só registra; para menor, explica que as fichas saem com pontos
+      renderStore();
+      if (adult) { $("ageOvl").hidden = true; return; }
+      const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false;
+      m.innerHTML = "<p>Para você, as fichas da caixa custam 100.000 pontos acumulados jogando, em vez de moedas.</p>" +
+        '<p><span>Seus pontos:</span> <b>' + wallet.pts.toLocaleString("pt-BR") + '</b></p><button type="button" class="buy" data-age="close">OK</button>';
+      return;
+    }
     tryFicha(adult); renderStore();
   });
 

@@ -317,6 +317,7 @@ input[type="text"], input[type="password"], input[type="number"] { background: v
 .inspanel.sk .insname { color: #d49bff; }
 .insnav { display: flex; align-items: center; gap: 8px; }
 .insnav[hidden], .insbtns [hidden] { display: none; }
+.agebtns [hidden] { display: none; }
 .insnav span { min-width: 120px; text-align: center; font-family: var(--font-display); letter-spacing: 0.04em; }
 .insnav .buy { padding-left: 12px; padding-right: 12px; }
 .insbtns { display: flex; gap: 8px; }
@@ -617,7 +618,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
     <button class="btn" id="revQuit" type="button">Sair da partida</button>
   </div>
 </div>
-<div id="ageOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel agep"><h3>Comprar ficha</h3><p class="ageq">Você é maior de 18 anos?</p><div class="agebtns" id="ageBtns"><button type="button" class="buy" data-age="18">Sou maior de 18</button><button type="button" class="buy alt" data-age="menor">Sou menor de 18</button><button type="button" class="buy alt" data-age="close">Cancelar</button></div><div class="agemsg" id="ageMsg" hidden></div></div></div>
+<div id="ageOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel agep"><h3 id="ageTitle">Comprar ficha</h3><p class="ageq">Você é maior de 18 anos?</p><div class="agebtns" id="ageBtns"><button type="button" class="buy" data-age="18">Sou maior de 18</button><button type="button" class="buy alt" data-age="menor">Sou menor de 18</button><button type="button" class="buy alt" data-age="close" id="ageCancel">Cancelar</button></div><div class="agemsg" id="ageMsg" hidden></div></div></div>
 <div id="boxOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel"><h3>Caixa de recompensa</h3><div class="reel"><div class="strip" id="boxStrip"></div><div class="mark"></div></div><div class="boxres" id="boxRes" hidden></div></div></div>
 <div id="insOvl" class="insovl" hidden role="dialog" aria-modal="true" aria-labelledby="insName"><div class="inspanel gn"><div class="insview" id="insView"><div class="insico"><button type="button" data-ins="full" title="Tela cheia" aria-label="Tela cheia">⛶</button><button type="button" data-ins="reset" title="Voltar à posição inicial" aria-label="Voltar à posição inicial">⟲</button></div><p class="inshint">Arraste para girar</p></div><div class="insbar"><div class="insinfo"><span class="instag" id="insTag"></span><b class="insname" id="insName"></b></div><div class="insnav" id="insNav" hidden><button type="button" class="buy alt" data-ins="prev" aria-label="Arma anterior">◀</button><span id="insOn"></span><button type="button" class="buy alt" data-ins="next" aria-label="Próxima arma">▶</button></div><div class="insbtns"><button type="button" class="buy alt" data-ins="use" id="insUse" hidden>Usar nesta arma</button><button type="button" class="buy" data-ins="ok">OK</button></div></div></div></div>
 <div id="appUpd" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
@@ -925,7 +926,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202611292230, GAME_NOTES = {"t": "Fichas para menores com pontos (29/11/2026)", "b": ["Contas que informaram menor de 18 anos não compram fichas com ZCoin.", "Para elas, cada ficha custa 100.000 pontos acumulados nas partidas.", "Os pontos de cada partida passam a ser somados na conta, e a caixa mostra o total."], "en": {"t": "Under-18 tokens with points (11/29/2026)", "b": ["Accounts that said they are under 18 can't buy tokens with ZCoin.", "For them, each token costs 100,000 points earned in matches.", "Points from each match are now added up on the account, and the box shows the total."]}, "es": {"t": "Fichas para menores con puntos (29/11/2026)", "b": ["Las cuentas que indicaron menor de 18 años no compran fichas con ZCoin.", "Para ellas, cada ficha cuesta 100.000 puntos acumulados en las partidas.", "Los puntos de cada partida ahora se suman en la cuenta, y la caja muestra el total."]}};
+const GAME_VERSION = 202611292252, GAME_NOTES = {"t": "Idade ao entrar na conta (29/11/2026)", "b": ["Ao entrar ou criar a conta, o jogo pergunta uma vez se você é maior ou menor de 18 anos.", "Menores de 18 compram fichas com pontos acumulados jogando (100.000 pontos por ficha), em vez de moedas.", "Contas antigas ganham pontos iniciais: 20 pontos para cada moeda já ganha."], "en": {"t": "Age check when signing in (11/29/2026)", "b": ["When you sign in or create an account, the game asks once if you are 18 or older.", "Players under 18 buy tokens with points earned by playing (100,000 points per token) instead of coins.", "Older accounts get starting points: 20 points for each coin already earned."]}, "es": {"t": "Edad al entrar en la cuenta (29/11/2026)", "b": ["Al entrar o crear la cuenta, el juego pregunta una vez si eres mayor o menor de 18 años.", "Los menores de 18 compran fichas con puntos acumulados jugando (100.000 puntos por ficha), en lugar de monedas.", "Las cuentas antiguas reciben puntos iniciales: 20 puntos por cada moneda ya ganada."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -1064,6 +1065,7 @@ const GAME_VERSION = 202611292230, GAME_NOTES = {"t": "Fichas para menores com p
       "Venda recusada: menores de 18 anos só compram fichas com moedas ganhas jogando, não com as compradas na loja ZPAY.": ["Sale refused: players under 18 can only buy tokens with coins earned by playing, not with coins bought in the ZPAY store.", "Venta rechazada: los menores de 18 solo compran fichas con monedas ganadas jugando, no con las compradas en la tienda ZPAY."], "Moedas ganhas jogando:": ["Coins earned by playing:", "Monedas ganadas jugando:"], "Moedas ganhas jogando (valem para fichas):": ["Coins earned by playing (count for tokens):", "Monedas ganadas jugando (valen para fichas):"],
       "Para menores de 18, cada ficha custa 100.000 pontos acumulados jogando.": ["For players under 18, each token costs 100,000 points earned by playing.", "Para menores de 18, cada ficha cuesta 100.000 puntos acumulados jugando."], "Seus pontos:": ["Your points:", "Tus puntos:"], "pontos": ["points", "puntos"], "Menores de 18 anos não compram fichas com ZCoin. A ficha sai com 100.000 pontos acumulados jogando.": ["Players under 18 can't buy tokens with ZCoin. A token costs 100,000 points earned by playing.", "Los menores de 18 no compran fichas con ZCoin. La ficha cuesta 100.000 puntos acumulados jugando."],
       "Cada caixa custa 1 ficha.": ["Each box costs 1 token.", "Cada caja cuesta 1 ficha."],
+      "Sua idade": ["Your age", "Tu edad"], "Para você, as fichas da caixa custam 100.000 pontos acumulados jogando, em vez de moedas.": ["For you, box tokens cost 100,000 points earned by playing instead of coins.", "Para ti, las fichas de la caja cuestan 100.000 puntos acumulados jugando, en lugar de monedas."],
       "Moedas insuficientes: cada ficha custa 5.000 moedas.": ["Not enough coins: each token costs 5,000 coins.", "Monedas insuficientes: cada ficha cuesta 5.000 monedas."], "Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).": ["Sale refused: players under 18 can't buy tokens with ZCoin (coins bought in the store).", "Venta rechazada: los menores de 18 no pueden comprar fichas con ZCoin (monedas compradas en la tienda)."],
       "Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.": ["For players under 18, a token can only be bought with 5,000 coins earned by playing.", "Para menores de 18, la ficha solo se compra con 5.000 monedas ganadas jugando."],
       "Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas.": ["Each box costs 1 token. Each token costs 5,000 coins.", "Cada caja cuesta 1 ficha. Cada ficha cuesta 5.000 monedas."],
@@ -11927,7 +11929,7 @@ window.GUNMDL = (function () {
   const CONS_MAX = 5;
 
   // ---------------- carteira ----------------
-  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, pts: 0, v: 2, fichas: 1, pity: 0, age: "", ageAt: 0, ageMix: false });
+  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, pts: 0, v: 3, fichas: 1, pity: 0, age: "", ageAt: 0, ageMix: false });
   const wallet = newWallet();
   const int = (v, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
   function loadWallet() {
@@ -11944,7 +11946,9 @@ window.GUNMDL = (function () {
       if (o.own && typeof o.own === "object") for (const k in o.own) if (o.own[k] === true) wallet.own[k] = true;
       // conta de antes das caixas (sem v): Vespa, Brutus e Falcão eram liberadas para todos, então continuam com quem já jogava
       if (!(o.v >= 2)) for (const k of ["smg", "brutus", "falcao"]) wallet.own["w_" + k] = true;
-      wallet.v = 2;
+      // conta de antes dos pontos (v < 3): ganha um ponto de partida, 20 pontos por moeda já ganha (um zumbi vale ~100 pontos e ~3-5 moedas)
+      if (!(o.v >= 3)) wallet.pts = Math.max(wallet.pts, Math.min(999999999, wallet.total * 20));
+      wallet.v = 3;
       if (MELEE[o.melee]) wallet.melee = o.melee;
     } catch (e) {}
   }
@@ -12051,6 +12055,7 @@ window.GUNMDL = (function () {
     try { $("pname").value = name; } catch (e) {}
     gErr.hidden = true; gateBusy(false);
     setGate(false); updateWho(); renderStore(); renderCustom(); renderMission(); renderSummary();
+    if (session && !wallet.age) setTimeout(() => askAge("login"), 300);   // entrou ou criou a conta: pergunta a idade uma vez
     if (offline) setTimeout(() => { try { feedLine(session ? "SEM INTERNET · SEU PROGRESSO SERÁ SALVO DEPOIS" : "SEM CONTA · PROGRESSO SÓ NESTE APARELHO", false); } catch (e) {} }, 800);
     try { $("btnPlay").focus(); } catch (err) {}
   }
@@ -12395,7 +12400,11 @@ window.GUNMDL = (function () {
   })();
 
   // confirmação de idade: perguntada na primeira compra de ficha e salva na carteira (vai junto com a conta)
-  function askAge() {
+  let ageMode = "buy";                                // "buy": na compra da ficha; "login": logo depois de entrar ou criar a conta
+  function askAge(mode) {
+    ageMode = mode === "login" ? "login" : "buy";
+    $("ageTitle").textContent = ageMode === "login" ? "Sua idade" : "Comprar ficha";
+    $("ageCancel").hidden = ageMode === "login";
     $("ageMsg").hidden = true; $("ageBtns").hidden = false; $("ageOvl").hidden = false;
   }
   function tryFicha(adult) {                          // compra com a idade já informada; se não der, explica o motivo
@@ -12413,6 +12422,14 @@ window.GUNMDL = (function () {
     const adult = a === "18", ans = adult ? "maior" : "menor";
     if (wallet.age && wallet.age !== ans) wallet.ageMix = true;          // já respondeu diferente antes
     wallet.age = ans; wallet.ageAt = Date.now(); saveWallet();
+    if (ageMode === "login") {                          // só registra; para menor, explica que as fichas saem com pontos
+      renderStore();
+      if (adult) { $("ageOvl").hidden = true; return; }
+      const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false;
+      m.innerHTML = "<p>Para você, as fichas da caixa custam 100.000 pontos acumulados jogando, em vez de moedas.</p>" +
+        '<p><span>Seus pontos:</span> <b>' + wallet.pts.toLocaleString("pt-BR") + '</b></p><button type="button" class="buy" data-age="close">OK</button>';
+      return;
+    }
     tryFicha(adult); renderStore();
   });
 

@@ -1,5 +1,10 @@
 # What's new — Arena Zumbi
 
+## Age check when signing in (11/29/2026)
+- When you sign in or create an account, the game asks once if you are 18 or older.
+- Players under 18 buy tokens with points earned by playing (100,000 points per token) instead of coins.
+- Older accounts get starting points: 20 points for each coin already earned.
+
 ## Under-18 tokens with points (11/29/2026)
 - Accounts that said they are under 18 can't buy tokens with ZCoin.
 - For them, each token costs 100,000 points earned in matches.

@@ -317,6 +317,7 @@ input[type="text"], input[type="password"], input[type="number"] { background: v
 .inspanel.sk .insname { color: #d49bff; }
 .insnav { display: flex; align-items: center; gap: 8px; }
 .insnav[hidden], .insbtns [hidden] { display: none; }
+.agebtns [hidden] { display: none; }
 .insnav span { min-width: 120px; text-align: center; font-family: var(--font-display); letter-spacing: 0.04em; }
 .insnav .buy { padding-left: 12px; padding-right: 12px; }
 .insbtns { display: flex; gap: 8px; }
@@ -617,7 +618,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
     <button class="btn" id="revQuit" type="button">Sair da partida</button>
   </div>
 </div>
-<div id="ageOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel agep"><h3>Comprar ficha</h3><p class="ageq">Você é maior de 18 anos?</p><div class="agebtns" id="ageBtns"><button type="button" class="buy" data-age="18">Sou maior de 18</button><button type="button" class="buy alt" data-age="menor">Sou menor de 18</button><button type="button" class="buy alt" data-age="close">Cancelar</button></div><div class="agemsg" id="ageMsg" hidden></div></div></div>
+<div id="ageOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel agep"><h3 id="ageTitle">Comprar ficha</h3><p class="ageq">Você é maior de 18 anos?</p><div class="agebtns" id="ageBtns"><button type="button" class="buy" data-age="18">Sou maior de 18</button><button type="button" class="buy alt" data-age="menor">Sou menor de 18</button><button type="button" class="buy alt" data-age="close" id="ageCancel">Cancelar</button></div><div class="agemsg" id="ageMsg" hidden></div></div></div>
 <div id="boxOvl" class="boxovl" hidden role="dialog" aria-modal="true"><div class="boxpanel"><h3>Caixa de recompensa</h3><div class="reel"><div class="strip" id="boxStrip"></div><div class="mark"></div></div><div class="boxres" id="boxRes" hidden></div></div></div>
 <div id="insOvl" class="insovl" hidden role="dialog" aria-modal="true" aria-labelledby="insName"><div class="inspanel gn"><div class="insview" id="insView"><div class="insico"><button type="button" data-ins="full" title="Tela cheia" aria-label="Tela cheia">⛶</button><button type="button" data-ins="reset" title="Voltar à posição inicial" aria-label="Voltar à posição inicial">⟲</button></div><p class="inshint">Arraste para girar</p></div><div class="insbar"><div class="insinfo"><span class="instag" id="insTag"></span><b class="insname" id="insName"></b></div><div class="insnav" id="insNav" hidden><button type="button" class="buy alt" data-ins="prev" aria-label="Arma anterior">◀</button><span id="insOn"></span><button type="button" class="buy alt" data-ins="next" aria-label="Próxima arma">▶</button></div><div class="insbtns"><button type="button" class="buy alt" data-ins="use" id="insUse" hidden>Usar nesta arma</button><button type="button" class="buy" data-ins="ok">OK</button></div></div></div></div>
 <div id="appUpd" hidden role="dialog" aria-modal="true" aria-labelledby="auTitle">
