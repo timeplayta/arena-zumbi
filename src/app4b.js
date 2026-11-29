@@ -21,7 +21,7 @@
     { k: "ammoPack", n: "Mochila dupla", d: "Dobra a munição de reserva (e o limite) durante a partida.", p: 150 },
     { k: "revive", n: "Segunda chance", d: "Se você morrer, o mapa aparece com os zumbis em vermelho: clique duas vezes onde quer reviver. Volta com a vida CHEIA e 4 s invencível. Só gasta se você reviver.", p: 700 },
   ];
-  const GUN_PRICE = { revolver: 5000, titan: 10000 };
+  const GUN_PRICE = { revolver: 5000, titan: 10000, g18: 2500, deagle: 4000, pdw: 3500, k74: 3000, ak47: 4000, bull: 6000 };
   const MELEE = {
     knife: { n: "Faca de combate", d: "A de sempre. Rápida e discreta.", price: 0, stats: { dmg: 55, range: 1.9, cd: 0.75, knock: 6 } },
     machete: { n: "Facão", d: "Mais dano e golpe rápido.", price: 300, stats: { dmg: 75, range: 1.95, cd: 0.6, knock: 6 } },
@@ -49,6 +49,8 @@
   function saveWallet() { saveWalletLocal(); pushWallet(); }        // aparelho + conta online
   const ownsWeapon = (id) => !W[id].shop || !!wallet.own["w_" + id];
   const ownsCamo = (k) => !CAMOS[k].prem || !!wallet.own["c_" + k];
+  // skin da arma: a escolhida para ela no Arsenal, ou a pintura geral (Personalizar)
+  const skinOf = (id) => { const k = S.skins && S.skins[id]; return k && CAMOS[k] && ownsCamo(k) ? k : S.camo; };
   const ownsMelee = (k) => k === "knife" || !!wallet.own["m_" + k];
   // volta a escolhas válidas caso algo comprado não esteja disponível
   function sanitizeOwned() {

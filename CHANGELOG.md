@@ -1,5 +1,12 @@
 # Novidades — Arena Zumbi
 
+## 6 armas novas e skins por arma (29/11/2026)
+- Na loja: Kalash K-47 (4.000), Kalash Curta K-74U (3.000), Corvo B-24 bullpup (6.000), Mosca PDW-7 (3.500), Ferrão G-18 automática (2.500) e Águia .50 (4.000).
+- Cada arma nova tem atributos, som de tiro e modelo próprios, com carregador ou ferrolho que se mexem.
+- Skin por arma: no Arsenal, escolha a skin de cada arma em "Skin desta arma". "Padrão" usa a pintura geral de Personalizar.
+- 6 camuflagens novas e grátis: Digital urbano, Digital deserto, Mata, Tigre, Neve e Fibra de carbono.
+- As pinturas premium compradas também podem ser usadas em uma arma só.
+
 ## Armas com modelos novos (29/11/2026)
 - Todas as armas de fogo e a faca ganharam modelos 3D novos, do pacote gratuito Ultimate Gun Pack, da Quaternius (licença CC0).
 - Fuzil AX-4 estilo M4, Vespa SMG-9 submetralhadora com coronha dobrável, Brutus 12 estilo M3, Falcão .308 estilo AWP e Titã M-60 com corpo pesado e empunhadura vertical.

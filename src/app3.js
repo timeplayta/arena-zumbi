@@ -74,6 +74,12 @@
       // ---- armas da loja ----
       r.shot_revolver = gun({ dur: 0.55, crack: 80, body: 18, boom: 2.0, boomD: 6, thump: 1.3, hz: 55, lpA: 0.5 });
       r.shot_titan = gun({ dur: 0.3, crack: 120, body: 28, boom: 1.5, boomD: 10, thump: 0.9, hz: 50, lpA: 0.55 });
+      r.shot_ak47 = gun({ dur: 0.42, crack: 100, body: 22, boom: 1.8, boomD: 8, thump: 1.0, hz: 50, lpA: 0.55 });
+      r.shot_k74 = gun({ dur: 0.34, crack: 130, body: 30, boom: 1.4, boomD: 10, thump: 0.8, hz: 60, lpA: 0.55 });
+      r.shot_bull = gun({ dur: 0.36, crack: 115, body: 27, boom: 1.5, boomD: 9, thump: 0.85, hz: 56, lpA: 0.55 });
+      r.shot_pdw = gun({ dur: 0.2, crack: 200, body: 44, boom: 0.8, boomD: 15, thump: 0.45, hz: 95, lpA: 0.6 });
+      r.shot_g18 = gun({ dur: 0.26, crack: 170, body: 36, boom: 1.0, boomD: 13, thump: 0.6, hz: 80, lpA: 0.58 });
+      r.shot_deagle = gun({ dur: 0.6, crack: 75, body: 16, boom: 2.2, boomD: 5, thump: 1.4, hz: 50, lpA: 0.5 });
       r.rl_revolver = clicks(2.4, [[0.05, 600, 0.6], [0.3, 1500, 0.8], [0.34, 1800, 0.5], [0.9, 1100, 0.5], [1.1, 1150, 0.5], [1.3, 1100, 0.5], [1.5, 1200, 0.5], [1.9, 900, 0.8]]);
       r.rl_titan = clicks(5.4, [[0.1, 500, 0.7], [0.8, 900, 0.8], [1.4, 1300, 0.6], [2.4, 1100, 0.5], [3.0, 700, 0.6], [3.8, 1500, 0.8], [4.5, 900, 0.9]]);
       // ---- Colosso Blindado ----
@@ -199,7 +205,7 @@
     initPreview();
     if (!pvRenderer) return;
     while (pvPivot.children.length) pvPivot.remove(pvPivot.children[0]);
-    const id = S.loadout[ui.slot], m = buildGun(id, S.camo, attOf(id), false, pvRenderer), g = m.group;
+    const id = S.loadout[ui.slot], m = buildGun(id, skinOf(id), attOf(id), false, pvRenderer), g = m.group;
     const box = new THREE.Box3().setFromObject(g), size = new THREE.Vector3(), ctr = new THREE.Vector3();
     box.getSize(size); box.getCenter(ctr);
     const k = 1.5 / Math.max(size.x, size.z, 0.3);

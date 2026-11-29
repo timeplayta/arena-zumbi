@@ -68,6 +68,41 @@
     return t;
   }
 
+  // camuflagem com desenho: textura 128 px que se repete sem emenda (ruído em grade fechada), cores da pintura
+  const CAMO_CV = {};
+  function camoCanvas(key) {
+    if (CAMO_CV[key]) return CAMO_CV[key];
+    const cm = CAMOS[key], N = 128, c = document.createElement("canvas"); c.width = c.height = N;
+    const x = c.getContext("2d"), img = x.createImageData(N, N), d = img.data;
+    let seed = 7; for (const ch of key) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const grid = (g) => {
+      const v = []; for (let i = 0; i < g * g; i++) v.push(rnd());
+      const at = (i, j) => v[((j % g) + g) % g * g + (((i % g) + g) % g)], s = (t) => t * t * (3 - 2 * t);
+      return (u, w) => { const fx = u * g, fy = w * g, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = s(fx - x0), ty = s(fy - y0);
+        const a = at(x0, y0), b = at(x0 + 1, y0), e = at(x0, y0 + 1), f = at(x0 + 1, y0 + 1); return a + (b - a) * tx + (e - a) * ty + (a - b - e + f) * tx * ty; };
+    };
+    const n1 = grid(4), n2 = grid(8), n3 = grid(16), C = cm.cols.map((h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255]);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      let u = i / N, w = j / N, k = 0, sh = 1;
+      if (cm.pat === "digital") { u = Math.floor(i / 8) * 8 / N; w = Math.floor(j / 8) * 8 / N; const f = n1(u, w) * 0.6 + n2(u, w) * 0.4; k = f < 0.38 ? 0 : f < 0.5 ? 1 : f < 0.62 ? 2 : 3; }
+      else if (cm.pat === "blob") { const f = n1(u, w) * 0.62 + n2(u, w) * 0.28 + n3(u, w) * 0.1; k = f < 0.36 ? 0 : f < 0.5 ? 1 : f < 0.64 ? 2 : 3; }
+      else if (cm.pat === "tiger") { const f = Math.sin((u + n2(u, w) * 0.3 + n1(u, w) * 0.25) * Math.PI * 2 * 4); k = f > 0.62 ? 1 : f < -0.8 ? 2 : 0; }
+      else if (cm.pat === "carbon") { const a = Math.floor(i / 4), b = Math.floor(j / 4), t = (a + b) % 2; k = t; sh = 0.82 + 0.18 * Math.sin(((t ? i : j) % 4) / 4 * Math.PI); }
+      const q = C[Math.min(k, C.length - 1)], o = 4 * (j * N + i);
+      d[o] = q[0] * sh; d[o + 1] = q[1] * sh; d[o + 2] = q[2] * sh; d[o + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    return (CAMO_CV[key] = c);
+  }
+  const CAMO_TX = {};
+  function camoTex(key) {
+    if (CAMO_TX[key]) return CAMO_TX[key];
+    const t = new THREE.CanvasTexture(camoCanvas(key)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.6, 0.6);
+    return (CAMO_TX[key] = t);
+  }
+  const camoBg = (key) => CAMOS[key] && CAMOS[key].pat ? "url(" + camoCanvas(key).toDataURL() + ") center/96px" : "#" + (CAMOS[key] || CAMOS.black).c.toString(16).padStart(6, "0");
+
   function buildGun(id, camoKey, at, withHands, rend) {
     at = at || {};
     const cm = CAMOS[camoKey] || CAMOS.black, w = W[id];
@@ -85,7 +120,7 @@
       dark: std({ color: 0x0d0e10, metalness: 0.4, roughness: 0.7 }),
       bright: std({ color: 0x8c9096, metalness: 1, roughness: 0.25 }),
       poly: std({ color: 0x141517, metalness: 0.05, roughness: 0.72, bumpMap: gunTex("stipple"), bumpScale: 0.0006, envI: 0.3 }),
-      body: std({ color: cm.c, metalness: cm.m === undefined ? 0.12 : cm.m, roughness: cm.r === undefined ? 0.62 : cm.r, emissive: cm.em || 0, bumpMap: gunTex("stipple"), bumpScale: 0.0005, envI: cm.m ? 1 : 0.3 }),
+      body: std({ color: cm.pat ? 0xffffff : cm.c, map: cm.pat ? camoTex(camoKey) : null, metalness: cm.m === undefined ? 0.12 : cm.m, roughness: cm.r === undefined ? 0.62 : cm.r, emissive: cm.em || 0, bumpMap: gunTex("stipple"), bumpScale: 0.0005, envI: cm.m ? 1 : 0.3 }),
       grip: std({ color: cm.c, metalness: cm.m ? cm.m * 0.5 : 0.05, roughness: cm.r === undefined ? 0.78 : cm.r + 0.2, emissive: cm.em || 0, bumpMap: gunTex("checker"), bumpScale: 0.0012, envI: cm.m ? 0.8 : 0.25 }),
       wood: std({ color: 0x9a7d68, map: gunTex("grain"), metalness: 0, roughness: 0.48, bumpMap: gunTex("checker"), bumpScale: 0.0008, envI: 0.35 }),
       rubber: std({ color: 0x0c0c0d, metalness: 0, roughness: 0.92, envI: 0.3 }),
@@ -535,6 +570,9 @@
     ax4: { hip: [0.2, -0.21, -0.46], adsZ: -0.32 }, brutus: { hip: [0.21, -0.21, -0.48], adsZ: -0.34 },
     falcao: { hip: [0.22, -0.23, -0.5], adsZ: -0.36 },
     revolver: { hip: [0.15, -0.14, -0.4], adsZ: -0.3 }, titan: { hip: [0.22, -0.24, -0.5], adsZ: -0.36 },
+    g18: { hip: [0.15, -0.135, -0.38], adsZ: -0.3 }, deagle: { hip: [0.15, -0.135, -0.39], adsZ: -0.3 },
+    pdw: { hip: [0.18, -0.2, -0.42], adsZ: -0.3 }, k74: { hip: [0.19, -0.2, -0.44], adsZ: -0.32 },
+    ak47: { hip: [0.2, -0.21, -0.46], adsZ: -0.32 }, bull: { hip: [0.2, -0.22, -0.45], adsZ: -0.33 },
   };
   for (const id in VM) { const m = window.GUNMDL && GUNMDL.meta(id); if (m && m.hip) VM[id].hip = m.hip; }   // modelo novo com outra altura na tela
 
@@ -600,11 +638,11 @@
 
   const vmCache = new Map();                                     // armas já montadas (trocar de arma não monta o modelo de novo)
   function viewGun(c) {
-    const key = [c.id, S.camo, c.hasSil, c.hasExt, c.hasOptic, c.hasGrip].join("|");
+    const skin = skinOf(c.id), key = [c.id, skin, c.hasSil, c.hasExt, c.hasOptic, c.hasGrip].join("|");
     let m = vmCache.get(key);
     if (!m) {
       if (vmCache.size > 24) { for (const [k, o] of vmCache) if (o !== vm) { gunRoot.remove(o.group); vmCache.delete(k); } }
-      m = buildGun(c.id, S.camo, { sil: c.hasSil, ext: c.hasExt, optic: c.hasOptic, grip: c.hasGrip }, true);
+      m = buildGun(c.id, skin, { sil: c.hasSil, ext: c.hasExt, optic: c.hasOptic, grip: c.hasGrip }, true);
       m.group.visible = false; gunRoot.add(m.group); vmCache.set(key, m);
     }
     return { m, key };

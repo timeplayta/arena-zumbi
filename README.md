@@ -10,7 +10,8 @@ New > Static Site > escolha este repositório > Build Command vazio > Publish Di
 
 ## Versão para Windows (sem navegador)
 
-Baixe `windows/Arena-Zumbi-Windows.zip`, descompacte e abra `Arena Zumbi.exe`.
+Baixe `windows/Arena-Zumbi-Portatil.exe` (ou pelo itch.io) e abra: é um arquivo só, não precisa descompactar.
+Ele é montado pelo workflow "Exe portatil" (rodar à mão) a partir de `windows/app/main.js` e de `game/public/index-offline.html`.
 Funciona sem internet. F11 alterna tela cheia; Ctrl+Q fecha.
 
 ## Dois endereços no Cloudflare

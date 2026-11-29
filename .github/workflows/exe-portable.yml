@@ -1,5 +1,7 @@
-# Gera "Arena-Zumbi-Portatil.exe": um único arquivo que se extrai sozinho e abre o jogo (não precisa da pasta).
-# Roda à mão (só quando o app do Windows muda: o jogo em si se atualiza sozinho ao abrir). Salva em windows/Arena-Zumbi-Portatil.exe.
+# Gera "Arena-Zumbi-Portatil.exe": um único arquivo que se extrai sozinho e abre o jogo.
+# Monta direto do código (windows/app/main.js + game/public/index-offline.html), sem zip no repositório.
+# Roda à mão (o jogo em si se atualiza sozinho ao abrir). Salva em windows/Arena-Zumbi-Portatil.exe.
+# O nome do app ("Arena Zumbi") precisa continuar o mesmo: é dele que vem a pasta onde ficam moedas e perfil.
 name: Exe portatil
 on: workflow_dispatch
 permissions:
@@ -11,31 +13,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
-      - name: Extrair a pasta do jogo
-        shell: pwsh
-        run: Expand-Archive windows/Arena-Zumbi-Windows.zip -DestinationPath out
-      - name: Montar o exe portatil
+      - name: Montar o app
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force build | Out-Null
+          New-Item -ItemType Directory -Force build/app | Out-Null
+          Copy-Item windows/app/main.js build/app/main.js
+          Copy-Item game/public/index-offline.html build/app/index.html
+          Copy-Item game/public/version.json build/app/version.json
           $ico = (Resolve-Path windows/icon.ico).Path -replace '\\','/'
-          $cfg = @{ name = "arena-zumbi"; version = "1.3.0"; build = @{ appId = "com.arenazumbi.game"; productName = "Arena Zumbi"; electronVersion = "33.2.0"; win = @{ target = "portable"; icon = $ico }; portable = @{ artifactName = "Arena-Zumbi-Portatil.exe"; unpackDirName = "ArenaZumbi" }; directories = @{ output = "dist" } } }
-          $cfg | ConvertTo-Json -Depth 6 | Set-Content build/package.json -Encoding utf8
-          cd build
-          npm i --no-save electron-builder@25.1.8
-          npx electron-builder --win portable --prepackaged "../out/Arena Zumbi" --publish never
-      - name: Assinar o exe portatil
+          $pkg = [ordered]@{ name = "arena-zumbi"; productName = "Arena Zumbi"; version = "1.3.0"; main = "main.js"
+            build = [ordered]@{ appId = "com.arenazumbi.game"; productName = "Arena Zumbi"; electronVersion = "33.2.0"; asar = $false
+              electronLanguages = @("en-US", "pt-BR"); files = @("main.js", "index.html", "version.json", "package.json")
+              win = @{ target = "portable"; icon = $ico }; portable = @{ artifactName = "Arena-Zumbi-Portatil.exe"; unpackDirName = "ArenaZumbi" }
+              directories = @{ output = "../dist" } } }
+          $pkg | ConvertTo-Json -Depth 6 | Set-Content build/app/package.json -Encoding utf8
+      - name: Gerar o exe portatil (assina o exe de dentro e o portatil, se houver certificado)
         shell: pwsh
         env:
-          PFX: ${{ secrets.WINDOWS_PFX_B64 }}
-          PFX_PASS: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+          CSC_LINK: ${{ secrets.WINDOWS_PFX_B64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
         run: |
-          if (-not $env:PFX) { Write-Host "sem certificado: segue sem assinar"; exit 0 }
-          $pfx = Join-Path $env:RUNNER_TEMP "cert.pfx"
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX))
-          $st = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
-          & $st.FullName sign /f $pfx /p $env:PFX_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "Arena Zumbi" build/dist/Arena-Zumbi-Portatil.exe
-          $code = $LASTEXITCODE; Remove-Item $pfx -Force; if ($code -ne 0) { exit $code }
+          if (-not $env:CSC_LINK) { Remove-Item Env:CSC_LINK; Remove-Item Env:CSC_KEY_PASSWORD -ErrorAction SilentlyContinue; Write-Host "sem certificado: segue sem assinar" }
+          cd build/app
+          npm i --no-save electron-builder@25.1.8
+          npx electron-builder --win portable --publish never
+      - name: Conferir a assinatura
+        shell: pwsh
+        run: |
           $s = Get-AuthenticodeSignature build/dist/Arena-Zumbi-Portatil.exe
           Write-Host "Assinatura: $($s.Status) - $($s.SignerCertificate.Subject)"
       - name: Salvar no repositório
@@ -46,7 +50,8 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add windows/Arena-Zumbi-Portatil.exe
           git commit -m "Exe portatil gerado automaticamente"
-          git pull --rebase; git push
+          for ($i = 0; $i -lt 5; $i++) { git pull --rebase; git push; if ($LASTEXITCODE -eq 0) { exit 0 }; Start-Sleep 15 }   # o APK pode ser salvo ao mesmo tempo
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: exe-portatil

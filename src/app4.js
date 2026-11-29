@@ -140,11 +140,14 @@
     $("wbars").innerHTML = bars.map((b) => '<div class="brow"><span>' + b[0] + '</span><div class="tr"><i style="width:' + b[1] + '%"></i></div><b>' + (b[2] || b[1]) + "</b></div>").join("");
     renderWeaponRange(cfg, st);
     renderWeaponRecoil(cfg, st);
+    const sk = S.skins[id];
+    $("wskin").innerHTML = '<button type="button" class="sw' + (!sk || !CAMOS[sk] || !ownsCamo(sk) ? " on" : "") + '" data-skin=""><i style="background:' + camoBg(S.camo) + '"></i><span>Padrão</span></button>' +
+      Object.keys(CAMOS).filter(ownsCamo).map((k) => '<button type="button" class="sw' + (sk === k ? " on" : "") + '" data-skin="' + k + '"><i style="background:' + camoBg(k) + '"></i><span>' + CAMOS[k].n + "</span></button>").join("");
     $("watt").innerHTML = w.attach.map((k) => '<button type="button" class="chip' + (at[k] ? " on" : "") + '" data-att="' + k + '"><b>' + esc(ATT[k].label(w)) + "</b><span>" + esc(ATT[k].desc(w)) + "</span></button>").join("");
     buildPreview();
   }
   function renderCustom() {
-    $("swCamo").innerHTML = Object.keys(CAMOS).filter(ownsCamo).map((k) => '<button type="button" class="sw' + (S.camo === k ? " on" : "") + '" data-set="camo" data-val="' + k + '"><i style="background:' + hexCss(CAMOS[k].c) + '"></i><span>' + CAMOS[k].n + "</span></button>").join("");
+    $("swCamo").innerHTML = Object.keys(CAMOS).filter(ownsCamo).map((k) => '<button type="button" class="sw' + (S.camo === k ? " on" : "") + '" data-set="camo" data-val="' + k + '"><i style="background:' + camoBg(k) + '"></i><span>' + CAMOS[k].n + "</span></button>").join("");
     $("optCross").innerHTML = Object.keys(CROSS_STYLES).map((k) => optBtn("crossStyle", k, CROSS_STYLES[k], "", S.crossStyle === k)).join("");
     $("swCross").innerHTML = Object.keys(CROSS_COLORS).map((c) => '<button type="button" class="sw' + (S.crossColor === c ? " on" : "") + '" data-set="crossColor" data-val="' + c + '"><i style="background:' + c + '"></i><span>' + CROSS_COLORS[c] + "</span></button>").join("");
   }
@@ -195,11 +198,12 @@
     S.loadout[slot] = id;
   }
   $("menu").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-tab],[data-set],[data-slot],[data-weapon],[data-att],[data-toggle]");
+    const t = e.target.closest("[data-tab],[data-set],[data-slot],[data-weapon],[data-att],[data-toggle],[data-skin]");
     if (!t) return;
     if (t.hasAttribute("data-tab")) { showTab(t.getAttribute("data-tab")); return; }
     if (t.hasAttribute("data-slot")) { ui.slot = Number(t.getAttribute("data-slot")); renderArsenal(); return; }
     if (t.hasAttribute("data-weapon")) { chooseWeapon(t.getAttribute("data-weapon")); renderArsenal(); }
+    else if (t.hasAttribute("data-skin")) { const id = S.loadout[ui.slot], k = t.getAttribute("data-skin"); if (k && CAMOS[k] && ownsCamo(k)) S.skins[id] = k; else delete S.skins[id]; vmKey = ""; saveSettings(); renderArsenal(); }
     else if (t.hasAttribute("data-att")) { const id = S.loadout[ui.slot], k = t.getAttribute("data-att"); attOf(id)[k] = !attOf(id)[k]; renderArsenal(); }
     else if (t.hasAttribute("data-toggle")) { const k = t.getAttribute("data-toggle"); S[k] = !S[k]; syncToggles(); applySetting(k); }
     else if (t.hasAttribute("data-set")) {

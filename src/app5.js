@@ -780,7 +780,7 @@
   };
   WraithView.onPull = (z) => { if (state !== "menu") spatial("sword_pull", z.x, z.y, 0.9, rand(0.9, 1.1), 0.3, 40); };
   const MODE_NAME = { auto: "AUTOMÁTICO", semi: "SEMIAUTOMÁTICO", burst: "RAJADA DE 3" };
-  const SHOT_VOL = { p45: 0.85, smg: 0.75, ax4: 0.9, brutus: 1, falcao: 1 };
+  const SHOT_VOL = { p45: 0.85, smg: 0.75, ax4: 0.9, brutus: 1, falcao: 1, g18: 0.8, deagle: 1, pdw: 0.7, k74: 0.9, ak47: 0.95, bull: 0.9 };
   function processEvents() {
     for (const ev of game.popEvents()) {
       if (ev.drop) continue;

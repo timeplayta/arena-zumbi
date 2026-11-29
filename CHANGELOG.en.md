@@ -1,5 +1,12 @@
 # What's new — Arena Zumbi
 
+## 6 new weapons and per-weapon skins (11/29/2026)
+- In the store: Kalash K-47 (4,000), Short Kalash K-74U (3,000), Raven B-24 bullpup (6,000), Fly PDW-7 (3,500), Stinger G-18 machine pistol (2,500) and Eagle .50 (4,000).
+- Each new weapon has its own stats, firing sound and model, with a moving magazine or slide.
+- Per-weapon skins: in the Arsenal, pick each weapon's skin under "Skin for this weapon". "Default" uses the general finish from Customize.
+- 6 new free camos: Urban digital, Desert digital, Woodland camo, Tiger stripe, Snow and Carbon fiber.
+- Premium finishes you bought can also be used on a single weapon.
+
 ## Weapons with new models (11/29/2026)
 - Every firearm and the knife got new 3D models, from the free Ultimate Gun Pack by Quaternius (CC0 license).
 - M4-style AX-4 Rifle, Vespa SMG-9 submachine gun with a folding stock, M3-style Brutus 12, AWP-style Falcon .308 and a heavy Titan M-60 with a vertical grip.

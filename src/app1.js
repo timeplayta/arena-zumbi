@@ -23,7 +23,7 @@
     name: "Sobrevivente", diff: "normal", env: "night", quality: "med", fov: 90, sens: 12, adsSens: 70,
     invertY: false, bob: true, radar: true, hints: true, gore: true, vol: 80,
     crossColor: "#ffffff", crossStyle: "cross", crossSize: 10, camo: "black",
-    loadout: ["ax4", "p45"], att: {}, lang: "", mode: "arena", twLevel: 0, twUnlocked: 0,
+    loadout: ["ax4", "p45"], att: {}, skins: {}, lang: "", mode: "arena", twLevel: 0, twUnlocked: 0,
     // som
     muted: false, volSfx: 100, volVoice: 100, volAmb: 70,
     // gráficos
@@ -44,6 +44,7 @@
       hadSaved = true;
       const o = JSON.parse(raw);
       for (const k in DEFAULTS) if (o[k] !== undefined && typeof o[k] === typeof DEFAULTS[k]) S[k] = o[k];
+      if (!S.skins || typeof S.skins !== "object" || Array.isArray(S.skins)) S.skins = {};
       if (!Array.isArray(S.loadout) || S.loadout.length !== 2 || !W[S.loadout[0]] || !W[S.loadout[1]] || S.loadout[0] === S.loadout[1]) S.loadout = DEFAULTS.loadout.slice();
     } catch (e) {}
   }
@@ -70,6 +71,13 @@
     neon: { n: "Neon ciano", c: 0x19d6ff, m: 0.3, r: 0.34, em: 0x0a5f78, prem: 1, price: 600 },
     blood: { n: "Sangue seco", c: 0x5c0b0b, m: 0.25, r: 0.55, em: 0x140000, prem: 1, price: 400 },
     ghost: { n: "Espectral", c: 0x9be8ff, m: 0.4, r: 0.3, em: 0x1f6a7c, prem: 1, price: 900 },
+    // camuflagens com desenho (textura gerada em gunCamo, app2.js)
+    digital: { n: "Digital urbano", c: 0x5b5f66, pat: "digital", cols: [0x2b2d31, 0x4a4e55, 0x6d7179, 0x8e939b] },
+    ddesert: { n: "Digital deserto", c: 0xb09a6c, pat: "digital", cols: [0x6f5c3c, 0x9c8358, 0xc2a878, 0xdcc9a0] },
+    woodland: { n: "Mata", c: 0x4b5a33, pat: "blob", cols: [0x1c1f18, 0x3f4c2b, 0x5d6b3a, 0x6e5a3b] },
+    tiger: { n: "Tigre", c: 0x55603a, pat: "tiger", cols: [0x55603a, 0x1b1f15, 0x8a8d55] },
+    snowcamo: { n: "Neve", c: 0xc9d0d6, pat: "blob", cols: [0x5e666e, 0x9aa3ab, 0xc9d0d6, 0xe8ecef] },
+    carbon: { n: "Fibra de carbono", c: 0x26292d, pat: "carbon", cols: [0x17191c, 0x3a3e44], m: 0.35, r: 0.36 },
   };
   const ENVS = {
     tarde: { n: "Tarde italiana", sub: "Sol baixo e céu dourado.", fog: 0x9c8466, dens: 0.011, hemi: [0xffe6c0, 0x5a4636, 1.2], moon: [0xffd9a0, 1.15], lamp: 0.7 },
