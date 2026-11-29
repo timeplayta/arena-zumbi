@@ -1,5 +1,9 @@
 # Novidades — Arena Zumbi
 
+## Fichas com qualquer moeda (29/11/2026)
+- As fichas da caixa agora podem ser compradas com qualquer moeda, inclusive as da loja.
+- Cada ficha continua custando 5.000 moedas, e 1 ficha abre 1 caixa.
+
 ## Fichas da caixa (29/11/2026)
 - A caixa de recompensa agora abre com 1 ficha.
 - Cada ficha custa 5.000 moedas ganhas jogando (moedas compradas não compram fichas).

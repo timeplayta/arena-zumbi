@@ -306,12 +306,13 @@
   });
 
   // ---------------- caixa de recompensa ----------------
-  // Só abre com moedas GANHAS jogando (wallet.earned): moedas compradas não entram no sorteio (ECA Digital, art. 20).
+  // Abre com fichas; a ficha se compra com qualquer moeda (inclusive as da loja ZPAY), por decisão do dono do jogo.
+  // Atenção: isso faz da caixa uma "caixa de recompensa" paga no sentido do ECA Digital (Lei 15.211/2025, art. 20).
   // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
   const FICHA_PRICE = 5000, BOX_PITY = 10;          // 1 ficha abre 1 caixa; a cada 10 caixas sem arma, a 10ª dá arma com certeza
-  function buyFicha() {                               // ficha só com moedas ganhas jogando
-    if (wallet.earned < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
-    wallet.coins -= FICHA_PRICE; wallet.earned -= FICHA_PRICE; wallet.fichas = Math.min(9999, wallet.fichas + 1);
+  function buyFicha() {                               // ficha com qualquer moeda (ganha ou comprada)
+    if (wallet.coins < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
+    wallet.coins -= FICHA_PRICE; wallet.earned = Math.min(wallet.earned, wallet.coins); wallet.fichas = Math.min(9999, wallet.fichas + 1);
     saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
   }
   const BOX_ODDS = [
@@ -351,10 +352,10 @@
     return { k: "coins", n: { c500: 500, c1000: 1000, c2500: 2500 }[o] };
   }
   function renderBox() {
-    const e = wallet.earned, f = wallet.fichas, left = BOX_PITY - wallet.pity;
+    const e = wallet.coins, f = wallet.fichas, left = BOX_PITY - wallet.pity;
     $("shopBox").innerHTML = '<div class="boxw"><div class="boxl"><div class="boxico"></div></div><div class="boxr">' +
-      '<div class="boxe"><span>Fichas</span> <b>' + f + '</b> <span class="sep">·</span> <span>Moedas ganhas jogando</span> <b>' + e.toLocaleString("pt-BR") + "</b></div>" +
-      '<p class="d">Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas ganhas jogando; moedas compradas na loja não compram fichas.</p>' +
+      '<div class="boxe"><span>Fichas</span> <b>' + f + '</b> <span class="sep">·</span> <span>Moedas</span> <b>' + e.toLocaleString("pt-BR") + "</b></div>" +
+      '<p class="d">Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas.</p>' +
       '<div class="odds">' + BOX_ODDS.map((o) => '<span class="o-' + o.k + '"><i>' + o.w + "%</i> <em>" + o.n + "</em></span>").join("") + "</div>" +
       (boxGuns().length ? '<div class="pity"><span>Arma garantida em até</span> <b>' + left + "</b> <span>" + (left === 1 ? "caixa" : "caixas") + "</span></div>" : "") +
       '<div class="meta">' + coin(FICHA_PRICE.toLocaleString("pt-BR")) + '<button type="button" class="buy alt" data-buy="ficha:1"' + (e >= FICHA_PRICE ? "" : " disabled") + ">Comprar ficha</button>" +

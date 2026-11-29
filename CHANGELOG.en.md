@@ -1,5 +1,9 @@
 # What's new — Arena Zumbi
 
+## Tokens with any coins (11/29/2026)
+- Box tokens can now be bought with any coins, including coins from the store.
+- Each token still costs 5,000 coins, and 1 token opens 1 box.
+
 ## Box tokens (11/29/2026)
 - The reward box now opens with 1 token.
 - Each token costs 5,000 coins earned by playing (bought coins can't buy tokens).
