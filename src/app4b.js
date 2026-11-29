@@ -307,14 +307,14 @@
   });
 
   // ---------------- caixa de recompensa ----------------
-  // Abre com fichas. Na compra da ficha o jogo pergunta a idade: maior de 18 usa qualquer moeda (inclusive ZCoin, da loja ZPAY);
-  // menor de 18 só usa moedas ganhas jogando (wallet.earned) e a venda com ZCoin é recusada. Decisão do dono do jogo.
+  // Abre com fichas. Na primeira compra de ficha o jogo pergunta a idade: maior de 18 compra com ZCoin (a moeda do jogo,
+  // ganha nas partidas ou comprada na loja ZPAY); para menor de 18 a venda de ficha é sempre recusada. Decisão do dono do jogo.
   // Atenção: isso faz da caixa uma "caixa de recompensa" paga no sentido do ECA Digital (Lei 15.211/2025, art. 20).
   // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
   const FICHA_PRICE = 5000, BOX_PITY = 10;          // 1 ficha abre 1 caixa; a cada 10 caixas sem arma, a 10ª dá arma com certeza
-  function buyFicha(adult) {                          // maior de 18: qualquer moeda; menor: só moedas ganhas jogando
-    if ((adult ? wallet.coins : wallet.earned) < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
-    wallet.coins -= FICHA_PRICE; wallet.earned = adult ? Math.min(wallet.earned, wallet.coins) : wallet.earned - FICHA_PRICE; wallet.fichas = Math.min(9999, wallet.fichas + 1);
+  function buyFicha(adult) {                          // só maior de 18 compra ficha
+    if (!adult || wallet.coins < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
+    wallet.coins -= FICHA_PRICE; wallet.earned = Math.min(wallet.earned, wallet.coins); wallet.fichas = Math.min(9999, wallet.fichas + 1);
     saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
   }
   const BOX_ODDS = [
@@ -501,8 +501,7 @@
     if (buyFicha(adult)) { $("ageOvl").hidden = true; updateWho(); renderStore(); return; }
     const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false; $("ageOvl").hidden = false;
     m.innerHTML = adult ? "<p>Moedas insuficientes: cada ficha custa 5.000 moedas.</p>" :
-      (wallet.coins >= FICHA_PRICE ? "<p>Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).</p>" : "") +
-      "<p>Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.</p>";
+      "<p>Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin.</p>" + (wallet.fichas > 0 ? "<p>Você ainda pode abrir caixas com as fichas que já tem.</p>" : "");
     m.innerHTML += '<button type="button" class="buy" data-age="close">OK</button>';
   }
   document.addEventListener("click", (e) => {

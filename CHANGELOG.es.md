@@ -1,5 +1,9 @@
 # Novedades — Arena Zumbi
 
+## Fichas solo para mayores de 18 (29/11/2026)
+- Las cuentas que indicaron menor de 18 años no compran fichas con ZCoin, la moneda del juego.
+- Las fichas que la cuenta ya tiene siguen abriendo cajas.
+
 ## Foto del arma y pantalla de inspección (29/11/2026)
 - En la ruleta de la caja, las armas aparecen con la foto de cada una y un brillo dorado detrás.
 - Al ganar un arma o skin, se abre una pantalla para inspeccionarla: arrastra para girar, usa pantalla completa o vuelve a la posición inicial.

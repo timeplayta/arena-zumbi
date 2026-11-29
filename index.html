@@ -924,7 +924,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202611292125, GAME_NOTES = {"t": "Foto da arma e tela de inspeção (29/11/2026)", "b": ["Na roleta da caixa, as armas aparecem com a foto de cada uma e um brilho dourado atrás.", "Ao ganhar uma arma ou skin, abre uma tela para inspecionar: arraste para girar, use tela cheia ou volte à posição inicial.", "Na skin nova, dá para ver ela em cada arma sua e usar na arma escolhida."], "en": {"t": "Weapon photos and inspect screen (11/29/2026)", "b": ["In the box reel, weapons now show a photo of each gun with a golden glow behind it.", "When you win a weapon or skin, an inspect screen opens: drag to rotate, go full screen or reset the view.", "For a new skin, you can preview it on each of your weapons and use it on the one you pick."]}, "es": {"t": "Foto del arma y pantalla de inspección (29/11/2026)", "b": ["En la ruleta de la caja, las armas aparecen con la foto de cada una y un brillo dorado detrás.", "Al ganar un arma o skin, se abre una pantalla para inspeccionarla: arrastra para girar, usa pantalla completa o vuelve a la posición inicial.", "Con una skin nueva, puedes verla en cada una de tus armas y usarla en la que elijas."]}};
+const GAME_VERSION = 202611292147, GAME_NOTES = {"t": "Fichas só para maiores de 18 (29/11/2026)", "b": ["Contas que informaram menor de 18 anos não compram fichas com ZCoin, a moeda do jogo.", "As fichas que a conta já tem continuam abrindo caixas."], "en": {"t": "Tokens only for players 18+ (11/29/2026)", "b": ["Accounts that said they are under 18 can't buy tokens with ZCoin, the game's coin.", "Tokens the account already has still open boxes."]}, "es": {"t": "Fichas solo para mayores de 18 (29/11/2026)", "b": ["Las cuentas que indicaron menor de 18 años no compran fichas con ZCoin, la moneda del juego.", "Las fichas que la cuenta ya tiene siguen abriendo cajas."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -1059,6 +1059,7 @@ const GAME_VERSION = 202611292125, GAME_NOTES = {"t": "Foto da arma e tela de in
       "Sou menor de 18": ["I'm under 18", "Soy menor de 18"], "Cancelar": ["Cancel", "Cancelar"],
       "Idade informada: maior de 18 anos.": ["Age given: 18 or older.", "Edad indicada: mayor de 18 años."], "Idade informada: menor de 18 anos.": ["Age given: under 18.", "Edad indicada: menor de 18 años."],
       "Arraste para girar": ["Drag to rotate", "Arrastra para girar"], "Usar nesta arma": ["Use on this weapon", "Usar en esta arma"], "Em uso nesta arma": ["In use on this weapon", "En uso en esta arma"], "Tela cheia": ["Full screen", "Pantalla completa"], "Voltar à posição inicial": ["Reset view", "Volver a la posición inicial"], "Arma anterior": ["Previous weapon", "Arma anterior"], "Próxima arma": ["Next weapon", "Siguiente arma"],
+      "Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin.": ["Sale refused: players under 18 can't buy tokens with ZCoin.", "Venta rechazada: los menores de 18 no pueden comprar fichas con ZCoin."], "Você ainda pode abrir caixas com as fichas que já tem.": ["You can still open boxes with the tokens you already have.", "Todavía puedes abrir cajas con las fichas que ya tienes."],
       "Moedas insuficientes: cada ficha custa 5.000 moedas.": ["Not enough coins: each token costs 5,000 coins.", "Monedas insuficientes: cada ficha cuesta 5.000 monedas."], "Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).": ["Sale refused: players under 18 can't buy tokens with ZCoin (coins bought in the store).", "Venta rechazada: los menores de 18 no pueden comprar fichas con ZCoin (monedas compradas en la tienda)."],
       "Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.": ["For players under 18, a token can only be bought with 5,000 coins earned by playing.", "Para menores de 18, la ficha solo se compra con 5.000 monedas ganadas jugando."],
       "Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas.": ["Each box costs 1 token. Each token costs 5,000 coins.", "Cada caja cuesta 1 ficha. Cada ficha cuesta 5.000 monedas."],
@@ -12199,14 +12200,14 @@ window.GUNMDL = (function () {
   });
 
   // ---------------- caixa de recompensa ----------------
-  // Abre com fichas. Na compra da ficha o jogo pergunta a idade: maior de 18 usa qualquer moeda (inclusive ZCoin, da loja ZPAY);
-  // menor de 18 só usa moedas ganhas jogando (wallet.earned) e a venda com ZCoin é recusada. Decisão do dono do jogo.
+  // Abre com fichas. Na primeira compra de ficha o jogo pergunta a idade: maior de 18 compra com ZCoin (a moeda do jogo,
+  // ganha nas partidas ou comprada na loja ZPAY); para menor de 18 a venda de ficha é sempre recusada. Decisão do dono do jogo.
   // Atenção: isso faz da caixa uma "caixa de recompensa" paga no sentido do ECA Digital (Lei 15.211/2025, art. 20).
   // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
   const FICHA_PRICE = 5000, BOX_PITY = 10;          // 1 ficha abre 1 caixa; a cada 10 caixas sem arma, a 10ª dá arma com certeza
-  function buyFicha(adult) {                          // maior de 18: qualquer moeda; menor: só moedas ganhas jogando
-    if ((adult ? wallet.coins : wallet.earned) < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
-    wallet.coins -= FICHA_PRICE; wallet.earned = adult ? Math.min(wallet.earned, wallet.coins) : wallet.earned - FICHA_PRICE; wallet.fichas = Math.min(9999, wallet.fichas + 1);
+  function buyFicha(adult) {                          // só maior de 18 compra ficha
+    if (!adult || wallet.coins < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
+    wallet.coins -= FICHA_PRICE; wallet.earned = Math.min(wallet.earned, wallet.coins); wallet.fichas = Math.min(9999, wallet.fichas + 1);
     saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
   }
   const BOX_ODDS = [
@@ -12393,8 +12394,7 @@ window.GUNMDL = (function () {
     if (buyFicha(adult)) { $("ageOvl").hidden = true; updateWho(); renderStore(); return; }
     const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false; $("ageOvl").hidden = false;
     m.innerHTML = adult ? "<p>Moedas insuficientes: cada ficha custa 5.000 moedas.</p>" :
-      (wallet.coins >= FICHA_PRICE ? "<p>Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).</p>" : "") +
-      "<p>Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.</p>";
+      "<p>Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin.</p>" + (wallet.fichas > 0 ? "<p>Você ainda pode abrir caixas com as fichas que já tem.</p>" : "");
     m.innerHTML += '<button type="button" class="buy" data-age="close">OK</button>';
   }
   document.addEventListener("click", (e) => {

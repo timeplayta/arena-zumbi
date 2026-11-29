@@ -1,5 +1,9 @@
 # What's new — Arena Zumbi
 
+## Tokens only for players 18+ (11/29/2026)
+- Accounts that said they are under 18 can't buy tokens with ZCoin, the game's coin.
+- Tokens the account already has still open boxes.
+
 ## Weapon photos and inspect screen (11/29/2026)
 - In the box reel, weapons now show a photo of each gun with a golden glow behind it.
 - When you win a weapon or skin, an inspect screen opens: drag to rotate, go full screen or reset the view.
