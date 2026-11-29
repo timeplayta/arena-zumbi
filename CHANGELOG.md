@@ -1,7 +1,7 @@
 # Novidades — Arena Zumbi
 
 ## Caixa de recompensa (29/11/2026)
-- Nova caixa na Loja: custa 10.000 moedas ganhas jogando e sorteia 500 moedas (26%), 1.000 moedas (22%), 2.500 moedas (17%), skin de arma (25%) ou arma (10%).
+- Nova caixa na Loja: custa 10.000 moedas ganhas jogando e sorteia 500 moedas (26%), 1.000 moedas (27%), 2.500 moedas (17%), skin de arma (20%) ou arma (10%).
 - Só moedas ganhas nas partidas abrem caixas. Moedas compradas continuam valendo para o resto da loja.
 - Skins e armas da caixa são sempre novas para você. Se já tiver tudo do tipo sorteado, ganha moedas no lugar.
 - 3 skins que só saem na caixa: Lava, Galáxia e Ouro digital.

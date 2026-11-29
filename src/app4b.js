@@ -308,8 +308,8 @@
   // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
   const BOX_PRICE = 10000;
   const BOX_ODDS = [
-    { k: "c500", n: "500 moedas", w: 26 }, { k: "c1000", n: "1.000 moedas", w: 22 }, { k: "c2500", n: "2.500 moedas", w: 17 },
-    { k: "skin", n: "Skin de arma", w: 25 }, { k: "gun", n: "Arma", w: 10 },
+    { k: "c500", n: "500 moedas", w: 26 }, { k: "c1000", n: "1.000 moedas", w: 27 }, { k: "c2500", n: "2.500 moedas", w: 17 },
+    { k: "skin", n: "Skin de arma", w: 20 }, { k: "gun", n: "Arma", w: 10 },
   ];
   const boxSkins = () => Object.keys(CAMOS).filter((k) => CAMOS[k].prem && !ownsCamo(k));
   const boxGuns = () => WEAPON_ORDER.filter((id) => !ownsWeapon(id));

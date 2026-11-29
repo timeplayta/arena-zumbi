@@ -1,7 +1,7 @@
 # Novedades — Arena Zumbi
 
 ## Caja de recompensa (29/11/2026)
-- Nueva caja en la Tienda: cuesta 10.000 monedas ganadas jugando y sortea 500 monedas (26%), 1.000 monedas (22%), 2.500 monedas (17%), una skin de arma (25%) o un arma (10%).
+- Nueva caja en la Tienda: cuesta 10.000 monedas ganadas jugando y sortea 500 monedas (26%), 1.000 monedas (27%), 2.500 monedas (17%), una skin de arma (20%) o un arma (10%).
 - Solo las monedas ganadas en partidas abren cajas. Las monedas compradas siguen sirviendo para el resto de la tienda.
 - Las skins y armas de la caja siempre son nuevas para ti. Si ya tienes todo del tipo sorteado, recibes monedas.
 - 3 skins que solo salen en la caja: Lava, Galaxia y Oro digital.

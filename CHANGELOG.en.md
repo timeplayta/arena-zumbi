@@ -1,7 +1,7 @@
 # What's new — Arena Zumbi
 
 ## Reward box (11/29/2026)
-- New box in the Store: costs 10,000 coins earned by playing and draws 500 coins (26%), 1,000 coins (22%), 2,500 coins (17%), a weapon skin (25%) or a weapon (10%).
+- New box in the Store: costs 10,000 coins earned by playing and draws 500 coins (26%), 1,000 coins (27%), 2,500 coins (17%), a weapon skin (20%) or a weapon (10%).
 - Only coins earned in matches open boxes. Bought coins still work for the rest of the store.
 - Box skins and weapons are always new to you. If you already own everything of the drawn kind, you get coins instead.
 - 3 box-only skins: Lava, Galaxy and Digital gold.
