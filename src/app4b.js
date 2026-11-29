@@ -30,7 +30,7 @@
   const CONS_MAX = 5;
 
   // ---------------- carteira ----------------
-  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, v: 2, fichas: 1, pity: 0, age: "", ageAt: 0, ageMix: false });
+  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, pts: 0, v: 2, fichas: 1, pity: 0, age: "", ageAt: 0, ageMix: false });
   const wallet = newWallet();
   const int = (v, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
   function loadWallet() {
@@ -39,6 +39,7 @@
       if (!o || typeof o !== "object") return;
       wallet.coins = int(o.coins, 0, 9999999); wallet.total = int(o.total, 0, 99999999); wallet.runs = int(o.runs, 0, 999999);
       wallet.earned = Math.min(wallet.coins, int(o.earned, 0, 9999999));   // moedas ganhas jogando (as compradas não abrem caixa)
+      wallet.pts = int(o.pts, 0, 999999999);                                  // pontos acumulados nas partidas (menor de 18 compra ficha com eles)
       wallet.fichas = int(o.fichas, 0, 9999) + int(o.freeBox, 0, 1); wallet.pity = int(o.pity, 0, 99);
       wallet.age = o.age === "maior" || o.age === "menor" ? o.age : ""; wallet.ageAt = int(o.ageAt, 0, 9e15); wallet.ageMix = o.ageMix === true;   // resposta "maior/menor de 18" (o painel do administrador mostra)   // fichas da caixa (a caixa grátis antiga vira 1 ficha); caixas seguidas sem arma
       for (const u of UPG) wallet.perks[u.k] = int(o.perks && o.perks[u.k], 0, u.p.length);
@@ -307,14 +308,15 @@
   });
 
   // ---------------- caixa de recompensa ----------------
-  // Abre com fichas. Na primeira compra de ficha o jogo pergunta a idade: maior de 18 compra com ZCoin (a moeda do jogo,
-  // ganha nas partidas ou comprada na loja ZPAY); para menor de 18 a venda de ficha é sempre recusada. Decisão do dono do jogo.
+  // Abre com fichas. Na primeira compra de ficha o jogo pergunta a idade: maior de 18 compra com ZCoin (a moeda do jogo);
+  // menor de 18 não usa moedas: compra com os pontos acumulados nas partidas (wallet.pts). Decisão do dono do jogo.
   // Atenção: isso faz da caixa uma "caixa de recompensa" paga no sentido do ECA Digital (Lei 15.211/2025, art. 20).
   // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
-  const FICHA_PRICE = 5000, BOX_PITY = 10;          // 1 ficha abre 1 caixa; a cada 10 caixas sem arma, a 10ª dá arma com certeza
-  function buyFicha(adult) {                          // só maior de 18 compra ficha
-    if (!adult || wallet.coins < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
-    wallet.coins -= FICHA_PRICE; wallet.earned = Math.min(wallet.earned, wallet.coins); wallet.fichas = Math.min(9999, wallet.fichas + 1);
+  const FICHA_PRICE = 5000, FICHA_PTS = 100000, BOX_PITY = 10;   // ficha: 5.000 moedas (maior de 18) ou 100.000 pontos (menor de 18)          // 1 ficha abre 1 caixa; a cada 10 caixas sem arma, a 10ª dá arma com certeza
+  function buyFicha(adult) {                          // maior de 18: moedas; menor: pontos acumulados jogando
+    if (adult ? wallet.coins < FICHA_PRICE : wallet.pts < FICHA_PTS) { Snd.init(); Snd.play("deny", 0.7); return false; }
+    if (adult) { wallet.coins -= FICHA_PRICE; wallet.earned = Math.min(wallet.earned, wallet.coins); } else wallet.pts -= FICHA_PTS;
+    wallet.fichas = Math.min(9999, wallet.fichas + 1);
     saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
   }
   const BOX_ODDS = [
@@ -357,11 +359,13 @@
     const e = wallet.coins, f = wallet.fichas, left = BOX_PITY - wallet.pity;
     $("shopBox").innerHTML = '<div class="boxw"><div class="boxl"><div class="boxico"></div></div><div class="boxr">' +
       '<div class="boxe"><span>Fichas</span> <b>' + f + '</b> <span class="sep">·</span> <span>Moedas</span> <b>' + e.toLocaleString("pt-BR") + "</b></div>" +
-      '<p class="d">Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas.</p>' +
+      '<p class="d">' + (wallet.age === "menor" ? "Cada caixa custa 1 ficha." : "Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas.") + "</p>" +
       (wallet.age ? '<p class="d">' + (wallet.age === "maior" ? "Idade informada: maior de 18 anos." : "Idade informada: menor de 18 anos.") + "</p>" : "") +
+      (wallet.age === "menor" ? '<p class="d">Para menores de 18, cada ficha custa 100.000 pontos acumulados jogando.</p><p class="d"><span>Seus pontos:</span> <b>' + wallet.pts.toLocaleString("pt-BR") + "</b></p>" : "") +
       '<div class="odds">' + BOX_ODDS.map((o) => '<span class="o-' + o.k + '"><i>' + o.w + "%</i> <em>" + o.n + "</em></span>").join("") + "</div>" +
       (boxGuns().length ? '<div class="pity"><span>Arma garantida em até</span> <b>' + left + "</b> <span>" + (left === 1 ? "caixa" : "caixas") + "</span></div>" : "") +
-      '<div class="meta">' + coin(FICHA_PRICE.toLocaleString("pt-BR")) + '<button type="button" class="buy alt" data-buy="ficha:1"' + (e >= FICHA_PRICE ? "" : " disabled") + ">Comprar ficha</button>" +
+      '<div class="meta">' + (wallet.age === "menor" ? '<span class="pts">' + FICHA_PTS.toLocaleString("pt-BR") + " <small>pontos</small></span>" : coin(FICHA_PRICE.toLocaleString("pt-BR"))) +
+      '<button type="button" class="buy alt" data-buy="ficha:1"' + ((wallet.age === "menor" ? wallet.pts >= FICHA_PTS : wallet.age === "maior" ? e >= FICHA_PRICE : e >= FICHA_PRICE || wallet.pts >= FICHA_PTS) ? "" : " disabled") + ">Comprar ficha</button>" +
       '<button type="button" class="buy" data-buy="box:1"' + (f >= 1 ? "" : " disabled") + ">Abrir caixa</button></div>" +
       "</div></div>";
   }
@@ -501,7 +505,8 @@
     if (buyFicha(adult)) { $("ageOvl").hidden = true; updateWho(); renderStore(); return; }
     const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false; $("ageOvl").hidden = false;
     m.innerHTML = adult ? "<p>Moedas insuficientes: cada ficha custa 5.000 moedas.</p>" :
-      "<p>Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin.</p>" + (wallet.fichas > 0 ? "<p>Você ainda pode abrir caixas com as fichas que já tem.</p>" : "");
+      "<p>Menores de 18 anos não compram fichas com ZCoin. A ficha sai com 100.000 pontos acumulados jogando.</p>" +
+      '<p><span>Seus pontos:</span> <b>' + wallet.pts.toLocaleString("pt-BR") + "</b></p>";
     m.innerHTML += '<button type="button" class="buy" data-age="close">OK</button>';
   }
   document.addEventListener("click", (e) => {
@@ -539,6 +544,7 @@
     g.paid = true;
     const n = g.coins();
     wallet.coins += n; wallet.total += n; wallet.runs += 1; wallet.earned = Math.min(wallet.coins, wallet.earned + n);
+    wallet.pts = Math.min(999999999, wallet.pts + Math.max(0, Math.round(Number(g.score) || 0)));   // pontos da partida vão para o acúmulo
     if (used && used.indexOf("revive") >= 0 && g.revives > 0) wallet.stock.revive = Math.min(CONS_MAX, wallet.stock.revive + 1);   // segunda chance não usada volta pro estoque
     saveWallet(); updateWho();
     return n;

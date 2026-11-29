@@ -1,5 +1,10 @@
 # What's new — Arena Zumbi
 
+## Under-18 tokens with points (11/29/2026)
+- Accounts that said they are under 18 can't buy tokens with ZCoin.
+- For them, each token costs 100,000 points earned in matches.
+- Points from each match are now added up on the account, and the box shows the total.
+
 ## Tokens only for players 18+ (11/29/2026)
 - Accounts that said they are under 18 can't buy tokens with ZCoin, the game's coin.
 - Tokens the account already has still open boxes.

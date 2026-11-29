@@ -1,5 +1,10 @@
 # Novedades — Arena Zumbi
 
+## Fichas para menores con puntos (29/11/2026)
+- Las cuentas que indicaron menor de 18 años no compran fichas con ZCoin.
+- Para ellas, cada ficha cuesta 100.000 puntos acumulados en las partidas.
+- Los puntos de cada partida ahora se suman en la cuenta, y la caja muestra el total.
+
 ## Fichas solo para mayores de 18 (29/11/2026)
 - Las cuentas que indicaron menor de 18 años no compran fichas con ZCoin, la moneda del juego.
 - Las fichas que la cuenta ya tiene siguen abriendo cajas.
