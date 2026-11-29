@@ -1,5 +1,11 @@
 # What's new — Arena Zumbi
 
+## Box tokens (11/29/2026)
+- The reward box now opens with 1 token.
+- Each token costs 5,000 coins earned by playing (bought coins can't buy tokens).
+- New accounts start with 1 free token.
+- Guaranteed weapon every 10 boxes without one, same odds: 500 coins (28%), 1,000 (27%), 2,500 (15%), skin (20%), weapon (10%).
+
 ## Cheaper box and guaranteed weapon (11/29/2026)
 - The reward box now costs 5,000 coins earned by playing.
 - Guaranteed weapon: after 10 boxes without a weapon, the 10th always gives one. The store shows how many boxes are left.

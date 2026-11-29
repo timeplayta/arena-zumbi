@@ -30,7 +30,7 @@
   const CONS_MAX = 5;
 
   // ---------------- carteira ----------------
-  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, v: 2, freeBox: 1, pity: 0 });
+  const newWallet = () => ({ coins: 0, perks: { hp: 0, armor: 0, dmg: 0, reload: 0, ammo: 0, magnet: 0, stam: 0, pots: 0 }, own: {}, stock: { vest: 0, ammoPack: 0, revive: 0 }, use: { vest: true, ammoPack: true, revive: true }, melee: "knife", total: 0, runs: 0, earned: 0, v: 2, fichas: 1, pity: 0 });
   const wallet = newWallet();
   const int = (v, lo, hi) => { v = Math.floor(Number(v)); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
   function loadWallet() {
@@ -39,7 +39,7 @@
       if (!o || typeof o !== "object") return;
       wallet.coins = int(o.coins, 0, 9999999); wallet.total = int(o.total, 0, 99999999); wallet.runs = int(o.runs, 0, 999999);
       wallet.earned = Math.min(wallet.coins, int(o.earned, 0, 9999999));   // moedas ganhas jogando (as compradas não abrem caixa)
-      wallet.freeBox = int(o.freeBox, 0, 1); wallet.pity = int(o.pity, 0, 99);   // caixa grátis só de conta nova; caixas seguidas sem arma
+      wallet.fichas = int(o.fichas, 0, 9999) + int(o.freeBox, 0, 1); wallet.pity = int(o.pity, 0, 99);   // fichas da caixa (a caixa grátis antiga vira 1 ficha); caixas seguidas sem arma
       for (const u of UPG) wallet.perks[u.k] = int(o.perks && o.perks[u.k], 0, u.p.length);
       for (const c of CONS) { wallet.stock[c.k] = int(o.stock && o.stock[c.k], 0, CONS_MAX); wallet.use[c.k] = !(o.use && o.use[c.k] === false); }
       if (o.own && typeof o.own === "object") for (const k in o.own) if (o.own[k] === true) wallet.own[k] = true;
@@ -300,6 +300,7 @@
     else if (kind === "eqm") { if (ownsMelee(key)) wallet.melee = key; }
     else if (kind === "camo") { if (CAMOS[key] && !ownsCamo(key) && spend(CAMOS[key].price)) { wallet.own["c_" + key] = true; S.camo = key; vmKey = ""; saveSettings(); } }
     else if (kind === "eqc") { if (ownsCamo(key)) { S.camo = key; vmKey = ""; saveSettings(); } }
+    else if (kind === "ficha") { buyFicha(); updateWho(); }
     else if (kind === "box") { const res = openBox(); if (res) { updateWho(); showBox(res); } }
     saveWallet(); renderStore(); renderCustom();
   });
@@ -307,7 +308,12 @@
   // ---------------- caixa de recompensa ----------------
   // Só abre com moedas GANHAS jogando (wallet.earned): moedas compradas não entram no sorteio (ECA Digital, art. 20).
   // Skin e arma saem só do que o jogador ainda não tem; se já tem tudo, vira moedas.
-  const BOX_PRICE = 5000, BOX_PITY = 10;            // a cada 10 caixas sem arma, a 10ª dá arma com certeza
+  const FICHA_PRICE = 5000, BOX_PITY = 10;          // 1 ficha abre 1 caixa; a cada 10 caixas sem arma, a 10ª dá arma com certeza
+  function buyFicha() {                               // ficha só com moedas ganhas jogando
+    if (wallet.earned < FICHA_PRICE) { Snd.init(); Snd.play("deny", 0.7); return false; }
+    wallet.coins -= FICHA_PRICE; wallet.earned -= FICHA_PRICE; wallet.fichas = Math.min(9999, wallet.fichas + 1);
+    saveWallet(); Snd.init(); Snd.play("buy", 0.8); return true;
+  }
   const BOX_ODDS = [
     { k: "c500", n: "500 moedas", w: 28 }, { k: "c1000", n: "1.000 moedas", w: 27 }, { k: "c2500", n: "2.500 moedas", w: 15 },
     { k: "skin", n: "Skin de arma", w: 20 }, { k: "gun", n: "Arma", w: 10 },
@@ -323,12 +329,11 @@
     return { k: "coins", n: { c500: 500, c1000: 1000, c2500: 2500 }[k] };
   }
   function openBox() {
-    const free = wallet.freeBox > 0;
-    if (!free && wallet.earned < BOX_PRICE) { Snd.init(); Snd.play("deny", 0.7); return null; }
+    if (wallet.fichas < 1) { Snd.init(); Snd.play("deny", 0.7); return null; }
     const guns = boxGuns();
     let res = wallet.pity >= BOX_PITY - 1 && guns.length ? { k: "gun", id: boxPick(guns), pity: true } : rollBox();
     if (res.k === "gun") wallet.pity = 0; else if (guns.length) wallet.pity++;
-    if (free) wallet.freeBox = 0; else { wallet.coins -= BOX_PRICE; wallet.earned -= BOX_PRICE; }
+    wallet.fichas -= 1;
     if (res.k === "coins") { wallet.coins = Math.min(9999999, wallet.coins + res.n); wallet.earned = Math.min(wallet.coins, wallet.earned + res.n); }
     else if (res.k === "skin") wallet.own["c_" + res.id] = true;
     else if (res.k === "gun") wallet.own["w_" + res.id] = true;
@@ -346,13 +351,14 @@
     return { k: "coins", n: { c500: 500, c1000: 1000, c2500: 2500 }[o] };
   }
   function renderBox() {
-    const e = wallet.earned, free = wallet.freeBox > 0, ok = free || e >= BOX_PRICE, left = BOX_PITY - wallet.pity;
+    const e = wallet.earned, f = wallet.fichas, left = BOX_PITY - wallet.pity;
     $("shopBox").innerHTML = '<div class="boxw"><div class="boxl"><div class="boxico"></div></div><div class="boxr">' +
-      '<div class="boxe"><span>Moedas ganhas jogando</span> <b>' + e.toLocaleString("pt-BR") + "</b></div>" +
-      '<p class="d">Só moedas ganhas nas partidas abrem caixas. Moedas compradas na loja não contam.</p>' +
+      '<div class="boxe"><span>Fichas</span> <b>' + f + '</b> <span class="sep">·</span> <span>Moedas ganhas jogando</span> <b>' + e.toLocaleString("pt-BR") + "</b></div>" +
+      '<p class="d">Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas ganhas jogando; moedas compradas na loja não compram fichas.</p>' +
       '<div class="odds">' + BOX_ODDS.map((o) => '<span class="o-' + o.k + '"><i>' + o.w + "%</i> <em>" + o.n + "</em></span>").join("") + "</div>" +
       (boxGuns().length ? '<div class="pity"><span>Arma garantida em até</span> <b>' + left + "</b> <span>" + (left === 1 ? "caixa" : "caixas") + "</span></div>" : "") +
-      '<div class="meta">' + (free ? '<span class="stk">PRIMEIRA CAIXA GRÁTIS</span>' : coin(BOX_PRICE.toLocaleString("pt-BR"))) + '<button type="button" class="buy" data-buy="box:1"' + (ok ? "" : " disabled") + ">" + (free ? "Abrir caixa grátis" : "Abrir caixa") + "</button></div>" +
+      '<div class="meta">' + coin(FICHA_PRICE.toLocaleString("pt-BR")) + '<button type="button" class="buy alt" data-buy="ficha:1"' + (e >= FICHA_PRICE ? "" : " disabled") + ">Comprar ficha</button>" +
+      '<button type="button" class="buy" data-buy="box:1"' + (f >= 1 ? "" : " disabled") + ">Abrir caixa</button></div>" +
       "</div></div>";
   }
   function showBox(res) {

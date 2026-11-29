@@ -1,5 +1,11 @@
 # Novidades — Arena Zumbi
 
+## Fichas da caixa (29/11/2026)
+- A caixa de recompensa agora abre com 1 ficha.
+- Cada ficha custa 5.000 moedas ganhas jogando (moedas compradas não compram fichas).
+- Contas novas começam com 1 ficha grátis.
+- Arma garantida a cada 10 caixas sem arma e as mesmas chances: 500 moedas (28%), 1.000 (27%), 2.500 (15%), skin (20%), arma (10%).
+
 ## Caixa mais barata e arma garantida (29/11/2026)
 - A caixa de recompensa agora custa 5.000 moedas ganhas jogando.
 - Arma garantida: se passar 10 caixas sem arma, a 10ª dá uma arma com certeza. A loja mostra quantas caixas faltam.
