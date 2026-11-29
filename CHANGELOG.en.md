@@ -1,5 +1,10 @@
 # What's new — Arena Zumbi
 
+## Age saved to your account (11/29/2026)
+- The age question only appears on your first token purchase.
+- Your answer is saved to your account and used for later purchases.
+- The box shows the age you gave.
+
 ## Age check for tokens (11/29/2026)
 - When buying a token, the game asks if you are 18 or older.
 - 18 or older: tokens can be bought with any coins, including ZCoin.

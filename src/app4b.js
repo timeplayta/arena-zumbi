@@ -301,7 +301,7 @@
     else if (kind === "eqm") { if (ownsMelee(key)) wallet.melee = key; }
     else if (kind === "camo") { if (CAMOS[key] && !ownsCamo(key) && spend(CAMOS[key].price)) { wallet.own["c_" + key] = true; S.camo = key; vmKey = ""; saveSettings(); } }
     else if (kind === "eqc") { if (ownsCamo(key)) { S.camo = key; vmKey = ""; saveSettings(); } }
-    else if (kind === "ficha") { askAge(); return; }
+    else if (kind === "ficha") { if (wallet.age) tryFicha(wallet.age === "maior"); else askAge(); return; }   // a idade só é perguntada uma vez e fica salva na conta
     else if (kind === "box") { const res = openBox(); if (res) { updateWho(); showBox(res); } }
     saveWallet(); renderStore(); renderCustom();
   });
@@ -358,6 +358,7 @@
     $("shopBox").innerHTML = '<div class="boxw"><div class="boxl"><div class="boxico"></div></div><div class="boxr">' +
       '<div class="boxe"><span>Fichas</span> <b>' + f + '</b> <span class="sep">·</span> <span>Moedas</span> <b>' + e.toLocaleString("pt-BR") + "</b></div>" +
       '<p class="d">Cada caixa custa 1 ficha. Cada ficha custa 5.000 moedas.</p>' +
+      (wallet.age ? '<p class="d">' + (wallet.age === "maior" ? "Idade informada: maior de 18 anos." : "Idade informada: menor de 18 anos.") + "</p>" : "") +
       '<div class="odds">' + BOX_ODDS.map((o) => '<span class="o-' + o.k + '"><i>' + o.w + "%</i> <em>" + o.n + "</em></span>").join("") + "</div>" +
       (boxGuns().length ? '<div class="pity"><span>Arma garantida em até</span> <b>' + left + "</b> <span>" + (left === 1 ? "caixa" : "caixas") + "</span></div>" : "") +
       '<div class="meta">' + coin(FICHA_PRICE.toLocaleString("pt-BR")) + '<button type="button" class="buy alt" data-buy="ficha:1"' + (e >= FICHA_PRICE ? "" : " disabled") + ">Comprar ficha</button>" +
@@ -383,9 +384,17 @@
     }, 4800);
   }
   document.addEventListener("click", (e) => { if (e.target.closest("[data-boxok]")) { $("boxOvl").hidden = true; renderStore(); renderCustom(); } });
-  // confirmação de idade a cada compra de ficha
+  // confirmação de idade: perguntada na primeira compra de ficha e salva na carteira (vai junto com a conta)
   function askAge() {
     $("ageMsg").hidden = true; $("ageBtns").hidden = false; $("ageOvl").hidden = false;
+  }
+  function tryFicha(adult) {                          // compra com a idade já informada; se não der, explica o motivo
+    if (buyFicha(adult)) { $("ageOvl").hidden = true; updateWho(); renderStore(); return; }
+    const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false; $("ageOvl").hidden = false;
+    m.innerHTML = adult ? "<p>Moedas insuficientes: cada ficha custa 5.000 moedas.</p>" :
+      (wallet.coins >= FICHA_PRICE ? "<p>Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).</p>" : "") +
+      "<p>Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.</p>";
+    m.innerHTML += '<button type="button" class="buy" data-age="close">OK</button>';
   }
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-age]"); if (!t) return;
@@ -394,12 +403,7 @@
     const adult = a === "18", ans = adult ? "maior" : "menor";
     if (wallet.age && wallet.age !== ans) wallet.ageMix = true;          // já respondeu diferente antes
     wallet.age = ans; wallet.ageAt = Date.now(); saveWallet();
-    if (buyFicha(adult)) { $("ageOvl").hidden = true; updateWho(); renderStore(); return; }
-    const m = $("ageMsg"); $("ageBtns").hidden = true; m.hidden = false;
-    m.innerHTML = adult ? "<p>Moedas insuficientes: cada ficha custa 5.000 moedas.</p>" :
-      (wallet.coins >= FICHA_PRICE ? "<p>Venda recusada: menores de 18 anos não podem comprar fichas com ZCoin (moedas compradas na loja).</p>" : "") +
-      "<p>Para menores de 18, a ficha só sai com 5.000 moedas ganhas jogando.</p>";
-    m.innerHTML += '<button type="button" class="buy" data-age="close">OK</button>';
+    tryFicha(adult); renderStore();
   });
 
   // código secreto do dono do jogo: digite "moedas50k" fora das partidas para ganhar 50.000 moedas

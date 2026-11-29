@@ -1,5 +1,10 @@
 # Novidades — Arena Zumbi
 
+## Idade salva na conta (29/11/2026)
+- A pergunta de idade aparece só na primeira compra de ficha.
+- A resposta fica salva na conta e vale para as próximas compras.
+- A caixa mostra a idade informada.
+
 ## Confirmação de idade nas fichas (29/11/2026)
 - Ao comprar uma ficha, o jogo pergunta se você é maior de 18 anos.
 - Maior de 18: a ficha pode ser comprada com qualquer moeda, inclusive ZCoin.
