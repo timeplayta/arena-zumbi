@@ -2,8 +2,8 @@
 
 ## Weapons with new models (11/29/2026)
 - Every firearm and the knife got new 3D models, from the free Ultimate Gun Pack by Quaternius (CC0 license).
-- M4-style AX-4 Rifle, Vityaz-style Vespa SMG-9, M3-style Brutus 12, AWP-style Falcon .308 and a heavy Titan M-60 with a vertical grip.
-- P45 Marshal with a Python revolver look and Thunder .50 Revolver with a race pistol look.
+- M4-style AX-4 Rifle, Vespa SMG-9 submachine gun with a folding stock, M3-style Brutus 12, AWP-style Falcon .308 and a heavy Titan M-60 with a vertical grip.
+- P45 Marshal as a classic pistol with wooden grips and Thunder .50 Revolver as a long-barrel revolver.
 - The combat knife is now a serrated bayonet.
 - Magazine, bolt, pump and pistol slide still move when firing and reloading.
 - Red dot, suppressor, extended magazine, vertical grip, bipod and camos work on the new models.

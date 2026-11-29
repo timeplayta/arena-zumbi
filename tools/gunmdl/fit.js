@@ -57,7 +57,7 @@ if(require.main===module) (async()=>{
       x.beginPath(); x.moveTo(X(out.muzzleU),0); x.lineTo(X(out.muzzleU),H); x.stroke();
       if(out.guard){ x.strokeRect(X(out.guard.u0),Y(out.guard.v1),(out.guard.u1-out.guard.u0)*sc,(out.guard.v1-out.guard.v0)*sc); }
       x.setLineDash([]); x.fillStyle='#000'; x.font='16px sans-serif'; x.fillText(id+' ← '+model+'   grade 5 cm   s='+out.s.toFixed(5),10,20);
-    },[tris,c.old,out,id,c.model]);
+    },[tris,c.old||{fist:c.fist,trig:c.anchor,sup:[c.lh[1],c.lh[2]||0,c.lh[3]||0.02],sightTop:0,muzzle:[0,0]},out,id,c.model]);
     await p.screenshot({path:S+'/fit_'+id+'.png'}); await p.close();
     console.log(id, JSON.stringify({sightTop:out.sightTop&&+out.sightTop.toFixed(4), muzzleU:+out.muzzleU.toFixed(3), guard:out.guard&&Object.fromEntries(Object.entries(out.guard).map(([k,v])=>[k,+v.toFixed(3)]))}));
   }

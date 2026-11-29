@@ -2,8 +2,8 @@
 
 ## Armas com modelos novos (29/11/2026)
 - Todas as armas de fogo e a faca ganharam modelos 3D novos, do pacote gratuito Ultimate Gun Pack, da Quaternius (licença CC0).
-- Fuzil AX-4 estilo M4, Vespa SMG-9 estilo Vityaz, Brutus 12 estilo M3, Falcão .308 estilo AWP e Titã M-60 com corpo pesado e empunhadura vertical.
-- P45 Marshal com visual de revólver Python e Revólver Trovão .50 com visual de pistola de competição.
+- Fuzil AX-4 estilo M4, Vespa SMG-9 submetralhadora com coronha dobrável, Brutus 12 estilo M3, Falcão .308 estilo AWP e Titã M-60 com corpo pesado e empunhadura vertical.
+- P45 Marshal como pistola clássica com talas de madeira e Revólver Trovão .50 como revólver de cano longo.
 - A faca de combate virou uma baioneta com serrilha.
 - Carregador, ferrolho, bomba e ferrolho da pistola continuam se mexendo no tiro e na recarga.
 - Mira red dot, silenciador, carregador estendido, empunhadura vertical, bipé e pinturas funcionam nos modelos novos.
