@@ -1,5 +1,13 @@
 # Novedades — Arena Zumbi
 
+## Armas con modelos nuevos (29/11/2026)
+- Todas las armas de fuego y el cuchillo tienen modelos 3D nuevos, del paquete gratuito Ultimate Gun Pack de Quaternius (licencia CC0).
+- Fusil AX-4 estilo M4, Vespa SMG-9 estilo Vityaz, Brutus 12 estilo M3, Falcon .308 estilo AWP y Titán M-60 con cuerpo pesado y empuñadura vertical.
+- P45 Marshal con aspecto de revólver Python y Revólver Trueno .50 con aspecto de pistola de competición.
+- El cuchillo de combate ahora es una bayoneta con sierra.
+- El cargador, el cerrojo, la corredera de la escopeta y la de la pistola siguen moviéndose al disparar y recargar.
+- La mira red dot, el silenciador, el cargador ampliado, la empuñadura vertical, el bípode y las pinturas funcionan en los modelos nuevos.
+
 ## Zombis con animaciones de Mixamo (21/11/2026)
 - Los zombis comunes, corredores y brutos ahora caminan, corren, esperan, atacan y mueren con animaciones reales de captura de movimiento (Mixamo).
 - Dos formas de caminar y dos de esperar, sorteadas por zombi.

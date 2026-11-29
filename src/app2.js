@@ -192,7 +192,47 @@
 
     let sightTop = 0.06, muzzle = [0, 0.03, -0.2], eject = [0.03, 0.04, 0], lhand = null;
 
-    if (id === "p45") {
+    const GM = window.GUNMDL && GUNMDL.has(id) ? GUNMDL.meta(id) : null;
+    if (GM) {
+      // ---- modelo low poly da Quaternius (CC0, gunmdl.js): peças móveis separadas, mãos encaixadas no punho e no guarda-mão ----
+      const light = std({ color: 0x3e4147, metalness: 0.8, roughness: 0.4 });
+      const MK = { Metal: K.steel, LightMetal: light, LightMetal2: light, DarkMetal: K.park, Grey: K.park, Black: K.poly, Black2: K.dark,
+        Wood: K.wood, DarkWood: K.wood, Main: K.body, MainLight: K.body, MainDark: K.park, Green: K.body, Glass: K.glass };
+      const matOf = (n) => (GM.camo.indexOf(n) >= 0 ? K.body : MK[n] || K.steel);
+      const geos = GUNMDL.geos(id), pg = { 0: g };
+      GM.parts.forEach((n, i) => { pg[i + 1] = grp(n); });
+      for (const pk in geos) for (const mn in geos[pk]) pg[pk].add(new THREE.Mesh(geos[pk][mn], matOf(mn)));
+      const addAcc = (key, u, v) => {
+        const a = GUNMDL.acc(key); if (!a) return;
+        const o = new THREE.Group(); o.position.set(0, v, -u); g.add(o);
+        for (const mn in a[0]) o.add(new THREE.Mesh(a[0][mn], matOf(mn)));
+      };
+      if (parts.mag && has("ext")) parts.mag.scale.y = 1.3;                  // carregador estendido: mais comprido para baixo
+      sightTop = GM.sightTop; muzzle = GM.muzzle.slice(); eject = GM.eject.slice();
+      if (has("optic") && GM.optic) { if (parts.irons) parts.irons.visible = false; sightTop = redDot(GM.optic[0], GM.optic[1]); }
+      else if (GM.addIrons) {                                                // modelo sem miras: alça em anel atrás e massa de mira na frente
+        const [ur, uf, vr, vf] = GM.addIrons, t = GM.sightTop;
+        box(0.014, t - 0.009 - vr, 0.014, K.park, 0, (vr + t - 0.009) / 2, ur); peep(ur, t, 0.009, 0.003);
+        box(0.01, 0.008, 0.012, K.park, 0, vf + 0.004, uf); box(0.0025, t - vf - 0.006, 0.004, K.park, 0, (vf + 0.008 + t + 0.002) / 2, uf);
+        box(0.0026, 0.004, 0.0042, K.white, 0, t, uf);
+      }
+      if (has("sil")) muzzle[2] = -silencer(GM.sil[0], GM.sil[1], GM.sil[2], 0.15);
+      if (has("grip")) {
+        if (GM.vgrip) addAcc(id + ":grip", GM.vgrip[0], GM.vgrip[1]);                // empunhadura vertical
+        if (GM.bipod) addAcc(id + ":bipod", GM.bipod[0], GM.bipod[1]);              // bipé
+        if (GM.choke) { tube(GM.sil[2] * 0.8, GM.sil[0] - 0.004, GM.sil[0] + 0.035, GM.sil[1], K.dark); muzzle[2] -= 0.035; }   // choke
+      }
+      if (withHands) {
+        const f = GM.fist; fist(f[0], f[1], f[2], 1, f[3]);
+        const L = has("grip") && GM.vgripFist ? GM.vgripFist : GM.lh;
+        if (L[0] === "fist") lhand = fist(L[1], L[2], L[3], -1, L[4]);
+        else {
+          const o = Object.assign({}, L[4]); if (o.pump) { o.p = parts.pump; delete o.pump; }
+          lhand = support(L[1], L[2], L[3], o);
+          if (GM.lhRot) lhand.rotation.set(GM.lhRot[0], GM.lhRot[1], GM.lhRot[2]);
+        }
+      }
+    } else if (id === "p45") {
       // ---- pistola 1911: ferrolho de 218 mm, armação com guarda-mato e empunhadura a 18° ----
       const slide = grp("slide");
       ext([[-0.046, 0.02], [0.166, 0.02], [0.172, 0.026], [0.172, 0.045], [0.166, 0.05], [-0.04, 0.05], [-0.046, 0.044]], 0.023, K.steel, { p: slide, bev: 0.0018 });
@@ -496,6 +536,7 @@
     falcao: { hip: [0.22, -0.23, -0.5], adsZ: -0.36 },
     revolver: { hip: [0.15, -0.14, -0.4], adsZ: -0.3 }, titan: { hip: [0.22, -0.24, -0.5], adsZ: -0.36 },
   };
+  for (const id in VM) { const m = window.GUNMDL && GUNMDL.meta(id); if (m && m.hip) VM[id].hip = m.hip; }   // modelo novo com outra altura na tela
 
   // clarão, luz do tiro e faca (vivem na câmera)
   const gunRoot = new THREE.Group();
@@ -528,8 +569,15 @@
     const bx = (g, m, sx, sy, sz, x, y, z, rx) => { const o = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; g.add(o); return o; };
     // faca de combate
     const k0 = new THREE.Group();
-    bx(k0, steel, 0.012, 0.036, 0.19, 0, 0, -0.115); bx(k0, steel, 0.01, 0.024, 0.04, 0, -0.004, -0.225, 0.3);
-    bx(k0, grip, 0.02, 0.05, 0.008, 0, 0, -0.012); bx(k0, grip, 0.026, 0.038, 0.11, 0, 0, 0.045);
+    const KG = window.GUNMDL && GUNMDL.has("knife") ? GUNMDL.geos("knife") : null;
+    if (KG) {                                         // baioneta low poly da Quaternius (CC0)
+      const km = { LightMetal: steel, LightMetal2: new THREE.MeshPhongMaterial({ color: 0xc4cad2, specular: 0xffffff, shininess: 120, emissive: 0x2a2d32 }),
+        Black: grip, Green: new THREE.MeshLambertMaterial({ color: 0x2f3a26, emissive: 0x070904 }) };
+      for (const mn in KG[0]) k0.add(new THREE.Mesh(KG[0][mn], km[mn] || steel));
+    } else {
+      bx(k0, steel, 0.012, 0.036, 0.19, 0, 0, -0.115); bx(k0, steel, 0.01, 0.024, 0.04, 0, -0.004, -0.225, 0.3);
+      bx(k0, grip, 0.02, 0.05, 0.008, 0, 0, -0.012); bx(k0, grip, 0.026, 0.038, 0.11, 0, 0, 0.045);
+    }
     // facão
     const k1 = new THREE.Group();
     bx(k1, steel, 0.007, 0.056, 0.3, 0, 0, -0.17); bx(k1, steel, 0.006, 0.04, 0.06, 0, -0.01, -0.34, 0.35); bx(k1, dark, 0.008, 0.01, 0.3, 0, 0.028, -0.17);

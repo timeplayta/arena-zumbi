@@ -46,3 +46,7 @@ O GitHub Actions compila sozinho a cada mudança em `android/` (o jogo fica em `
 `sh build.sh` gera `game/public/version.json` (versão = data/hora) e `game/public/index-offline.html`.
 O `.exe` (`windows/app/main.js`) e o APK (`MainActivity.java`) comparam com a versão embutida ao abrir e baixam o jogo novo do Cloudflare.
 O jogo mostra as novidades (primeira seção do CHANGELOG) uma vez depois de atualizar.
+
+## Créditos
+
+- Modelos das armas e da faca: [Ultimate Gun Pack](https://quaternius.itch.io/50-lowpoly-guns), da Quaternius, licença CC0 (domínio público). Ficam em `src/gunmdl.js`, já convertidos para o jogo.
