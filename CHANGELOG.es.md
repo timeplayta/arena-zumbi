@@ -1,5 +1,9 @@
 # Novedades — Arena Zumbi
 
+## Zumbi Developer con monedas infinitas (30/11/2026)
+- En la app Zumbi Developer, las monedas y fichas son infinitas (∞).
+- Puedes comprar cualquier objeto de la tienda, incluso armas y skins que normalmente solo salen en la caja.
+
 ## Edad al entrar en la cuenta (29/11/2026)
 - Al entrar o crear la cuenta, el juego pregunta una vez si eres mayor o menor de 18 años.
 - Los menores de 18 compran fichas con puntos acumulados jugando (100.000 puntos por ficha), en lugar de monedas.

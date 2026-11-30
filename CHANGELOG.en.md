@@ -1,5 +1,9 @@
 # What's new — Arena Zumbi
 
+## Zumbi Developer with unlimited coins (11/30/2026)
+- In the Zumbi Developer app, coins and tokens are unlimited (∞).
+- You can buy any store item, including weapons and skins that normally only come from boxes.
+
 ## Age check when signing in (11/29/2026)
 - When you sign in or create an account, the game asks once if you are 18 or older.
 - Players under 18 buy tokens with points earned by playing (100,000 points per token) instead of coins.

@@ -313,7 +313,7 @@
     $("newrec").hidden = !top;
     const earned = payRun(g, runUsed);
     $("fCoins").textContent = String(earned);
-    $("fCoinsNote").textContent = "Você ganhou " + earned + " moedas. Na carteira: " + wallet.coins + ". Gaste na Loja do menu.";
+    $("fCoinsNote").textContent = "Você ganhou " + earned + " moedas. Na carteira: " + (window.AZ_DEV ? "∞" : wallet.coins) + ". Gaste na Loja do menu.";
     setTimeout(() => { if (state === "dead") $("dead").hidden = false; }, 900);
   }
   $("btnPlay").addEventListener("click", startGame);
