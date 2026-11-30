@@ -1,6 +1,7 @@
 
   // ======================================================================
-  //  SOM (sintetizado na hora, sem arquivos)
+  //  SOM: sintetizado na hora; tiros e manuseio das armas usam gravações reais (SFX_DATA, de sfxdata.js)
+  //  quando elas existem. Enquanto não carregam, ou se faltarem, toca o som sintetizado de mesmo nome.
   // ======================================================================
   const SR = 22050;
   const Snd = (function () {
@@ -8,7 +9,23 @@
     const mix = { sfx: 1, voice: 1, amb: 0.7 };
     const VOICE = { groan0: 1, groan1: 1, groan2: 1, scream: 1, roar: 1, giantroar: 1, die: 1, tankroar: 1, tankgrunt: 1, lum_roar: 1, lum_grunt: 1, kiai: 1, whisper: 1, wail: 1 }, AMB = { thunder: 1, wind: 1, rain: 1 };
     const catOf = (n) => (VOICE[n] ? "voice" : AMB[n] ? "amb" : "sfx");
-    const bufs = {};
+    const bufs = {}, smp = {};                        // smp[nome] = [AudioBuffer, ...] variações gravadas
+    function loadSamples() {
+      const D = typeof SFX_DATA !== "undefined" ? SFX_DATA : null; if (!D) return;
+      for (const name in D) D[name].forEach((b64, i) => {
+        try {
+          const bin = atob(b64), u = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
+          const ok = (buf) => { (smp[name] = smp[name] || [])[i] = trimLead(buf); };
+          const pr = actx.decodeAudioData(u.buffer, ok, () => {}); if (pr && pr.catch) pr.catch(() => {});
+        } catch (e) {}
+      });
+    }
+    function trimLead(buf) {                           // tira o silêncio que o MP3 põe no começo (o tiro tem que sair na hora)
+      const d = buf.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+      let k = 0; while (k < d.length && Math.abs(d[k]) < pk * 0.05) k++;
+      k = Math.max(0, k - Math.floor(buf.sampleRate * 0.002)); if (k < 8) return buf;
+      const o = actx.createBuffer(1, d.length - k, buf.sampleRate); o.getChannelData(0).set(d.subarray(k)); return o;
+    }
     const E = Math.exp, PI2 = Math.PI * 2, rnd = () => Math.random() * 2 - 1;
     const mk = (secs, fn) => { const n = Math.floor(secs * SR), o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = fn(i / SR, i); return o; };
     function gun(p) {
@@ -57,6 +74,7 @@
       r.switch = clicks(0.3, [[0.0, 500, 0.5], [0.18, 1200, 0.6]]);
       r.step = (function () { let lp = 0; return mk(0.12, (t) => { lp += 0.2 * (rnd() - lp); return lp * E(-t * 35) * 1.2 + Math.sin(PI2 * 80 * t) * E(-t * 30) * 0.6; }); })();
       r.casing = mk(0.2, (t) => (Math.sin(PI2 * 3200 * t) * E(-t * 70) + Math.sin(PI2 * 4300 * t) * E(-t * 55) * 0.6 + (t > 0.09 ? Math.sin(PI2 * 3600 * (t - 0.09)) * E(-(t - 0.09) * 90) * 0.5 : 0)) * 0.5);
+      r.magdrop = r.casing;                             // carregador vazio batendo no chão (fica sintetizado)
       r.melee = (function () { let a = 0, b = 0; return mk(0.3, (t) => { const n = rnd(); a += 0.4 * (n - a); b += 0.06 * (n - b); return (a - b) * Math.pow(Math.sin(Math.PI * Math.min(1, t / 0.25)), 1.5) * 1.6; }); })();
       r.melee_hit = (function () { let lp = 0; return mk(0.2, (t) => { lp += 0.3 * (rnd() - lp); return lp * E(-t * 24) * 1.5 + Math.sin(PI2 * 90 * t) * E(-t * 22) * 0.9; }); })();
       r.heart = mk(0.5, (t) => (Math.sin(PI2 * 55 * t) * E(-t * 25) + 0.7 * (t > 0.18 ? Math.sin(PI2 * 48 * (t - 0.18)) * E(-(t - 0.18) * 28) : 0)) * 1.1);
@@ -147,6 +165,7 @@
           const r = recipes();
           for (const k in r) bufs[k] = toBuffer(r[k]);
           amb = { wind: loop("wind"), rain: loop("rain") };
+          loadSamples();
         } catch (e) { actx = null; }
       },
       setVolume(v) { volume = clamp(v, 0, 1); if (master) master.gain.value = this.muted ? 0 : volume; },
@@ -160,11 +179,13 @@
         amb.wind.gain.setTargetAtTime(active ? (envCfg && envCfg.rain ? 0.12 : 0.07) * k : 0, t, 0.5);
         amb.rain.gain.setTargetAtTime(active && envCfg && envCfg.rain ? 0.16 * k : 0, t, 0.5);
       },
+      has(name) { const v = smp[name]; return !!(v && v.some(Boolean)); },   // a gravação desse som já está pronta?
       play(name, vol, pitch, pan, wet) {
         vol = (vol === undefined ? 1 : vol) * mix[catOf(name)];
-        if (!actx || this.muted || !bufs[name] || vol <= 0.01) return;
+        const rec = smp[name] && smp[name].filter(Boolean), buf = rec && rec.length ? rec[Math.floor(Math.random() * rec.length)] : bufs[name];
+        if (!actx || this.muted || !buf || vol <= 0.01) return;
         const s = actx.createBufferSource(), g = actx.createGain();
-        s.buffer = bufs[name]; s.playbackRate.value = pitch || 1; g.gain.value = vol; s.connect(g);
+        s.buffer = buf; s.playbackRate.value = pitch || 1; g.gain.value = vol; s.connect(g);
         let node = g;
         if (pan && actx.createStereoPanner) { const p = actx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); node = p; }
         node.connect(master);

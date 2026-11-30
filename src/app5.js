@@ -632,7 +632,7 @@
     scene.add(m);
     dropped.push({ m, vx: e[0] * 0.5 - e[8] * 0.1, vy: -0.3, vz: e[2] * 0.5 - e[10] * 0.1, sx: rand(-5, 5), sz: rand(-5, 5), age: 0 });
     if (dropped.length > 6) { const o = dropped.shift(); scene.remove(o.m); }
-    setTimeout(() => { if (state === "run") Snd.play("casing", 0.35, 0.6, 0.2, 0.1); }, 330);
+    setTimeout(() => { if (state === "run") Snd.play("magdrop", 0.35, 0.6, 0.2, 0.1); }, 330);
   }
   function updateDropped(dt) {
     for (let i = dropped.length - 1; i >= 0; i--) {
@@ -781,6 +781,18 @@
   WraithView.onPull = (z) => { if (state !== "menu") spatial("sword_pull", z.x, z.y, 0.9, rand(0.9, 1.1), 0.3, 40); };
   const MODE_NAME = { auto: "AUTOMÁTICO", semi: "SEMIAUTOMÁTICO", burst: "RAJADA DE 3" };
   const SHOT_VOL = { p45: 0.85, smg: 0.75, ax4: 0.9, brutus: 1, falcao: 1, g18: 0.8, deagle: 1, pdw: 0.7, k74: 0.9, ak47: 0.95, bull: 0.9 };
+  // com a gravação real: tom de cada arma (a Deagle usa a gravação da .45 mais grave) e recarga em etapas
+  const SHOT_PITCH = { deagle: 0.86, titan: 0.97, pdw: 1.05 };
+  const shotPitch = (id) => (Snd.has("shot_" + id) ? SHOT_PITCH[id] || 1 : 1) * rand(0.97, 1.03);
+  const RL_KIND = { p45: "p", g18: "p", deagle: "p", smg: "smg", pdw: "smg", revolver: "rev", brutus: "shot", falcao: "bolt" };
+  let rlSeq = 0, rlEmpty = false;
+  function reloadSound(id, empty) {
+    const k = RL_KIND[id] || "rifle", tok = ++rlSeq; rlEmpty = !!empty;
+    const later = (frac, name, vol) => setTimeout(() => { if (state === "run" && game.reloading && rlSeq === tok) Snd.play(name, vol, rand(0.96, 1.04), 0, 0.04); }, Math.max(0, game.reloadTotal * frac * 1000));
+    if (k === "shot") { Snd.play("shell", 0.7, 1, 0, 0.04); return; }
+    if (k === "rev") { Snd.play("rev_dump", 0.6, 1, 0, 0.05); later(0.45, "shell", 0.6); later(0.65, "shell", 0.6); return; }
+    Snd.play("mag_out", 0.65, rand(0.96, 1.04), 0, 0.04); later(k === "p" ? 0.45 : 0.5, "mag_in", 0.75);
+  }
   function processEvents() {
     for (const ev of game.popEvents()) {
       if (ev.drop) continue;
@@ -791,7 +803,7 @@
           fxTrace.emit(ev[3], ev[5], -ev[4], ev[6], ev[8], -ev[7], ev[9]);
           if (o) o.flash = 0.07;
           if (ev[9]) spatial("shot_sil", ev[3], ev[4], 0.8, 1, 0.05, 40);
-          else spatial("shot_" + wid, ev[3], ev[4], SHOT_VOL[wid] || 0.9, rand(0.96, 1.05), 0.3, 55);
+          else spatial("shot_" + wid, ev[3], ev[4], SHOT_VOL[wid] || 0.9, shotPitch(wid), 0.3, 55);
           break;
         }
         case "infected": {
@@ -816,7 +828,7 @@
           camera.updateMatrixWorld(true); vm.muzzle.getWorldPosition(tmpV);
           fxTrace.emit(tmpV.x, tmpV.y, tmpV.z, ev[2], ev[4], -ev[3], ev[5]);
           if (ev[5]) { Snd.play("shot_sil", 0.8, id === "falcao" ? 0.7 : id === "brutus" ? 0.8 : 1, 0, 0.05); }
-          else { Snd.play("shot_" + id, SHOT_VOL[id], rand(0.96, 1.05), 0, 0.3); if (Math.random() < fxK()) fxSmoke.emit(tmpV.x, tmpV.y, tmpV.z, 0.1, 0.9, 0.3, 0, 0.3, -0.1); }
+          else { Snd.play("shot_" + id, SHOT_VOL[id], shotPitch(id), 0, 0.3); if (Math.random() < fxK()) fxSmoke.emit(tmpV.x, tmpV.y, tmpV.z, 0.1, 0.9, 0.3, 0, 0.3, -0.1); }
           break;
         }
         case "eject": {
@@ -826,7 +838,7 @@
             camera.updateMatrixWorld(true); vm.eject.getWorldPosition(tmpV);
             const e = camera.matrixWorld.elements, s1 = rand(1.2, 2.2), s2 = rand(0.8, 1.8), s3 = rand(-0.3, 0.5);
             (id === "brutus" ? fxShell : fxBrass).emit(tmpV.x, tmpV.y, tmpV.z, e[0] * s1 + e[4] * s2 - e[8] * s3, e[1] * s1 + e[5] * s2 - e[9] * s3, e[2] * s1 + e[6] * s2 - e[10] * s3, 4, 1, rand(8, 18));
-            setTimeout(() => Snd.play("casing", 0.22, rand(0.9, 1.2), 0.3, 0.1), 380);
+            setTimeout(() => Snd.play("casing", Snd.has("casing") ? 0.3 : 0.22, Snd.has("casing") ? (id === "brutus" ? rand(0.7, 0.8) : rand(0.95, 1.1)) : rand(0.9, 1.2), 0.3, 0.1), 380);
           };
           if (delay) setTimeout(spawn, delay); else spawn();
           break;
@@ -867,20 +879,33 @@
           break;
         }
         case "step": Snd.play("step", 0.16 * ev[1] + 0.05, rand(0.85, 1.15), 0, 0.05); break;
-        case "reload_start": Snd.play(ev[1] === "p45" ? "rl_pistol" : ev[1] === "falcao" ? "rl_bolt" : ev[1] === "brutus" ? "shell" : "rl_mag", 0.7, ev[1] === "smg" ? 1.1 : 1, 0, 0.04); break;
+        case "reload_start":
+          if (Snd.has("mag_out")) reloadSound(ev[1], ev[2]);
+          else Snd.play(ev[1] === "p45" ? "rl_pistol" : ev[1] === "falcao" ? "rl_bolt" : ev[1] === "brutus" ? "shell" : "rl_mag", 0.7, ev[1] === "smg" ? 1.1 : 1, 0, 0.04);
+          break;
         case "shell_in": Snd.play("shell", 0.6, rand(0.9, 1.1), 0, 0.04); break;
-        case "reload_done": if (ev[1] === "brutus") Snd.play("pump", 0.7, 1, 0, 0.05); break;
+        case "reload_done": {
+          const k = RL_KIND[ev[1]] || "rifle";
+          if (ev[1] === "brutus") Snd.play("pump", 0.7, 1, 0, 0.05);
+          else if (Snd.has("mag_out")) {                  // fim da recarga: ferrolho / ferrolho do slide / tambor fechando
+            if (k === "rev") Snd.play("rev_close", 0.7, 1, 0, 0.05);
+            else if (k === "bolt") Snd.play("bolt", 0.7, 1, 0, 0.05);
+            else if (rlEmpty) Snd.play(k === "p" ? "charge_p" : k === "smg" ? "charge_smg" : "charge_r", 0.7, rand(0.97, 1.03), 0, 0.05);
+          }
+          break;
+        }
         case "pump": Snd.play("pump", 0.8, rand(0.95, 1.05), 0, 0.1); break;
         case "bolt": Snd.play("bolt", 0.8, 1, 0, 0.1); break;
         case "empty": Snd.play("empty", 0.8); break;
-        case "switch": Snd.play("switch", 0.6); setTimeout(syncTouchBtns, 0); break;
-        case "mode": Snd.play("switch", 0.5, 1.6); feedLine("MODO: " + MODE_NAME[game.mode()], false); break;
+        case "switch": Snd.play("switch", Snd.has("switch") ? 0.5 : 0.6); setTimeout(syncTouchBtns, 0); break;
+        case "mode": if (Snd.has("mode")) Snd.play("mode", 0.7); else Snd.play("switch", 0.5, 1.6); feedLine("MODO: " + MODE_NAME[game.mode()], false); break;
         case "melee_swing": Snd.play("melee", 0.6, rand(0.9, 1.1)); break;
         case "melee_hit": Snd.play("melee_hit", 0.9, rand(0.9, 1.1)); break;
         case "heart": Snd.play("heart", 0.8, 1, 0, 0); break;
         case "winded": Snd.play("winded", 0.5, 1, 0, 0); break;
         case "pickup":
-          Snd.play("pickup", 0.8);
+          if (ev[1] === "ammo" && Snd.has("ammo")) { Snd.play("ammo", 0.7, rand(0.95, 1.05), 0, 0.05); Snd.play("pickup", 0.35); }   // balas sendo pegas
+          else Snd.play("pickup", 0.8);
           feedLine(ev[1] === "health" ? "+" + ev[2] + " VIDA" : "+" + ev[2] + " MUNIÇÃO", false, ev[1] === "health" ? "hp" : "am");
           if (ev[1] === "health") { $("fx-hurt").style.opacity = "0"; }
           buzz(15);
