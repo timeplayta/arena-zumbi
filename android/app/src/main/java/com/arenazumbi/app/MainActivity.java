@@ -87,12 +87,12 @@ public class MainActivity extends Activity {
         File dir = new File(getFilesDir(), "jogo"), html = new File(dir, "index.html"), vf = new File(dir, "version.json");
         long bundled = ver(readAsset("version.json")), cached = html.exists() ? ver(readFile(vf)) : 0;
         String url = "file:///android_asset/index.html"; long cur = bundled;
-        if (cached > bundled) { url = "file://" + html.getAbsolutePath(); cur = cached; }
-        try {
+        if (cached > bundled && BuildConfig.AUTO_UPDATE) { url = "file://" + html.getAbsolutePath(); cur = cached; }
+        if (BuildConfig.AUTO_UPDATE) try {
             String rv = get(BASE + "version.json", 5000);
             if (ver(rv) > cur) {
                 runOnUiThread(() -> splash.setText(BuildConfig.TITLE + "\n\nBaixando atualização..."));
-                String h = get(BASE + BuildConfig.GAME_FILE, 60000);   // o Zumbi Developer baixa a versão com o laboratório
+                String h = get(BASE + BuildConfig.GAME_FILE, 60000);   // só o jogo oficial se atualiza pelo site
                 if (h.length() > 200000 && h.contains("GAME_VERSION")) {
                     dir.mkdirs(); File tmp = new File(dir, "index.tmp"); write(tmp, h);
                     if (html.exists()) html.delete();

@@ -27,6 +27,7 @@ android {
             dimension 'app'
             resValue 'string', 'app_name', 'Arena Zumbi'
             buildConfigField 'String', 'GAME_FILE', '"index-offline.html"'
+            buildConfigField 'boolean', 'AUTO_UPDATE', 'true'
             buildConfigField 'String', 'TITLE', '"ARENA ZUMBI"'
         }
         dev {
@@ -34,6 +35,7 @@ android {
             applicationIdSuffix '.dev'
             resValue 'string', 'app_name', 'Zumbi Developer'
             buildConfigField 'String', 'GAME_FILE', '"dev-offline.html"'
+            buildConfigField 'boolean', 'AUTO_UPDATE', 'false'   // versão de teste: só muda instalando outro APK
             buildConfigField 'String', 'TITLE', '"ZUMBI DEVELOPER"'
         }
     }

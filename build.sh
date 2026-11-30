@@ -36,10 +36,12 @@ t=open('vendor/three.min.js',encoding='utf8').read()
 tag='<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 off=h.replace(tag,'<script>'+t.replace('</script','<\\/script')+'</script>')
 open('game/public/index-offline.html','w',encoding='utf8').write(off)
-# Zumbi Developer (APK dos desenvolvedores): o mesmo jogo com o laboratório ligado
+# Zumbi Developer (APK dos desenvolvedores): o mesmo jogo com o laboratório ligado.
+# Fica em build/ (fora do site e do repositório): o app de desenvolvedor nunca é publicado.
 dev=off.replace('<script>\nconst GAME_VERSION','<script>window.AZ_DEV = true; document.title = "Zumbi Developer";</script>\n<script>\nconst GAME_VERSION',1)
 assert dev!=off
-open('game/public/dev-offline.html','w',encoding='utf8').write(dev)
+import os; os.makedirs('build',exist_ok=True)
+open('build/dev-offline.html','w',encoding='utf8').write(dev)
 notes=json.loads(h.split('GAME_NOTES = ',1)[1].split(';\n',1)[0])
 json.dump({'v':int(sys.argv[1]),'notes':notes},open('game/public/version.json','w',encoding='utf8'),ensure_ascii=False)
 PY
@@ -51,10 +53,6 @@ cat > game/public/_headers <<'H'
 /index-offline.html
   Access-Control-Allow-Origin: *
   Cache-Control: no-cache
-/dev-offline.html
-  Access-Control-Allow-Origin: *
-  Cache-Control: no-cache
-  X-Robots-Tag: noindex
 /index.html
   Cache-Control: no-cache
 /admin.html

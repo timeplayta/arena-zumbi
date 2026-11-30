@@ -25,22 +25,21 @@ jobs:
         env:
           ANDROID_KEYSTORE: ${{ runner.temp }}/release.keystore
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-        run: gradle -p android assembleRelease --no-daemon
+        run: gradle -p android assembleJogoRelease --no-daemon   # só o jogo oficial; o Zumbi Developer nunca é gerado aqui
       - name: Conferir assinatura
         run: |
           AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
           O=android/app/build/outputs/apk
           $AS verify --print-certs $O/jogo/release/app-jogo-release.apk | head -4
-          $AS verify $O/dev/release/app-dev-release.apk
-          mkdir -p apk && cp $O/jogo/release/app-jogo-release.apk apk/Arena-Zumbi.apk && cp $O/dev/release/app-dev-release.apk apk/Zumbi-Developer.apk
+          mkdir -p apk && cp $O/jogo/release/app-jogo-release.apk apk/Arena-Zumbi.apk
           rm -f "$RUNNER_TEMP/release.keystore"
       - uses: actions/upload-artifact@v4
-        with: { name: Arena-Zumbi-APK, path: "apk/*.apk" }
+        with: { name: Arena-Zumbi-APK, path: "apk/Arena-Zumbi.apk" }
       - name: Salvar APK no repositório
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add apk/Arena-Zumbi.apk apk/Zumbi-Developer.apk
+          git add apk/Arena-Zumbi.apk
           git commit -m "APK gerado automaticamente" || exit 0
           for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then exit 0; fi; git rebase --abort 2>/dev/null || true; sleep 15; done   # o exe assinado pode ser salvo ao mesmo tempo
           exit 1
