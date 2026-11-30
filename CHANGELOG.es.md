@@ -1,5 +1,13 @@
 # Novedades — Arena Zumbi
 
+## Sonidos reales en las armas y zombis que caminan mejor (30/11/2026)
+- Todas las armas tienen disparos grabados de armas de verdad, con variaciones para que no suenen siempre igual.
+- Recarga con sonido por etapas: el cargador sale, entra el nuevo y el arma se monta. El revólver suelta los casquillos y cierra el tambor.
+- Sonidos de casquillos cayendo, gatillo en seco, cambio de arma, modo de disparo y munición recogida.
+- Los zombis ya no se deslizan al caminar: el paso sigue la velocidad de cada uno. Los brutos y el Gigante dan pasos grandes y pesados; los que cojean arrastran una pierna.
+- Brutus 12: la mano bombea después del disparo, mete los cartuchos por abajo y monta al final de la recarga.
+- Falcão .308: la mano acciona el cerrojo después de cada disparo y durante la recarga.
+
 ## El chat de Zumbi Developer entiende más pedidos (30/11/2026)
 - El chat de comandos entiende más formas de escribir en portugués, como "deleta", "anda", "para", "fica parado", "coloca", "morre", "rasteja" y "dancem".
 - Puedes invocar varios tipos a la vez ("invoque 2 noivas e 3 soldados"), "3 zumbis", "um chefe" o "um zumbi aleatório".

@@ -1,5 +1,13 @@
 # What's new — Arena Zumbi
 
+## Real weapon sounds and better zombie walking (11/30/2026)
+- Every weapon has recorded shots from real guns, with variations so they don't always sound the same.
+- Reloads sound in steps: the magazine comes out, the new one goes in and the gun is chambered. The revolver drops its casings and closes the cylinder.
+- Sounds for falling casings, dry fire, weapon swap, fire mode and ammo pickup.
+- Zombies no longer slide when they walk: each step matches their speed. Brutes and the Giant take big, heavy steps; limping zombies drag a leg.
+- Brutus 12: the hand pumps after each shot, loads shells from below and racks at the end of the reload.
+- Falcão .308: the hand works the bolt after each shot and during the reload.
+
 ## Zumbi Developer chat understands more requests (11/30/2026)
 - The command chat understands more ways of writing Portuguese commands, like "deleta", "anda", "para", "fica parado", "coloca", "morre", "rasteja" and "dancem".
 - You can spawn several types at once ("invoque 2 noivas e 3 soldados"), "3 zumbis", "um chefe" or "um zumbi aleatório".

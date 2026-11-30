@@ -1,5 +1,13 @@
 # Novidades — Arena Zumbi
 
+## Sons reais nas armas e zumbis andando melhor (30/11/2026)
+- Todas as armas têm tiros gravados de armas de verdade, com variações para não soarem sempre iguais.
+- Recarga com som em etapas: o carregador sai, o novo entra e a arma é engatilhada. O revólver solta as cápsulas e fecha o tambor.
+- Sons de cápsulas caindo, gatilho em seco, troca de arma, modo de tiro e munição pega.
+- Os zumbis andam sem deslizar: o passo acompanha a velocidade de cada um. Brutamontes e Gigante dão passos grandes e pesados; quem manca arrasta a perna.
+- Brutus 12: a mão puxa o pump depois do tiro, põe os cartuchos por baixo e arma no fim da recarga.
+- Falcão .308: a mão vai ao ferrolho depois de cada tiro e na recarga.
+
 ## Chat do Zumbi Developer entende mais pedidos (30/11/2026)
 - O chat de comandos entende mais jeitos de escrever: "deleta", "anda", "para", "fica parado", "coloca", "morre", "rasteja", "dancem" e outros.
 - Dá para invocar vários tipos de uma vez ("invoque 2 noivas e 3 soldados"), "3 zumbis", "um chefe" ou "um zumbi aleatório".

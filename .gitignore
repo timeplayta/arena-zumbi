@@ -13,5 +13,3 @@ android/build/
 # Zumbi Developer: gerado só para teste, nunca vai para o repositório nem para o site
 build/
 android/app/src/dev/assets/
-# sons comprados (pacotes pagos): não vão para o repositório público
-src/sfxdata.js
