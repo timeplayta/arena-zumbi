@@ -26,7 +26,43 @@
   }
   // velocidade natural de cada clipe (m/s com o zumbi em escala 1), medida pelo passo das pernas na gravação.
   // O clipe anda no ritmo da velocidade real do zumbi: o pé fica no chão em vez de deslizar.
-  const NAT = { walk2: 1.31, run: 2.13, mrun: 2.33 };
+  const NAT = { walk2: 1.03, run: 2.13, mrun: 2.33 };     // walk2 já com a postura corrigida (passo ~0,78 m)
+  // média de cada canal do clipe (para tirar a torção e a inclinação fixas da captura)
+  const MEAN = {};
+  function meanOf(name) { if (MEAN[name]) return MEAN[name]; const f = CL[name].f, m = new Array(20).fill(0); for (const r of f) for (let q = 0; q < 20; q++) m[q] += r[q] / f.length; return (MEAN[name] = m); }
+  // postura de zumbi: corcunda leve, cabeça olhando para a frente, sem tronco torto nem pernas pendendo para um lado
+  function clean(a, name) {
+    const M = meanOf(name), b = a.slice(), run = name === "run";
+    b[3] = (run ? -0.45 : -0.46) + (a[3] - M[3]) * 0.7;
+    b[4] = (a[4] - M[4]) * 0.5; b[5] = (a[5] - M[5]) * 0.45;
+    b[6] = (run ? -0.12 : -0.02) + (a[6] - M[6]) * 0.5; b[7] = (a[7] - M[7]) * 0.5;   // corcunda, mas encarando o jogador
+    const hx = (M[14] + M[17]) / 2, hz = (M[15] + M[18]) / 2, kk = (M[16] + M[19]) / 2, g = run ? 1 : 1.35, gk = run ? 1 : 1.15;
+    b[14] = hx + (a[14] - M[14]) * g; b[17] = hx + (a[17] - M[17]) * g;
+    b[15] = (a[15] - M[15]) * 0.5 - 0.03; b[18] = (a[18] - M[18]) * 0.5 + 0.03;          // pernas quase retas, sem abrir
+    b[16] = kk + (a[16] - M[16]) * gk; b[19] = kk + (a[19] - M[19]) * gk;
+    return b;
+  }
+  // braços naturais: soltos balançando (pose baixa) ou esticados para a frente com cotovelo dobrado (zumbi clássico)
+  function arms(v, z, b, name, moving) {
+    const sd = v.mxSeed, sw = (b[17] - b[14]) * 0.5 * moving, t = v.mxCT * 6.2, ap = z.armPose;
+    if (name === "run") { b[9] *= 0.6; b[12] *= 0.6; return; }    // corredor: braços da corrida, menos abertos
+    const reachL = ap >= 0.33, reachR = ap >= 0.33 && ap <= 0.8;
+    const hang = (side, k) => {                                      // braço solto: balança contra a perna, cotovelo um pouco dobrado
+      const s0 = side < 0 ? 8 : 11, swing = side < 0 ? sw : -sw;
+      b[s0] = 0.1 + swing * 0.55 + k * 0.08; b[s0 + 1] = side < 0 ? -0.1 - k * 0.05 : 0.1 + k * 0.05;
+      b[s0 + 2] = 0.3 + Math.max(0, swing) * 0.5 + k * 0.1;
+    };
+    const reach = (side, k) => {                                     // braço esticado: um pouco abaixo da horizontal, para a frente
+      const s0 = side < 0 ? 8 : 11, bob = Math.sin(t + (side < 0 ? 0 : 1.7)) * 0.07 * moving;
+      b[s0] = 1.3 + k * 0.15 + bob + (side < 0 ? sw : -sw) * 0.12;
+      b[s0 + 1] = side < 0 ? 0.02 - k * 0.05 : -0.02 + k * 0.05;      // reto para a frente, sem cruzar na frente do peito
+      b[s0 + 2] = 0.22 + k * 0.18 + Math.sin(t * 0.5 + side) * 0.05;
+    };
+    if (reachL) reach(-1, sd[0]); else hang(-1, sd[0]);
+    if (reachR) reach(1, sd[1]); else hang(1, sd[1]);
+    if (v.wL) v.wL.rotation.x = reachL ? 0.55 + sd[2] * 0.25 : 0.2;     // mão caída no pulso
+    if (v.wR) v.wR.rotation.x = reachR ? 0.55 + sd[2] * 0.25 : 0.2;
+  }
   const REF = {};                                           // pose de referência (perna parada) para o zumbi que manca
   // espelha esquerda/direita (variedade: metade dos zumbis começa o passo com a outra perna)
   function mirror(a) {
@@ -40,7 +76,11 @@
   function drive(v, z) {
     if (v.noMix) return false;
     const now = performance.now() / 1000;
-    if (v.mxId === undefined) { v.mxId = (z.id | 0) % 2; v.mxPh = z.phase; v.mxT0 = now; v.mxLast = now; v.mxX = z.x; v.mxY = z.y; v.mxSpd = 0; v.mxCT = Math.random() * 3; }
+    if (v.mxId === undefined) {
+      v.mxId = (z.id | 0) % 2; v.mxPh = z.phase; v.mxT0 = now; v.mxLast = now; v.mxX = z.x; v.mxY = z.y; v.mxSpd = 0; v.mxCT = Math.random() * 3;
+      const r = (k) => { const x = Math.sin((z.id | 0) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+      v.mxSeed = [r(1), r(2), r(3)];                                  // jeito de cada zumbi: altura e dobra dos braços
+    }
     const dt = Math.min(0.1, Math.max(0, now - v.mxLast)); v.mxLast = now;
     if (z.state === "dead") {
       const a = sample(v.mxId ? "death2" : "death", z.deadT || 0, false); if (!a) return false;
@@ -61,21 +101,22 @@
     }
     const moving = v.mxSpd > 0.12;
     v.mxMov = moving ? Math.min(1, (v.mxMov || 0) + 0.12) : Math.max(0, (v.mxMov || 0) - 0.06);
-    const wA = z.armPose < 0.33 ? 0.35 : 1;
     const clipM = z.runner ? "run" : "walk2", sc = z.s || 1;
     v.mxCT += dt * v.mxSpd / (NAT[clipM] * sc);              // brutamontes e gigante: passos grandes e lentos (pela escala)
     let am = sample(clipM, v.mxCT, true);
+    if (am) am = clean(am, clipM);
     const ai = sample(v.mxId ? "idle2" : "idle", now - v.mxT0, true);
     if (!am || !ai) return false;
     if (v.mxId) am = mirror(am);
     if (v.limp) {                                            // mancando: a perna machucada quase não dobra e o corpo pende para ela
-      const key = clipM + v.mxId, rr = REF[key] || (REF[key] = v.mxId ? mirror(sample(clipM, 0, true)) : sample(clipM, 0, true)), L = v.mxId ? 17 : 14;
+      const key = clipM + v.mxId, rr = REF[key] || (REF[key] = v.mxId ? mirror(clean(sample(clipM, 0, true), clipM)) : clean(sample(clipM, 0, true), clipM)), L = v.mxId ? 17 : 14;
       am[L] = rr[L] + (am[L] - rr[L]) * 0.45; am[L + 2] = rr[L + 2] + (am[L + 2] - rr[L + 2]) * 0.3;
       am[1] += (v.mxId ? -1 : 1) * 0.06; am[4] += (v.mxId ? -1 : 1) * 0.05;
     }
     const m = v.mxMov, a = new Array(20);
     for (let q = 0; q < 20; q++) a[q] = ai[q] + (am[q] - ai[q]) * m;
-    apply(v, a, wA, 1, 1); return true;
+    arms(v, z, a, clipM, m);                                         // braços próprios (andando e parado), não os duros da captura
+    apply(v, a, 1, 1, 1); return true;
   }
   window.ZMIX = { CL, sample, apply, drive };
 })();
