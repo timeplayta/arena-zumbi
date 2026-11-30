@@ -1,5 +1,12 @@
 # Novidades — Arena Zumbi
 
+## Chat do Zumbi Developer entende mais pedidos (30/11/2026)
+- O chat de comandos entende mais jeitos de escrever: "deleta", "anda", "para", "fica parado", "coloca", "morre", "rasteja", "dancem" e outros.
+- Dá para invocar vários tipos de uma vez ("invoque 2 noivas e 3 soldados"), "3 zumbis", "um chefe" ou "um zumbi aleatório".
+- Novos comandos: "limpa o mapa" e "acelera".
+- Se o zumbi pedido não existe ou está morto, o chat avisa em vez de mandar o comando para outro zumbi.
+- A numeração recomeça do 1 quando o mapa fica vazio.
+
 ## Zumbi Developer com moedas infinitas (30/11/2026)
 - No app Zumbi Developer, moedas e fichas são infinitas (∞).
 - Dá para comprar qualquer item da loja, inclusive armas e skins que normalmente só saem na caixa.

@@ -926,7 +926,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202611301812, GAME_NOTES = {"t": "Zumbi Developer com moedas infinitas (30/11/2026)", "b": ["No app Zumbi Developer, moedas e fichas são infinitas (∞).", "Dá para comprar qualquer item da loja, inclusive armas e skins que normalmente só saem na caixa."], "en": {"t": "Zumbi Developer with unlimited coins (11/30/2026)", "b": ["In the Zumbi Developer app, coins and tokens are unlimited (∞).", "You can buy any store item, including weapons and skins that normally only come from boxes."]}, "es": {"t": "Zumbi Developer con monedas infinitas (30/11/2026)", "b": ["En la app Zumbi Developer, las monedas y fichas son infinitas (∞).", "Puedes comprar cualquier objeto de la tienda, incluso armas y skins que normalmente solo salen en la caja."]}};
+const GAME_VERSION = 202611301830, GAME_NOTES = {"t": "Chat do Zumbi Developer entende mais pedidos (30/11/2026)", "b": ["O chat de comandos entende mais jeitos de escrever: \"deleta\", \"anda\", \"para\", \"fica parado\", \"coloca\", \"morre\", \"rasteja\", \"dancem\" e outros.", "Dá para invocar vários tipos de uma vez (\"invoque 2 noivas e 3 soldados\"), \"3 zumbis\", \"um chefe\" ou \"um zumbi aleatório\".", "Novos comandos: \"limpa o mapa\" e \"acelera\".", "Se o zumbi pedido não existe ou está morto, o chat avisa em vez de mandar o comando para outro zumbi.", "A numeração recomeça do 1 quando o mapa fica vazio."], "en": {"t": "Zumbi Developer chat understands more requests (11/30/2026)", "b": ["The command chat understands more ways of writing Portuguese commands, like \"deleta\", \"anda\", \"para\", \"fica parado\", \"coloca\", \"morre\", \"rasteja\" and \"dancem\".", "You can spawn several types at once (\"invoque 2 noivas e 3 soldados\"), \"3 zumbis\", \"um chefe\" or \"um zumbi aleatório\".", "New commands: \"limpa o mapa\" (clear the map) and \"acelera\" (speed up).", "If the zombie you name doesn't exist or is dead, the chat tells you instead of sending the command to another zombie.", "Numbering starts again from 1 when the map is empty."]}, "es": {"t": "El chat de Zumbi Developer entiende más pedidos (30/11/2026)", "b": ["El chat de comandos entiende más formas de escribir en portugués, como \"deleta\", \"anda\", \"para\", \"fica parado\", \"coloca\", \"morre\", \"rasteja\" y \"dancem\".", "Puedes invocar varios tipos a la vez (\"invoque 2 noivas e 3 soldados\"), \"3 zumbis\", \"um chefe\" o \"um zumbi aleatório\".", "Nuevos comandos: \"limpa o mapa\" (limpiar el mapa) y \"acelera\" (acelerar).", "Si el zombi que nombras no existe o está muerto, el chat avisa en lugar de mandar el comando a otro zombi.", "La numeración vuelve a empezar en 1 cuando el mapa queda vacío."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -9252,14 +9252,35 @@ window.GUNMDL = (function () {
 
     // ---------- comandos ----------
     function say(t, who) { log.push({ t, who: who || "dev" }); if (log.length > 80) log.shift(); renderLog(); }
+    // As palavras são comparadas pelo começo (radical): "deleta", "deletar", "delete" e "deletem" caem no mesmo comando.
+    const words = (n) => n.split(" ");
+    const hasW = (n, re) => words(n).some((w) => re.test(w));
+    const PLURAL_VERB = /^(corr|and|camin|venh|vir|sig|segu|fuj|fug|atac|ataq|mord|lut|par|fiq|fic|esper|danc|rug|ruj|grit|rastej|morr|levant|reviv|apanh|olh|afast).*(am|em|rem|arem|erem|irem)$/;
+    // tipo do catálogo citado no texto (aceita plural: "soldados", "noivas", "corredores")
+    function catIn(t) {
+      return CAT.find((q) => new RegExp("\\b" + norm(q.id) + "(s|es)?\\b").test(t)) ||
+        CAT.find((q) => norm(q.name).split(" ").some((w) => w.length > 3 && new RegExp("\\b" + w + "(s|es)?\\b").test(t))) ||
+        (/\bcorredor/.test(t) ? CAT[14] : /\bbrut/.test(t) ? CAT[17] : /\bmilitar/.test(t) ? CAT[9] : /\bkatana\b/.test(t) ? CAT[21] : null);
+    }
     function findTargets(n) {
-      const all = live().filter((z) => z.state !== "dead" || /levant|reviv|ressusc|apag|delet|exclu|remov|vida/.test(n));
-      if (/\btodos\b|\btodas\b|\bcorram\b|\bandem\b|\bparem\b|\bsigam\b|\bataquem\b|\bfujam\b|\bmorram\b|\bdancem\b|\brugam\b|\bvenham\b/.test(n)) return all;
+      const deadOk = /levant|reviv|ressusc|acord|apag|delet|exclu|remov|limp|vida|cur|restaur|\bver\b|veja|olh|foc|inspec|mostr/.test(n);
+      const all = live().filter((z) => z.state !== "dead" || deadOk);
+      if (/\b(todos|todas|tudo|geral|eles|elas|zumbis)\b/.test(n) || hasW(n, PLURAL_VERB)) return all;
+      // nome com número ("soldado 2"): só serve esse zumbi exato
+      for (const q of CAT) {
+        const m = n.match(new RegExp("\\b" + norm(q.id) + "s? (\\d+)\\b")); if (!m) continue;
+        const name = q.id + " " + m[1], z = live().find((x) => norm(x.devName) === name);
+        if (!z) return { missingName: name, have: live().filter((x) => x.devName.split(" ")[0] === q.id).map((x) => x.devName) };
+        sel = z.id; return z.state === "dead" && !deadOk ? { dead: z } : [z];
+      }
       let best = null;
       for (const z of all) { const k = norm(z.devName); if ((" " + n + " ").includes(" " + k + " ") || n.includes(k.replace(" ", ""))) if (!best || k.length > norm(best.devName).length) best = z; }
-      if (!best) for (const z of all) { const k = norm(z.devName).split(" ")[0]; if (new RegExp("\\b" + k + "\\b").test(n)) { best = z; break; } }   // "o soldado" = o primeiro soldado
+      if (!best) for (const z of all) { const k = norm(z.devName).split(" ")[0]; if (new RegExp("\\b" + k + "s?\\b").test(n)) { best = z; break; } }   // "o soldado" = o primeiro soldado
       if (best) { sel = best.id; return [best]; }
-      const s = all.find((z) => z.id === sel); return s ? [s] : [];
+      const c = catIn(n);                                // citou um tipo que não está no mapa: não manda o comando para outro zumbi
+      if (c) { const d = live().find((x) => x.devName.split(" ")[0] === c.id); return d ? { dead: d } : { missing: c }; }
+      const s = live().find((z) => z.id === sel); if (s && s.state === "dead" && !deadOk) return { dead: s };
+      return s ? [s] : [];
     }
     function setCmd(list, cmd, anim) {
       for (const z of list) { if (z.runner0 === undefined) z.runner0 = !!z.runner; if (cmd === "normal") { delete z.dev; z.runner = z.runner0; } else z.dev = { cmd, anim }; if (z.wraith) { z.vis = 1; z.untouch = false; } }
@@ -9303,67 +9324,100 @@ window.GUNMDL = (function () {
     }
     const HELP = [
       "COMANDOS (escreva como quiser, sem acento serve):",
-      "• invoque soldado 3 · crie lenhador · chame gigante (ou use a lupa 🔍)",
+      "• invoque 3 soldados · crie um chefe · chame 2 noivas e 1 gigante · coloque 5 zumbis (ou use a lupa 🔍)",
       "• corra zumbi soldado 1 · corram todos os zumbis · ande · siga eu · fuja · pare · ataque",
       "• anime noiva 1 rastejar · rugir · dançar · andar · correr · atacar · apanhar · parado",
       "• tire o braço esquerdo do soldado 1 · arranque a cabeça · corte as pernas · antebraço direito",
-      "• restaure o soldado 1 (devolve as partes) · morra · levante · apague o soldado 1 · apague todos",
+      "• restaure o soldado 1 (devolve as partes) · mate · levante · apague o soldado 1 · limpe o mapa",
       "• ver zumbi lenhador 1 (câmera gira em volta; arraste para girar) · sair da visão",
-      "• vida infinita · munição infinita (escreva 'desligar' para tirar) · câmera lenta · velocidade normal · congelar tudo",
+      "• vida infinita · munição infinita (escreva 'desligar' para tirar) · câmera lenta · acelerar · velocidade normal · congelar tudo",
       "• nomes (mostra/esconde os nomes) · volte ao normal (o zumbi age sozinho) · limpar chat · ajuda",
     ];
+    const NUM = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12 };
+    const BOSSES = [CAT[20], CAT[21], CAT[22], CAT[23]];
+    function qty(t) { const m = t.match(/\b(\d+)\b/); if (m) return Math.max(1, Math.min(12, +m[1])); for (const w of words(t)) if (NUM[w] && w !== "um" && w !== "uma") return NUM[w]; return 1; }
+    function spawnText(n) {                            // "invoque 2 noivas e 3 soldados": cada parte vira um grupo
+      const parts = n.split(/\s*(?:,|\be\b|\bmais\b)\s*/).filter(Boolean), made = [];
+      for (const t of parts) {
+        let c = catIn(t);
+        if (!c && /\b(chefe|chefao|boss)/.test(t)) c = BOSSES[Math.floor(Math.random() * BOSSES.length)];
+        if (!c && /\b(aleator|qualquer|random)/.test(t)) c = CAT[Math.floor(Math.random() * 19)];
+        if (!c && /\bzumbi/.test(t)) c = CAT[Math.floor(Math.random() * 14)];   // "3 zumbis": zumbis comuns variados
+        if (!c) continue;
+        const q = qty(t);
+        if (/\bzumbis\b/.test(t) && !catIn(t)) for (let i = 0; i < q; i++) made.push(...spawnFrom(CAT[Math.floor(Math.random() * 14)], 1));
+        else made.push(...spawnFrom(c, q));
+      }
+      return made;
+    }
     function run(text) {
       const raw = String(text || "").trim(); if (!raw) return;
       say(raw, "me");
       const n = norm(raw), G = g();
       if (!G || G.gm !== "dev") return say("Entre no laboratório primeiro.");
-      const off = /\b(desligar|desliga|desative|sem|tirar|tire a|nao)\b/.test(n);
-      if (/^(ajuda|comandos|help|\?)/.test(n)) return HELP.forEach((h) => say(h));
-      if (/limpar chat|limpe o chat|limpa chat/.test(n)) { log = []; return renderLog(); }
-      if (/vida infinita|imortal|modo deus|\bdeus\b/.test(n)) { G.god = !off; return say("Vida infinita " + (G.god ? "LIGADA." : "desligada.")); }
-      if (/municao infinita|bala infinita|balas infinitas/.test(n)) { G.devAmmo = !off; return say("Munição infinita " + (G.devAmmo ? "LIGADA." : "desligada.")); }
-      if (/camera lenta|camara lenta|devagar|lento/.test(n)) { slow = /muito/.test(n) ? 0.1 : 0.3; return say("Câmera lenta (" + slow + "x)."); }
-      if (/velocidade normal|tempo normal|descongel/.test(n)) { slow = 1; return say("Velocidade normal."); }
-      if (/congel(ar|e) tudo|pausar tudo|parar o tempo/.test(n)) { slow = 0; return say("Tempo congelado. Escreva 'velocidade normal' para voltar."); }
-      if (/^nomes?\b|mostrar nomes|esconder nomes/.test(n)) { labelsOn = /esconder/.test(n) ? false : /mostrar/.test(n) ? true : !labelsOn; return say("Nomes " + (labelsOn ? "visíveis." : "escondidos.")); }
-      if (/sair da visao|sair da camera|parar de ver|voltar a camera|volte a camera|minha camera/.test(n)) { inspect = null; return say("Câmera de volta com você."); }
+      const off = /\b(desligar|desliga|desligue|desative|desativa|desativar|sem|tirar|tira|tire|nao|para de|pare de)\b/.test(n);
+      const has = (re) => hasW(n, re);
+      if (/^(ajuda|comandos|help|\?|o que (eu )?posso)/.test(n)) return HELP.forEach((h) => say(h));
+      if (/\b(limpa|limpar|limpe|apaga|apague|apagar)\b (o )?chat\b/.test(n)) { log = []; return renderLog(); }
+      if (/vida infinita|imortal|modo deus|\bdeus\b|invencivel/.test(n)) { G.god = !off; return say("Vida infinita " + (G.god ? "LIGADA." : "desligada.")); }
+      if (/municao infinita|bala infinita|balas infinitas|tiro infinito/.test(n)) { G.devAmmo = !off; return say("Munição infinita " + (G.devAmmo ? "LIGADA." : "desligada.")); }
+      if (/congel|pausar tudo|pausa tudo|parar o tempo|para o tempo|pare o tempo/.test(n) && !/descongel/.test(n)) { slow = 0; return say("Tempo congelado. Escreva 'velocidade normal' para voltar."); }
+      if (/camera lenta|camara lenta|devagar|\blent[oa]\b|slow/.test(n)) { slow = /muito/.test(n) ? 0.1 : 0.3; return say("Câmera lenta (" + slow + "x)."); }
+      if (/velocidade normal|tempo normal|descongel|volta(r)? ao normal o tempo|normaliz/.test(n)) { slow = 1; return say("Velocidade normal."); }
+      if (/\b(aceler|rapido|mais rapido|turbo|fast)/.test(n) && !catIn(n) && !/\b(corr|and)/.test(n)) { slow = slow < 1 ? 1 : 2; return say(slow === 2 ? "Tempo acelerado (2x)." : "Velocidade normal."); }
+      if (/^nomes?\b|mostr\w* (os )?nomes|escond\w* (os )?nomes|tir\w* (os )?nomes/.test(n)) { labelsOn = /mostr/.test(n) ? true : /escond|tir/.test(n) ? false : !labelsOn; return say("Nomes " + (labelsOn ? "visíveis." : "escondidos.")); }
+      if (/^(sair|sai|saia|voltar|volta|volte)$|sai\w* da (visao|camera)|parar de ver|para de ver|volt\w* (a|pra|para) (minha )?camera|minha camera/.test(n)) { inspect = null; return say("Câmera de volta com você."); }
+      if (/\b(limp|apag|delet|exclu|remov|tir)\w* (o |todo o |todos os )?(mapa|tudo|todos os zumbis|zumbis)\b/.test(n) && !PARTS.some(([k]) => n.includes(k))) {
+        const L = live(); const ids = new Set(L.map((z) => z.id)); G.zombies = G.zombies.filter((z) => !ids.has(z.id)); inspect = null; counter = {}; return say(L.length ? "Mapa limpo: apaguei " + L.length + " zumbi(s)." : "O mapa já está vazio.");
+      }
       // invocar
-      if (/\b(invoc|invoque|invocar|crie|criar|cria|chame|chamar|spawn|summon|coloque|colocar|traga|trazer|gere|gerar|sumone|sumonar)/.test(n)) {
-        const c = CAT.find((q) => n.includes(norm(q.id))) || CAT.find((q) => norm(q.name).split(" ").some((w) => w.length > 3 && n.includes(w)))
-          || (/\bcorredor/.test(n) ? CAT[14] : /\bbrut/.test(n) ? CAT[17] : /\bmilitar\b/.test(n) ? CAT[9] : /\bkatana\b/.test(n) ? CAT[21] : /\bzumbi\b/.test(n) ? CAT[0] : null);
-        if (!c) return say("Não achei esse zumbi. Abra a lupa 🔍 para ver a lista.");
-        const m = n.match(/\b(\d+)\b/), q = Math.max(1, Math.min(12, m ? +m[1] : /\bdois\b/.test(n) ? 2 : /\btres\b/.test(n) ? 3 : 1));
-        const zs = spawnFrom(c, q); return say("Invoquei " + zs.map((z) => z.devName).join(", ") + ".");
+      if (has(/^(invoc|invoq|cri[ae]r?$|crie|cria|cham|spawn|summon|coloc|coloq|bot[ae]r?$|bote|bota|traz|trag|ger[ae]r?$|gere|gera|sumon|adicion|ponh|poe$|nasc|aparec)/)) {
+        const zs = spawnText(n);
+        if (!zs.length) return say("Não achei esse zumbi. Ex.: 'invoque 3 soldados', 'crie um chefe', 'chame 2 noivas e 1 gigante'. Ou abra a lupa 🔍.");
+        return say("Invoquei " + zs.map((z) => z.devName).join(", ") + ".");
       }
-      const list = findTargets(n);
-      if (/\b(ver|veja|olhe|olhar|inspecion|focar|foque|camera no|mostre)\b/.test(n) && !/nomes/.test(n)) {
+      const found = findTargets(n);
+      if (found.missing) return say("Não há nenhum " + found.missing.name.replace(/^O /, "").replace(/ \(.*\)$/, "").toLowerCase() + " no mapa. Invoque com 'invoque " + found.missing.id + "'.");
+      if (found.missingName) return say("Não há " + found.missingName + " no mapa." + (found.have.length ? " Tem: " + found.have.join(", ") + "." : " Invoque com 'invoque " + found.missingName.split(" ")[0] + "'."));
+      if (found.dead) return say(found.dead.devName + " está morto. Escreva 'levante o " + found.dead.devName + "' para trazer de volta.");
+      const list = found;
+      if (has(/^(ver|veja|vejo|olh|inspecion|foc|foqu|mostr|zoom)/) && !/nomes/.test(n)) {
         if (!list.length) return say("Qual zumbi? Ex.: ver zumbi soldado 1.");
-        inspect = list[0].id; return say("Olhando " + list[0].devName + ". Arraste para girar. Escreva 'sair da visão' para voltar.");
+        inspect = list[0].id; return say("Olhando " + list[0].devName + ". Arraste para girar. Escreva 'sair' para voltar.");
       }
-      if (/\b(apag|apague|apaguem|delet|exclu|exclua|remova|remover|sumir|suma|sumam)\b/.test(n) && !PARTS.some(([k]) => n.includes(k)) && !/\b(braco|perna)\b/.test(n)) {
-        const L2 = /\btodos\b/.test(n) ? live() : list; if (!L2.length) return say("Qual zumbi?");
+      const partSaid = PARTS.some(([k]) => n.includes(k)) || /\b(braco|bracos|perna|pernas|cabeca)\b/.test(n);
+      if (has(/^(apag|delet|exclu|remov|sum[aio]|desaparec|tchau)/) && !partSaid) {
+        const L2 = /\b(todos|todas|zumbis|tudo)\b/.test(n) ? live() : list; if (!L2.length) return say("Qual zumbi? Ex.: apague o soldado 1, ou apague todos.");
         const ids = new Set(L2.map((z) => z.id)); G.zombies = G.zombies.filter((z) => !ids.has(z.id)); if (ids.has(inspect)) inspect = null;
-        return say("Apaguei " + L2.length + " zumbi(s).");
+        if (!live().length) counter = {};               // mapa vazio: a numeração recomeça do 1
+        return say("Apaguei " + L2.map((z) => z.devName).join(", ") + ".");
       }
       if (!list.length) return say(live().length ? "Não entendi para qual zumbi. Use o nome (ex.: soldado 1) ou 'todos'." : "Não há zumbis. Invoque um: 'invoque soldado' ou use a lupa 🔍.");
       const who = list.length > 1 ? "todos (" + list.length + ")" : list[0].devName;
-      if (/\b(tir|tire|tirar|arranc|arranque|arrancar|cort|corte|cortar|remov|remova|decep|decepe|quebre)/.test(n) && (PARTS.some(([k]) => n.includes(k)) || /\b(braco|perna)\b/.test(n))) return cutParts(list, n);
-      if (/\b(restaur|restaure|consert|conserte|recoloq|recoloque|cure|curar)/.test(n)) { for (const z of list) { z.cut = {}; z.headGone = false; } return say("Partes de volta: " + who + "."); }
-      if (/\b(levant|levante|levantem|reviv|reviva|revivam|ressusc)/.test(n)) { for (const z of list) { if (z.state === "dead") { z.state = "walk"; z.deadT = 0; z.fall = 0; z.hp = z.maxHp; z.headGone = false; if (z.cut) z.cut.head = false; } } setCmd(list, "idle"); return say("De pé: " + who + "."); }
-      if (/\b(morr|morra|morram|mate|matar|mata)\b/.test(n)) { for (const z of list) if (z.state !== "dead") { z.hp = 0; z.state = "dead"; z.deadT = 0; z.fall = 0; } return say("Morreu: " + who + ". Escreva 'levante' para trazer de volta."); }
-      if (/\b(anim|animacao|animar|faca a animacao|faca)\b/.test(n) || Object.keys(ANIMS).some((k) => new RegExp("\\b" + k + "\\b").test(n) && /\b(rastej|rug|ruja|danc|apanh|grit)/.test(k))) {
-        const k = Object.keys(ANIMS).find((q) => new RegExp("\\b" + q + "\\b").test(n));
-        if (!k) return say("Qual animação? andar, correr, atacar, rastejar, rugir, dançar, apanhar, parado, morrer.");
-        if (ANIMS[k] === "die") { for (const z of list) if (z.state !== "dead") { z.hp = 0; z.state = "dead"; z.deadT = 0; z.fall = 0; } return say("Animação de morte: " + who + "."); }
-        setCmd(list, "anim", ANIMS[k]); return say("Animação '" + k + "' em " + who + ".");
+      if (partSaid && (has(/^(tir|arranc|cort|remov|decep|quebr|explod|estour|destro|arrebent)/) || /\bsem (o |a |os |as )?(braco|perna|cabeca|antebraco)/.test(n))) {
+        let t = n.replace(/\bduas pernas\b|\bas duas pernas\b/, "pernas").replace(/\bdois bracos\b|\bos dois bracos\b/, "bracos");
+        return cutParts(list, t);
       }
-      if (/\b(corr|corra|corram|correr|corre)\b/.test(n)) { setCmd(list, "run"); return say("Correndo até você: " + who + "."); }
-      if (/\b(and|ande|andem|andar|caminh|caminhe|caminhem|venha|venham|vem)\b/.test(n)) { setCmd(list, "walk"); return say("Andando até você: " + who + "."); }
-      if (/\b(sig|siga|sigam|seguir|segue)\b/.test(n)) { setCmd(list, "follow"); return say("Seguindo você: " + who + "."); }
-      if (/\b(fuj|fuja|fujam|fugir|corra de mim)\b/.test(n)) { setCmd(list, "flee"); return say("Fugindo: " + who + "."); }
-      if (/\b(atac|ataque|ataquem|atacar|morda|mordam|lute|lutem)\b/.test(n)) { setCmd(list, "attack"); return say("Atacando você: " + who + "."); }
-      if (/\b(normal|sozinho|livre|ia)\b/.test(n)) { setCmd(list, "normal"); return say("Agindo sozinho (IA normal): " + who + "."); }
-      if (/\b(par|pare|parem|parar|fique|fiquem|espere|esperem|stop)\b/.test(n)) { setCmd(list, "idle"); return say("Parado: " + who + "."); }
+      if (has(/^(restaur|consert|recoloq|recoloc|cur[aeo]|regener|devolv|arrum)/)) { for (const z of list) { z.cut = {}; z.headGone = false; } return say("Partes de volta: " + who + "."); }
+      if (has(/^(levant|reviv|ressusc|acord|ressurg)/)) { for (const z of list) { if (z.state === "dead") { z.state = "walk"; z.deadT = 0; z.fall = 0; z.hp = z.maxHp; z.headGone = false; if (z.cut) z.cut.head = false; } } setCmd(list, "idle"); return say("De pé: " + who + "."); }
+      if (has(/^(mat[aeo]r?$|mate|mata|morr|morre|morra|elimin|derrub)/)) { for (const z of list) if (z.state !== "dead") { z.hp = 0; z.state = "dead"; z.deadT = 0; z.fall = 0; } return say("Morreu: " + who + ". Escreva 'levante' para trazer de volta."); }
+      const animKey = has(/^danc/) ? "dance" : has(/^rastej/) ? "crawl" : has(/^(rug|ruj|grit|berr|urr)/) ? "roar" : has(/^apanh/) ? "hit" : null;
+      if (animKey || has(/^anim/)) {
+        let a = animKey;
+        if (!a) { const k = Object.keys(ANIMS).find((q) => new RegExp("\\b" + q).test(n)); a = k ? ANIMS[k] : null; }
+        if (!a) return say("Qual animação? andar, correr, atacar, rastejar, rugir, dançar, apanhar, parado, morrer.");
+        const nm = { walk: "andar", run: "correr", attack: "atacar", crawl: "rastejar", roar: "rugir", dance: "dançar", hit: "apanhar", idle: "parado", die: "morrer" }[a];
+        if (a === "die") { for (const z of list) if (z.state !== "dead") { z.hp = 0; z.state = "dead"; z.deadT = 0; z.fall = 0; } return say("Animação de morte: " + who + "."); }
+        setCmd(list, "anim", a); return say("Animação '" + nm + "' em " + who + ".");
+      }
+      if (has(/^(fuj|fug|afast|escap)/) || /corr\w* de mim|longe de mim|se afast/.test(n)) { setCmd(list, "flee"); return say("Fugindo de você: " + who + "."); }
+      if (has(/^corr/)) { setCmd(list, "run"); return say("Correndo até você: " + who + "."); }
+      if (has(/^(sig|segu)/)) { setCmd(list, "follow"); return say("Seguindo você: " + who + "."); }
+      if (has(/^(and[aeo]|andar|andem|caminh|vem$|venh|vir$|aproxim|cheg)/)) { setCmd(list, "walk"); return say("Andando até você: " + who + "."); }
+      if (has(/^(atac|ataq|mord|lut|ataca|agarr|peg[ae])/)) { setCmd(list, "attack"); return say("Atacando você: " + who + "."); }
+      if (/\b(normal|sozinho|sozinhos|livre|livres|ia)\b/.test(n)) { setCmd(list, "normal"); return say("Agindo sozinho (IA normal): " + who + "."); }
+      if (has(/^(par[aeo]?$|parem|parar|parad|fiq|fic[aeo]?$|ficar|ficam|ficarem|esper|stop|quiet|calm)/)) { setCmd(list, "idle"); return say("Parado: " + who + "."); }
+      if (has(/^(pul|salt)/)) return say("Os zumbis ainda não pulam. Tente: correr, andar, seguir, fugir, atacar, dançar, rastejar, rugir.");
       say("Não entendi. Escreva 'ajuda' para ver os comandos.");
     }
 

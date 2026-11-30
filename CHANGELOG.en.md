@@ -1,5 +1,12 @@
 # What's new — Arena Zumbi
 
+## Zumbi Developer chat understands more requests (11/30/2026)
+- The command chat understands more ways of writing Portuguese commands, like "deleta", "anda", "para", "fica parado", "coloca", "morre", "rasteja" and "dancem".
+- You can spawn several types at once ("invoque 2 noivas e 3 soldados"), "3 zumbis", "um chefe" or "um zumbi aleatório".
+- New commands: "limpa o mapa" (clear the map) and "acelera" (speed up).
+- If the zombie you name doesn't exist or is dead, the chat tells you instead of sending the command to another zombie.
+- Numbering starts again from 1 when the map is empty.
+
 ## Zumbi Developer with unlimited coins (11/30/2026)
 - In the Zumbi Developer app, coins and tokens are unlimited (∞).
 - You can buy any store item, including weapons and skins that normally only come from boxes.
