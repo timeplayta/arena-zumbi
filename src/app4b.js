@@ -61,11 +61,11 @@
   // Nada é descontado da carteira; o app de desenvolvedor é separado e não entra em conta nem no online.
   const DEV = !!(typeof window !== "undefined" && window.AZ_DEV);
   const coinTxt = () => (DEV ? "∞" : String(wallet.coins));
-  const ownsWeapon = (id) => STARTER.indexOf(id) >= 0 || !!wallet.own["w_" + id];
+  const ownsWeapon = (id) => DEV || STARTER.indexOf(id) >= 0 || !!wallet.own["w_" + id];   // Zumbi Developer: todas as armas
   const ownsCamo = (k) => !CAMOS[k].prem || !!wallet.own["c_" + k];
   // skin da arma: a escolhida para ela no Arsenal, ou a pintura geral (Personalizar)
   const skinOf = (id) => { const k = S.skins && S.skins[id]; return k && CAMOS[k] && ownsCamo(k) ? k : S.camo; };
-  const ownsMelee = (k) => k === "knife" || !!wallet.own["m_" + k];
+  const ownsMelee = (k) => DEV || k === "knife" || !!wallet.own["m_" + k];
   // volta a escolhas válidas caso algo comprado não esteja disponível
   function sanitizeOwned() {
     const free = WEAPON_ORDER.filter(ownsWeapon);
