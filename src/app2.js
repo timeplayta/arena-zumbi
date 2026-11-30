@@ -258,7 +258,14 @@
         if (GM.choke) { tube(GM.sil[2] * 0.8, GM.sil[0] - 0.004, GM.sil[0] + 0.035, GM.sil[1], K.dark); muzzle[2] -= 0.035; }   // choke
       }
       if (withHands) {
-        const f = GM.fist; fist(f[0], f[1], f[2], 1, f[3]);
+        const f = GM.fist, rh = fist(f[0], f[1], f[2], 1, f[3]);
+        rh.userData.base = [rh.position.x, rh.position.y, rh.position.z, rh.rotation.x]; parts.rhand = rh;   // a mão direita sai do punho para manobrar o ferrolho
+        if (parts.bolt) {                                                    // alavanca do ferrolho = ponta mais à direita da peça
+          let mx = -1e9; const vs = [];
+          parts.bolt.children.forEach((m) => { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { vs.push([a.getX(i), a.getY(i), a.getZ(i)]); mx = Math.max(mx, a.getX(i)); } });
+          const k = vs.filter((q) => q[0] > mx - 0.006), n = k.length || 1;
+          parts.bolt.userData.knob = [k.reduce((s, q) => s + q[0], 0) / n, k.reduce((s, q) => s + q[1], 0) / n, k.reduce((s, q) => s + q[2], 0) / n];
+        }
         const L = has("grip") && GM.vgripFist ? GM.vgripFist : GM.lh;
         if (L[0] === "fist") lhand = fist(L[1], L[2], L[3], -1, L[4]);
         else {

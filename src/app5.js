@@ -621,7 +621,8 @@
   // ---------------- animação da arma e da câmera ----------------
   // carregadores jogados no chão
   const dropped = [];
-  let magDropped = false;
+  let magDropped = false, rackT = 0, shellBlend = 0;
+  const RACK = 0.45;                                    // tempo de puxar e empurrar o pump no fim da recarga da doze
   const dropGeo = new THREE.BoxGeometry(0.03, 0.12, 0.05), dropMat = new THREE.MeshLambertMaterial({ color: 0x1a1b1e });
   function dropMag() {
     const m = new THREE.Mesh(dropGeo, dropMat);
@@ -660,10 +661,11 @@
     z += g.kick * 0.05 * km; rx += g.kick * 0.08 * km * (1 - a * 0.5);
     y -= sprintBlend * 0.07; x -= sprintBlend * 0.03; rz += sprintBlend * 0.4; ry -= sprintBlend * 0.5;
     let magVis = true, magY = 0, lhX = 0, lhY = 0, lhZ = 0, lhRx = 0;
+    const ss = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
     const lh = P.lhand, lb = lh && lh.userData.base;
     if (g.reloading) {
       const p = clamp(1 - g.reloadT / g.reloadTotal, 0, 1);
-      if (c.shell) { rz += 0.5; rx += 0.25; y -= 0.03; x += Math.sin(g.time * 16) * 0.01; }
+      if (c.shell) { rz += 0.95; rx += 0.15; y += 0.06; x -= 0.05; z += 0.04; x += Math.sin(g.time * 16) * 0.004; }   // doze virada: dá para ver a mão pondo o cartucho por baixo
       else {
         const dip = Math.sin(Math.PI * p);
         rz += dip * 0.35; rx -= dip * 0.25; y -= dip * 0.06; x -= dip * 0.03;
@@ -676,15 +678,45 @@
         }
       }
     } else magDropped = false;
+    // ---- armar: pump da doze e ferrolho da sniper, com a mão fazendo o movimento ----
+    let off = 0, boltOpen = -1, rhX = 0, rhY = 0, rhZ = 0, rhRx = 0, rhRz = 0, rhReach = 0;
+    if (c.delay > 0.3 && g.cool > 0) off = Math.sin(Math.PI * clamp((1 - g.cool / c.delay - 0.3) / 0.4, 0, 1));
+    if (rackT > 0) { rackT = Math.max(0, rackT - dt); if (rackT < RACK) off = Math.max(off, Math.sin(Math.PI * (1 - rackT / RACK))); }
+    if (c.pump && lb) {
+      shellBlend += ((g.reloading ? 1 : 0) - shellBlend) * Math.min(1, dt * 7);
+      if (shellBlend > 0.001) {                         // recarga da doze: a mão sai do pump, pega o cartucho e empurra por baixo
+        const sp = g.reloading ? clamp(1 - g.reloadT / g.reloadTotal, 0, 1) : 1;
+        const fetch = Math.sin(Math.PI * clamp(sp / 0.55, 0, 1)), push = ss(0.55, 0.8, sp) * (1 - ss(0.86, 1, sp));
+        lhZ += shellBlend * (-0.13 - lb[2] - push * 0.035);
+        lhY += shellBlend * (-0.02 - lb[1] - fetch * 0.08 + push * 0.012);
+        lhX += shellBlend * (-fetch * 0.05);
+        lhRx += shellBlend * (0.35 + fetch * 0.35);
+      }
+      lhZ += off * 0.09;                                // a mão acompanha o pump
+    }
+    const rh = P.rhand, knob = P.bolt && P.bolt.userData.knob;
+    if (c.bolt && rh && knob) {
+      if (g.reloading) {                                // abre o ferrolho, troca o carregador e fecha
+        const p = clamp(1 - g.reloadT / g.reloadTotal, 0, 1);
+        rhReach = ss(0, 0.08, p) * (1 - ss(0.2, 0.28, p)) + ss(0.72, 0.8, p) * (1 - ss(0.93, 1, p));
+        boltOpen = ss(0.07, 0.17, p) * (1 - ss(0.82, 0.92, p));
+      } else if (g.cool > 0 && c.delay > 0.3) {        // depois do tiro: vai ao ferrolho, sobe, puxa, empurra e volta
+        const t = 1 - g.cool / c.delay; rhReach = ss(0.1, 0.28, t) * (1 - ss(0.72, 0.9, t)); boltOpen = off;
+      }
+      if (rhReach > 0.001) {
+        const o = Math.max(0, boltOpen), an = o * 0.6, ca = Math.cos(an), sa = Math.sin(an), b = rh.userData.base;
+        const tx = knob[0] * ca - knob[1] * sa + 0.01, ty = knob[0] * sa + knob[1] * ca - 0.018, tz = knob[2] + o * 0.08 + 0.015;
+        rhX = (tx - b[0]) * rhReach; rhY = (ty - b[1]) * rhReach; rhZ = (tz - b[2]) * rhReach; rhRx = 0.5 * rhReach; rhRz = -0.7 * rhReach;
+      }
+    }
+    if (rh && rh.userData.base) { const b = rh.userData.base; rh.position.set(b[0] + rhX, b[1] + rhY, b[2] + rhZ); rh.rotation.set(b[3] + rhRx, 0, rhRz); }
     if (P.mag) { P.mag.visible = magVis; P.mag.position.y = magY; }
     if (lh && lb) lh.position.set(lb[0] + lhX, lb[1] + lhY, lb[2] + lhZ);
     if (lh && lb) lh.rotation.x = 0.3 + lhRx;
-    let off = 0;
-    if (c.delay > 0.3 && g.cool > 0) off = Math.sin(Math.PI * clamp((1 - g.cool / c.delay - 0.3) / 0.4, 0, 1));
     const empty = g.w().mag === 0 && !g.reloading;
     if (P.pump) P.pump.position.z = off * 0.09;
     if (P.bolt) {
-      if (c.delay > 0.3) { P.bolt.position.z = off * 0.08; P.bolt.rotation.z = off * 0.6; }
+      if (c.delay > 0.3) { const o = boltOpen >= 0 ? boltOpen : off; P.bolt.position.z = o * 0.08; P.bolt.rotation.z = o * 0.6; }
       else { P.bolt.position.z = Math.min(1, g.kick * 1.4) * 0.035 + (empty ? 0.035 : 0); P.bolt.rotation.z = 0; }
     }
     if (P.slide) P.slide.position.z = Math.min(1, g.kick * 1.4) * 0.035 + (empty ? 0.04 : 0);
@@ -699,7 +731,8 @@
       const rest = 0.1 - sprintBlend * 0.12 + sw * 0.2;
       if (P.rrig) {
         const reloadingNow = g.reloading;
-        HK.pose(P.rrig, { grip: rest + idle + kk * 0.22, trig: reloadingNow || sprintBlend > 0.5 ? -0.2 : 0.02 + kk * 0.85, thumb: kk * 0.18 - sprintBlend * 0.1, rx: kk * 0.05 + breath });
+        const rg = rest + idle + kk * 0.22;              // pegando o ferrolho: a mão abre e fecha na alavanca
+        HK.pose(P.rrig, { grip: rhReach > 0 ? lerp(rg, 0.38, rhReach) : rg, trig: reloadingNow || sprintBlend > 0.5 || rhReach > 0.2 ? -0.2 : 0.02 + kk * 0.85, thumb: kk * 0.18 - sprintBlend * 0.1 + rhReach * 0.25, rx: kk * 0.05 + breath });
       }
       if (P.lrig) {
         let lg = rest + idle * 0.8, lth = 0, lrx = 0;
@@ -708,7 +741,7 @@
           lg = -0.35 * sm(0, 0.15, pr) * (1 - sm(0.15, 0.22, pr)) + 0.5 * sm(0.18, 0.26, pr) * (1 - sm(0.78, 0.92, pr)) + rest * sm(0.9, 1, pr);
           lth = 0.3 * sm(0.2, 0.28, pr) * (1 - sm(0.8, 0.92, pr));
           lrx = 0.1 * Math.sin(Math.PI * pr);
-        } else if (c.shell) lg = 0.2 + 0.25 * off + idle * 0.5;
+        } else if (c.shell) lg = lerp(0.2 + 0.25 * off + idle * 0.5, 0.42, shellBlend);   // segurando o cartucho
         HK.pose(P.lrig, { grip: lg, thumb: lth, rx: lrx + breath });
       }
     }
@@ -886,7 +919,7 @@
         case "shell_in": Snd.play("shell", 0.6, rand(0.9, 1.1), 0, 0.04); break;
         case "reload_done": {
           const k = RL_KIND[ev[1]] || "rifle";
-          if (ev[1] === "brutus") Snd.play("pump", 0.7, 1, 0, 0.05);
+          if (ev[1] === "brutus") { rackT = RACK + 0.2; setTimeout(() => { if (state === "run") Snd.play("pump", 0.7, 1, 0, 0.05); }, 200); }   // volta a mão ao pump e arma
           else if (Snd.has("mag_out")) {                  // fim da recarga: ferrolho / ferrolho do slide / tambor fechando
             if (k === "rev") Snd.play("rev_close", 0.7, 1, 0, 0.05);
             else if (k === "bolt") Snd.play("bolt", 0.7, 1, 0, 0.05);

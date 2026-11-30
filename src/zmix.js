@@ -24,11 +24,24 @@
     v.hL.rotation.set(mix(v.hL.rotation.x, a[14], wL), 0, mix(v.hL.rotation.z, a[15], wL)); v.kL.rotation.x = mix(v.kL.rotation.x, a[16], wL);
     v.hR.rotation.set(mix(v.hR.rotation.x, a[17], wL), 0, mix(v.hR.rotation.z, a[18], wL)); v.kR.rotation.x = mix(v.kR.rotation.x, a[19], wL);
   }
+  // velocidade natural de cada clipe (m/s com o zumbi em escala 1), medida pelo passo das pernas na gravação.
+  // O clipe anda no ritmo da velocidade real do zumbi: o pé fica no chão em vez de deslizar.
+  const NAT = { walk2: 1.31, run: 2.13, mrun: 2.33 };
+  const REF = {};                                           // pose de referência (perna parada) para o zumbi que manca
+  // espelha esquerda/direita (variedade: metade dos zumbis começa o passo com a outra perna)
+  function mirror(a) {
+    const b = a.slice();
+    b[1] = -a[1]; b[4] = -a[4]; b[5] = -a[5]; b[7] = -a[7];
+    b[8] = a[11]; b[9] = -a[12]; b[10] = a[13]; b[11] = a[8]; b[12] = -a[9]; b[13] = a[10];
+    b[14] = a[17]; b[15] = -a[18]; b[16] = a[19]; b[17] = a[14]; b[18] = -a[15]; b[19] = a[16];
+    return b;
+  }
   // escolhe o clipe pelo estado do zumbi e aplica; devolve true se aplicou
   function drive(v, z) {
-    if (v.noMix || v.limp) return false;
+    if (v.noMix) return false;
     const now = performance.now() / 1000;
-    if (v.mxId === undefined) { v.mxId = (z.id | 0) % 2; v.mxPh = z.phase; v.mxT0 = now; }
+    if (v.mxId === undefined) { v.mxId = (z.id | 0) % 2; v.mxPh = z.phase; v.mxT0 = now; v.mxLast = now; v.mxX = z.x; v.mxY = z.y; v.mxSpd = 0; v.mxCT = Math.random() * 3; }
+    const dt = Math.min(0.1, Math.max(0, now - v.mxLast)); v.mxLast = now;
     if (z.state === "dead") {
       const a = sample(v.mxId ? "death2" : "death", z.deadT || 0, false); if (!a) return false;
       apply(v, a, 1, 1, 1); return true;
@@ -37,16 +50,30 @@
       const a = sample(z.runner ? "punch" : "attack", (z.attackT || 0) * 1.1, true); if (!a) return false;
       apply(v, a, 1, 0.6, 0.85); return true;
     }
-    const moving = Math.abs(z.phase - v.mxPh) > 0.002; v.mxPh = z.phase;
+    // velocidade real: pelo deslocamento; parado no lugar mas "andando" (animação do laboratório), pela fase
+    const dph = z.phase - v.mxPh; v.mxPh = z.phase;
+    const dist = Math.hypot(z.x - v.mxX, z.y - v.mxY); v.mxX = z.x; v.mxY = z.y;
+    if (dt > 0) {
+      let spd = dist / dt;
+      if (spd < 0.1 && Math.abs(dph) > 0.002) spd = Math.max(0, (Math.abs(dph) / dt - 1) / 2.4);
+      if (spd > 12) spd = v.mxSpd;                           // teleporte / renascer: ignora
+      v.mxSpd += (spd - v.mxSpd) * Math.min(1, dt * 6);
+    }
+    const moving = v.mxSpd > 0.12;
     v.mxMov = moving ? Math.min(1, (v.mxMov || 0) + 0.12) : Math.max(0, (v.mxMov || 0) - 0.06);
-    let a;
     const wA = z.armPose < 0.33 ? 0.35 : 1;
-    const clipM = z.brute ? "mrun" : z.runner ? "run" : v.mxId ? "walk2" : "walk";
-    const cm = CL[clipM];
-    const am = sample(clipM, z.phase / TWO * cm.c, true);
+    const clipM = z.runner ? "run" : "walk2", sc = z.s || 1;
+    v.mxCT += dt * v.mxSpd / (NAT[clipM] * sc);              // brutamontes e gigante: passos grandes e lentos (pela escala)
+    let am = sample(clipM, v.mxCT, true);
     const ai = sample(v.mxId ? "idle2" : "idle", now - v.mxT0, true);
     if (!am || !ai) return false;
-    const m = v.mxMov; a = new Array(20);
+    if (v.mxId) am = mirror(am);
+    if (v.limp) {                                            // mancando: a perna machucada quase não dobra e o corpo pende para ela
+      const key = clipM + v.mxId, rr = REF[key] || (REF[key] = v.mxId ? mirror(sample(clipM, 0, true)) : sample(clipM, 0, true)), L = v.mxId ? 17 : 14;
+      am[L] = rr[L] + (am[L] - rr[L]) * 0.45; am[L + 2] = rr[L + 2] + (am[L + 2] - rr[L + 2]) * 0.3;
+      am[1] += (v.mxId ? -1 : 1) * 0.06; am[4] += (v.mxId ? -1 : 1) * 0.05;
+    }
+    const m = v.mxMov, a = new Array(20);
     for (let q = 0; q < 20; q++) a[q] = ai[q] + (am[q] - ai[q]) * m;
     apply(v, a, wA, 1, 1); return true;
   }
