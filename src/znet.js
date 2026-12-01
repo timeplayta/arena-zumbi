@@ -14,6 +14,28 @@
     sp.scale.set(1.5, 0.375, 1); sp.position.y = 2.1; sp.renderOrder = 10;
     return sp;
   }
+  // Junta as peças fixas de cada parte do boneco numa malha só (cores por vértice): ~8 desenhos por aliado em vez de ~70.
+  // Material Lambert (o mesmo tipo do cenário e dos zumbis), bem mais leve no celular que o PBR de antes e com a mesma cara.
+  let allyMat = null;
+  function bakeParts(parent, keep) {
+    const list = parent.children.filter((o) => o.isMesh && !(keep && keep.includes(o)));
+    if (list.length < 2) return;
+    const pos = [], nor = [], col = [], idx = []; let off = 0;
+    for (const m of list) {
+      m.updateMatrix();
+      const g = m.geometry.clone(); g.applyMatrix4(m.matrix);
+      const P = g.attributes.position, N = g.attributes.normal, c = m.material.color || new THREE.Color(0);
+      for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); col.push(c.r, c.g, c.b); }
+      if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + off);
+      else for (let i = 0; i < P.count; i++) idx.push(i + off);
+      off += P.count; parent.remove(m); g.dispose(); m.geometry.dispose(); m.material.dispose();
+    }
+    const G = new THREE.BufferGeometry();
+    G.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    G.setIndex(idx); G.computeBoundingSphere();
+    if (!allyMat) allyMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    parent.add(new THREE.Mesh(G, allyMat));
+  }
   function makeAlly(shirt, name) {
     const col = new THREE.Color(shirt), dark = col.clone().multiplyScalar(0.62);
     const M = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r === undefined ? 0.85 : r, metalness: m || 0 });
@@ -78,6 +100,7 @@
     const sh = [[0.26, 1.34, 0], [-0.26, 1.34, 0]];
     limb(sh[0], [0.2, 1.17, -0.15], 0.062, 0.052, mShirt); limb([0.2, 1.17, -0.15], [0.05, 1.2, -0.3], 0.05, 0.042, mSkin); sph(0.045, mSkin, 0.05, 1.2, -0.3);
     limb(sh[1], [-0.22, 1.2, -0.2], 0.062, 0.052, mShirt); limb([-0.22, 1.2, -0.2], [-0.02, 1.3, -0.52], 0.05, 0.042, mSkin); sph(0.045, mSkin, -0.02, 1.3, -0.52);
+    bakeParts(body); for (const lg of legs) bakeParts(lg); for (const kn of knees) bakeParts(kn); bakeParts(head); bakeParts(aim, [flash]);
     const tag = allyTag(name || "Aliado"); tag.position.y = 2.0; root.add(tag);
     scene.add(root);
     return { root, body, head, legs, knees, aim, flash, tag, name, step: 0, cr: 0, kn: 0 };
@@ -346,7 +369,7 @@
       if (st.ws && performance.now() - pingT > 15000) { pingT = performance.now(); try { st.ws.send("ping"); } catch (e) {} }
     }
     function guestSend(g, dt) {
-      if (g.lastShot) { const s = g.lastShot; g.lastShot = null; send({ t: "shot", s: s.s, o: s.o, d: s.d }); }
+      if (g.shotQ && g.shotQ.length) { for (const s of g.shotQ) send({ t: "shot", s: s.s, o: s.o, d: s.d }); g.shotQ.length = 0; }
       for (const e of g.events) if (e[0] === "melee_swing") send({ t: "melee" });
       if (g.revPending) { send({ t: "rev", x: g.revPending[0], y: g.revPending[1] }); g.revPending = null; }
       acc += dt; if (acc >= 0.05) { acc = 0; send({ t: "s", x: +g.px.toFixed(2), y: +g.py.toFixed(2), z: +(g.gz || 0).toFixed(2), yaw: +g.yaw.toFixed(3), pitch: +g.pitch.toFixed(3), cr: g.crouchT > 0.5 ? 1 : 0, w: g.w().cfg.id }); }

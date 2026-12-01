@@ -1128,12 +1128,14 @@
     updateWeather(dt);
   }
   let lastDraw = 0, fpsN = 0, fpsT = 0;
+  // o mundo anda em passos de no máximo 0,05 s: com o jogo pesado (celular) o tempo não desacelera e a física continua estável
+  function stepGame(dt, inp) { const n = Math.max(1, Math.ceil(dt / 0.05 - 1e-6)); for (let i = 0; i < n; i++) game.update(dt / n, inp); }
   function frame(now) {
     requestAnimationFrame(frame);
     const cap = Number(S.fpsCap) || 0;
     if (cap && now - lastDraw < 1000 / cap - 2) return;
     lastDraw = now;
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min((now - last) / 1000, 0.1);                 // até 10 quadros/s o jogo segue em tempo real (antes, abaixo de 20 quadros/s tudo ficava em câmera lenta)
     last = now;
     if (S.showFps) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { $("fps").textContent = Math.round(fpsN / fpsT) + " FPS"; fpsN = 0; fpsT = 0; } }
     if (state === "run") {
@@ -1161,16 +1163,16 @@
       const waitRev = game.reviveWait && !Gore.busy();              // Segunda chance: mapa aberto (sozinho, o mundo para)
       if (waitRev && !Rev.open()) Rev.show(); else if (!waitRev && Rev.open()) Rev.hide();
       if (waitRev && !Coop.active()) { Rev.draw(); syncGame(0); }
-      else { game.update(dt, lastInp); Coop.afterUpdate(game, dt); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt); if (Rev.open()) Rev.draw(); }
+      else { stepGame(dt, lastInp); Coop.afterUpdate(game, dt); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt); if (Rev.open()) Rev.draw(); }
       if (Gore.busy() || game.reviveWait) { /* finalização ou escolha no mapa: a tela de morte espera */ }
       else if (!game.alive && Coop.ended()) onDeath();
       else if (game.gm === "predio" && game.over) onDeath();
       else if (Coop.active() && Coop.ended()) onDeath();
     } else if (state === "pause" && Coop.active()) {
-      game.update(dt, {}); Coop.afterUpdate(game, dt); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt);
+      stepGame(dt, {}); Coop.afterUpdate(game, dt); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt);
       if (Coop.ended()) onDeath();
     } else if (state === "dead") {
-      game.update(dt, {}); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt);
+      stepGame(dt, {}); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt);
     } else if (state === "menu") menuTick(dt);
     {                                                            // braços/arma iguais aos de FOV 90 em 16:9 (0,5625 = tan(45°)/(16/9))
       const th = Math.tan((S.fov * Math.PI) / 360), T = th / camera.aspect;
@@ -1194,7 +1196,7 @@
   function bgTick() {
     const now = performance.now(), dt = Math.min((now - bgLast) / 1000, 0.1); bgLast = now;
     if (!document.hidden || !Coop.active() || (state !== "run" && state !== "pause")) return;
-    last = now; game.update(dt, {}); Coop.afterUpdate(game, dt); processEvents();
+    last = now; stepGame(dt, {}); Coop.afterUpdate(game, dt); processEvents();
     if (Coop.ended()) onDeath();
   }
   try {

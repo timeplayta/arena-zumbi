@@ -661,7 +661,7 @@ const Logic = (function () {
       this.banner = "PREPARE-SE"; this.bannerSub = ""; this.bannerT = 3;
       this.events = [];
       // ---- co-op online ----
-      this.coop = null; this.others = []; this.over = false; this.pout = []; this._tgt = null; this._shooter = null; this.lastShot = null;
+      this.coop = null; this.others = []; this.over = false; this.pout = []; this._tgt = null; this._shooter = null; this.shotQ = [];
       this.gm = ""; this.team = "h"; this.inf = null; this.gz = 0; this.vz = 0; this.boostT = 0; this.boosts = null;
       this.pots = []; this.areas = []; this.potCd = 0; this.nextPot = 1;           // poções arremessáveis (teste, Infecção)
       this.zmap = new Map(); this.pmap = new Map(); this.snapT = 0; this.shotN = 0;
@@ -828,7 +828,7 @@ const Logic = (function () {
         if (!first) first = t.first;
         if (t.hit) anyHit = true;
       }
-      if (this.coop) this.lastShot = { s: this.cur, o: [ox, oy, oz], d: dirs };
+      if (this.coop) (this.shotQ || (this.shotQ = [])).push({ s: this.cur, o: [ox, oy, oz], d: dirs });
       if (anyHit) this.hits += 1;
       this.events.push(["shot", c.id, first[0], first[1], first[2], c.hasSil]);
       this.events.push(["eject", c.id]);
