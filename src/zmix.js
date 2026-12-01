@@ -63,7 +63,16 @@
     if (v.wL) v.wL.rotation.x = reachL ? 0.55 + sd[2] * 0.25 : 0.2;     // mão caída no pulso
     if (v.wR) v.wR.rotation.x = reachR ? 0.55 + sd[2] * 0.25 : 0.2;
   }
-  const REF = {};                                           // pose de referência (perna parada) para o zumbi que manca
+  const REF = {};
+  // Morte: só a parte em que o corpo cai, acelerada (chega ao chão em ~0,6 s). Pares [tempo real, tempo do clipe];
+  // dois pares com o mesmo tempo real pulam o trecho em que a captura fica cambaleando parada.
+  const DEATH = { death: [[0, 1.15], [0.55, 2.05], [0.85, 2.8]], death2: [[0, 0.85], [0.28, 1.1], [0.2801, 1.95], [0.62, 2.45], [0.9, 3.3]] };
+  function deathTime(name, t) {
+    const k = DEATH[name]; if (t >= k[k.length - 1][0]) return k[k.length - 1][1];
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / Math.max(1e-4, b[0] - a[0]); }
+    return k[0][1];
+  }
+  const wrapA = (x) => Math.atan2(Math.sin(x), Math.cos(x));   // a captura da morte tem braço "dando voltas"; fica no ângulo certo                                           // pose de referência (perna parada) para o zumbi que manca
   // espelha esquerda/direita (variedade: metade dos zumbis começa o passo com a outra perna)
   function mirror(a) {
     const b = a.slice();
@@ -83,7 +92,10 @@
     }
     const dt = Math.min(0.1, Math.max(0, now - v.mxLast)); v.mxLast = now;
     if (z.state === "dead") {
-      const a = sample(v.mxId ? "death2" : "death", z.deadT || 0, false); if (!a) return false;
+      const name = v.mxId ? "death2" : "death", t = z.deadT || 0, a = sample(name, deathTime(name, t), false); if (!a) return false;
+      for (let q = 0; q < 20; q++) if (q !== 2) a[q] = wrapA(a[q]);
+      const p = v.mxPose, k = Math.min(1, t / 0.14);                // sai da pose em que estava, sem pulo
+      if (p && k < 1) for (let q = 0; q < 20; q++) a[q] = p[q] + (q === 2 ? a[q] - p[q] : wrapA(a[q] - p[q])) * k;
       apply(v, a, 1, 1, 1); return true;
     }
     if (z.state === "attack") {
@@ -116,6 +128,7 @@
     const m = v.mxMov, a = new Array(20);
     for (let q = 0; q < 20; q++) a[q] = ai[q] + (am[q] - ai[q]) * m;
     arms(v, z, a, clipM, m);                                         // braços próprios (andando e parado), não os duros da captura
+    v.mxPose = a;                                                     // última pose viva (a morte começa dela)
     apply(v, a, 1, 1, 1); return true;
   }
   window.ZMIX = { CL, sample, apply, drive };
