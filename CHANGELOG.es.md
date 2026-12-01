@@ -1,5 +1,9 @@
 # Novedades — Arena Zumbi
 
+## Muerte de los zombis y agacharse en línea (30/11/2026)
+- Los zombis caen al suelo en menos de un segundo, sin tambalearse quietos antes ni temblar después de caer.
+- En línea, el personaje de los otros jugadores se agacha de verdad: quieto, queda arrodillado sobre una rodilla con el otro pie adelante; moviéndose agachado, camina con las rodillas dobladas. El cuerpo ya no se ve aplastado.
+
 ## Zombis con mejor postura y brazos (30/11/2026)
 - Los zombis caminan encorvados, con la cabeza mirándote, sin el torso torcido ni inclinados hacia un lado.
 - Brazos naturales: sueltos balanceándose junto al cuerpo, o estirados hacia delante con el codo doblado y la mano caída.

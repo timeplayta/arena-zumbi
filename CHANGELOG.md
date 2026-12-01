@@ -1,5 +1,9 @@
 # Novidades — Arena Zumbi
 
+## Morte dos zumbis e agachar no online (30/11/2026)
+- Os zumbis caem no chão em menos de um segundo, sem ficar cambaleando parados antes e sem tremer depois de cair.
+- No online, o boneco dos outros jogadores agacha de verdade: parado, fica ajoelhado num joelho com o outro pé na frente; andando agachado, vai com os joelhos dobrados. O corpo não fica mais achatado.
+
 ## Zumbis com postura e braços melhores (30/11/2026)
 - Os zumbis andam curvados, com a cabeça olhando para você, sem o tronco torto e sem pender para um lado.
 - Braços naturais: soltos balançando junto ao corpo, ou esticados para a frente com o cotovelo dobrado e a mão caída.

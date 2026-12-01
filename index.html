@@ -926,7 +926,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202612010026, GAME_NOTES = {"t": "Zumbis com postura e braços melhores (30/11/2026)", "b": ["Os zumbis andam curvados, com a cabeça olhando para você, sem o tronco torto e sem pender para um lado.", "Braços naturais: soltos balançando junto ao corpo, ou esticados para a frente com o cotovelo dobrado e a mão caída.", "Cada zumbi tem um jeito um pouco diferente de levar os braços."], "en": {"t": "Better zombie posture and arms (11/30/2026)", "b": ["Zombies walk hunched over, with their head facing you, no longer twisted or leaning to one side.", "Natural arms: hanging and swinging by the body, or reaching forward with bent elbows and drooping hands.", "Each zombie carries its arms a little differently."]}, "es": {"t": "Zombis con mejor postura y brazos (30/11/2026)", "b": ["Los zombis caminan encorvados, con la cabeza mirándote, sin el torso torcido ni inclinados hacia un lado.", "Brazos naturales: sueltos balanceándose junto al cuerpo, o estirados hacia delante con el codo doblado y la mano caída.", "Cada zombi lleva los brazos de forma un poco distinta."]}};
+const GAME_VERSION = 202612010251, GAME_NOTES = {"t": "Morte dos zumbis e agachar no online (30/11/2026)", "b": ["Os zumbis caem no chão em menos de um segundo, sem ficar cambaleando parados antes e sem tremer depois de cair.", "No online, o boneco dos outros jogadores agacha de verdade: parado, fica ajoelhado num joelho com o outro pé na frente; andando agachado, vai com os joelhos dobrados. O corpo não fica mais achatado."], "en": {"t": "Zombie deaths and crouching online (11/30/2026)", "b": ["Zombies hit the ground in under a second, without staggering in place first or shaking after they fall.", "Online, other players' characters really crouch: standing still they kneel on one knee with the other foot forward; moving crouched they walk with bent knees. The body no longer looks squashed."]}, "es": {"t": "Muerte de los zombis y agacharse en línea (30/11/2026)", "b": ["Los zombis caen al suelo en menos de un segundo, sin tambalearse quietos antes ni temblar después de caer.", "En línea, el personaje de los otros jugadores se agacha de verdad: quieto, queda arrodillado sobre una rodilla con el otro pie adelante; moviéndose agachado, camina con las rodillas dobladas. El cuerpo ya no se ve aplastado."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -9658,7 +9658,16 @@ window.GUNMDL = (function () {
     if (v.wL) v.wL.rotation.x = reachL ? 0.55 + sd[2] * 0.25 : 0.2;     // mão caída no pulso
     if (v.wR) v.wR.rotation.x = reachR ? 0.55 + sd[2] * 0.25 : 0.2;
   }
-  const REF = {};                                           // pose de referência (perna parada) para o zumbi que manca
+  const REF = {};
+  // Morte: só a parte em que o corpo cai, acelerada (chega ao chão em ~0,6 s). Pares [tempo real, tempo do clipe];
+  // dois pares com o mesmo tempo real pulam o trecho em que a captura fica cambaleando parada.
+  const DEATH = { death: [[0, 1.15], [0.55, 2.05], [0.85, 2.8]], death2: [[0, 0.85], [0.28, 1.1], [0.2801, 1.95], [0.62, 2.45], [0.9, 3.3]] };
+  function deathTime(name, t) {
+    const k = DEATH[name]; if (t >= k[k.length - 1][0]) return k[k.length - 1][1];
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / Math.max(1e-4, b[0] - a[0]); }
+    return k[0][1];
+  }
+  const wrapA = (x) => Math.atan2(Math.sin(x), Math.cos(x));   // a captura da morte tem braço "dando voltas"; fica no ângulo certo                                           // pose de referência (perna parada) para o zumbi que manca
   // espelha esquerda/direita (variedade: metade dos zumbis começa o passo com a outra perna)
   function mirror(a) {
     const b = a.slice();
@@ -9678,7 +9687,10 @@ window.GUNMDL = (function () {
     }
     const dt = Math.min(0.1, Math.max(0, now - v.mxLast)); v.mxLast = now;
     if (z.state === "dead") {
-      const a = sample(v.mxId ? "death2" : "death", z.deadT || 0, false); if (!a) return false;
+      const name = v.mxId ? "death2" : "death", t = z.deadT || 0, a = sample(name, deathTime(name, t), false); if (!a) return false;
+      for (let q = 0; q < 20; q++) if (q !== 2) a[q] = wrapA(a[q]);
+      const p = v.mxPose, k = Math.min(1, t / 0.14);                // sai da pose em que estava, sem pulo
+      if (p && k < 1) for (let q = 0; q < 20; q++) a[q] = p[q] + (q === 2 ? a[q] - p[q] : wrapA(a[q] - p[q])) * k;
       apply(v, a, 1, 1, 1); return true;
     }
     if (z.state === "attack") {
@@ -9711,6 +9723,7 @@ window.GUNMDL = (function () {
     const m = v.mxMov, a = new Array(20);
     for (let q = 0; q < 20; q++) a[q] = ai[q] + (am[q] - ai[q]) * m;
     arms(v, z, a, clipM, m);                                         // braços próprios (andando e parado), não os duros da captura
+    v.mxPose = a;                                                     // última pose viva (a morte começa dela)
     apply(v, a, 1, 1, 1); return true;
   }
   window.ZMIX = { CL, sample, apply, drive };
@@ -12660,14 +12673,17 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, L, 9), m); o.position.copy(A.clone().add(B).multiplyScalar(0.5));
       o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); (p || body).add(o); return o;
     };
-    // pernas (pivô no quadril, para balançar ao andar)
-    const legs = [];
+    // pernas: coxa (pivô no quadril) e canela (pivô no joelho), para andar e agachar dobrando o joelho
+    const legs = [], knees = [];
     for (const sx of [-0.1, 0.1]) {
       const lg = new THREE.Group(); lg.position.set(sx, 0.9, 0); body.add(lg); legs.push(lg);
-      cyl(0.085, 0.07, 0.78, mPants, 0, -0.42, 0, lg);
-      box(0.13, 0.1, 0.05, mVestD, 0, -0.5, -0.07, lg);                    // joelheira
-      box(0.15, 0.14, 0.27, mBoot, 0, -0.83, -0.04, lg);
-      box(0.15, 0.04, 0.29, M(0x0d0d0e), 0, -0.9, -0.04, lg);
+      cyl(0.085, 0.078, 0.44, mPants, 0, -0.2, 0, lg);                     // coxa
+      const kn = new THREE.Group(); kn.position.set(0, -0.42, 0); lg.add(kn); knees.push(kn);
+      sph(0.075, mPants, 0, 0, 0, kn);                                     // joelho
+      cyl(0.078, 0.07, 0.4, mPants, 0, -0.19, 0, kn);                      // canela
+      box(0.13, 0.1, 0.05, mVestD, 0, -0.06, -0.07, kn);                   // joelheira
+      box(0.15, 0.14, 0.27, mBoot, 0, -0.41, -0.04, kn);
+      box(0.15, 0.04, 0.29, M(0x0d0d0e), 0, -0.48, -0.04, kn);
     }
     box(0.4, 0.09, 0.25, M(0x1a1a1a), 0, 0.93, 0);                         // cinto
     box(0.42, 0.1, 0.26, mPants, 0, 0.86, 0);
@@ -12709,7 +12725,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     limb(sh[1], [-0.22, 1.2, -0.2], 0.062, 0.052, mShirt); limb([-0.22, 1.2, -0.2], [-0.02, 1.3, -0.52], 0.05, 0.042, mSkin); sph(0.045, mSkin, -0.02, 1.3, -0.52);
     const tag = allyTag(name || "Aliado"); tag.position.y = 2.0; root.add(tag);
     scene.add(root);
-    return { root, body, legs, aim, flash, tag, name, step: 0 };
+    return { root, body, head, legs, knees, aim, flash, tag, name, step: 0, cr: 0, kn: 0 };
   }
   function syncAllies(g, dt) {
     const seen = new Set();
@@ -12729,12 +12745,25 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       v.face = v.face === undefined ? face : v.face + wrapAngle(face - v.face) * Math.min(1, dt * 12);
       v.root.position.set(o.x, o.gz || 0, -o.y); v.root.rotation.y = v.face; v.body.position.x = 0;
       v.aim.rotation.x = back ? 0 : clamp(o.pitch || 0, -1, 1);
-      v.step += (o.mv ? 8 : 0) * dt; const sw = o.mv && o.alive ? Math.sin(v.step) * 0.6 : 0;
-      v.legs[0].rotation.x = sw; v.legs[1].rotation.x = -sw;
-      const down = !o.alive;
-      v.body.rotation.x += ((down ? -1.45 : 0) - v.body.rotation.x) * Math.min(1, dt * 10);
-      v.body.position.y += ((down ? 0.16 : 0) - v.body.position.y) * Math.min(1, dt * 10);
-      v.body.scale.y += ((o.cr && !down ? 0.78 : 1) - v.body.scale.y) * Math.min(1, dt * 10);
+      const down = !o.alive, moving = !!(o.mv && o.alive), k10 = Math.min(1, dt * 10);
+      // Agachado parado: ajoelhado no joelho direito, pé esquerdo plantado na frente, pernas afastadas e tronco um pouco à frente.
+      // Agachado andando: passo baixo com os joelhos dobrados. O corpo não amassa (proporções normais).
+      v.cr += ((o.cr && !down ? 1 : 0) - v.cr) * k10; v.kn += ((o.cr && !down && !moving ? 1 : 0) - v.kn) * Math.min(1, dt * 7);
+      const c = v.cr, kn = v.kn, cw8 = c * (1 - kn);                 // cw8 = peso do andar agachado
+      v.step += (moving ? (c > 0.5 ? 6.5 : 8) : 0) * dt;
+      const sw = moving ? Math.sin(v.step) : 0, cs = moving ? Math.cos(v.step) : 0;
+      const lean = -(0.16 * kn + 0.26 * cw8);                         // tronco à frente (negativo = para a frente)
+      // ângulos no mundo de cada perna: [quadril, joelho, abertura]; depois desconta a inclinação do tronco
+      const stand = [sw * 0.6, -Math.max(0, cs) * 0.45, -sw * 0.6, -Math.max(0, -cs) * 0.45];
+      const walkC = [0.6 + sw * 0.35, -1.0 - Math.max(0, cs) * 0.5, 0.6 - sw * 0.35, -1.0 - Math.max(0, -cs) * 0.5];
+      const kneel = [1.5, -1.5, -0.12, -1.45];
+      const lerp3 = (q) => stand[q] * (1 - c) + walkC[q] * cw8 + kneel[q] * kn;
+      v.legs[0].rotation.set(lerp3(0) - lean, 0, -(0.1 * kn + 0.08 * cw8)); v.knees[0].rotation.x = lerp3(1);
+      v.legs[1].rotation.set(lerp3(2) - lean, 0, 0.08 * kn + 0.08 * cw8); v.knees[1].rotation.x = lerp3(3);
+      v.body.rotation.x += ((down ? -1.45 : lean) - v.body.rotation.x) * k10;
+      v.body.position.y += ((down ? 0.16 : -(0.41 * kn + 0.17 * cw8)) - v.body.position.y) * k10;
+      v.body.scale.y = 1;
+      if (!down) { v.aim.rotation.x -= lean; v.head.rotation.x = -lean * 0.8; }   // arma e olhar continuam na mira
       v.flash.visible = (o.flash || 0) > 0;
       v.tag.visible = true; v.tag.material.opacity = down ? 0.5 : 1;
     });

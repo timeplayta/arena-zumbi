@@ -1,5 +1,9 @@
 # What's new — Arena Zumbi
 
+## Zombie deaths and crouching online (11/30/2026)
+- Zombies hit the ground in under a second, without staggering in place first or shaking after they fall.
+- Online, other players' characters really crouch: standing still they kneel on one knee with the other foot forward; moving crouched they walk with bent knees. The body no longer looks squashed.
+
 ## Better zombie posture and arms (11/30/2026)
 - Zombies walk hunched over, with their head facing you, no longer twisted or leaning to one side.
 - Natural arms: hanging and swinging by the body, or reaching forward with bent elbows and drooping hands.
