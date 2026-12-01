@@ -28,14 +28,17 @@
       const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, L, 9), m); o.position.copy(A.clone().add(B).multiplyScalar(0.5));
       o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); (p || body).add(o); return o;
     };
-    // pernas (pivô no quadril, para balançar ao andar)
-    const legs = [];
+    // pernas: coxa (pivô no quadril) e canela (pivô no joelho), para andar e agachar dobrando o joelho
+    const legs = [], knees = [];
     for (const sx of [-0.1, 0.1]) {
       const lg = new THREE.Group(); lg.position.set(sx, 0.9, 0); body.add(lg); legs.push(lg);
-      cyl(0.085, 0.07, 0.78, mPants, 0, -0.42, 0, lg);
-      box(0.13, 0.1, 0.05, mVestD, 0, -0.5, -0.07, lg);                    // joelheira
-      box(0.15, 0.14, 0.27, mBoot, 0, -0.83, -0.04, lg);
-      box(0.15, 0.04, 0.29, M(0x0d0d0e), 0, -0.9, -0.04, lg);
+      cyl(0.085, 0.078, 0.44, mPants, 0, -0.2, 0, lg);                     // coxa
+      const kn = new THREE.Group(); kn.position.set(0, -0.42, 0); lg.add(kn); knees.push(kn);
+      sph(0.075, mPants, 0, 0, 0, kn);                                     // joelho
+      cyl(0.078, 0.07, 0.4, mPants, 0, -0.19, 0, kn);                      // canela
+      box(0.13, 0.1, 0.05, mVestD, 0, -0.06, -0.07, kn);                   // joelheira
+      box(0.15, 0.14, 0.27, mBoot, 0, -0.41, -0.04, kn);
+      box(0.15, 0.04, 0.29, M(0x0d0d0e), 0, -0.48, -0.04, kn);
     }
     box(0.4, 0.09, 0.25, M(0x1a1a1a), 0, 0.93, 0);                         // cinto
     box(0.42, 0.1, 0.26, mPants, 0, 0.86, 0);
@@ -77,7 +80,7 @@
     limb(sh[1], [-0.22, 1.2, -0.2], 0.062, 0.052, mShirt); limb([-0.22, 1.2, -0.2], [-0.02, 1.3, -0.52], 0.05, 0.042, mSkin); sph(0.045, mSkin, -0.02, 1.3, -0.52);
     const tag = allyTag(name || "Aliado"); tag.position.y = 2.0; root.add(tag);
     scene.add(root);
-    return { root, body, legs, aim, flash, tag, name, step: 0 };
+    return { root, body, legs, knees, aim, flash, tag, name, step: 0, cr: 0 };
   }
   function syncAllies(g, dt) {
     const seen = new Set();
@@ -97,12 +100,16 @@
       v.face = v.face === undefined ? face : v.face + wrapAngle(face - v.face) * Math.min(1, dt * 12);
       v.root.position.set(o.x, o.gz || 0, -o.y); v.root.rotation.y = v.face; v.body.position.x = 0;
       v.aim.rotation.x = back ? 0 : clamp(o.pitch || 0, -1, 1);
-      v.step += (o.mv ? 8 : 0) * dt; const sw = o.mv && o.alive ? Math.sin(v.step) * 0.6 : 0;
-      v.legs[0].rotation.x = sw; v.legs[1].rotation.x = -sw;
       const down = !o.alive;
+      // agachado: o quadril desce, as coxas vão para a frente e os joelhos dobram; o pé fica no chão e o corpo não amassa
+      v.cr += ((o.cr && !down ? 1 : 0) - v.cr) * Math.min(1, dt * 10); const c = v.cr;
+      v.step += (o.mv ? (c > 0.5 ? 6 : 8) : 0) * dt;
+      const sw = o.mv && o.alive ? Math.sin(v.step) * (0.6 - 0.35 * c) : 0, cw = o.mv && o.alive ? Math.cos(v.step) : 0;
+      v.legs[0].rotation.x = 0.95 * c + sw; v.legs[1].rotation.x = 0.95 * c - sw;
+      v.knees[0].rotation.x = -1.6 * c - Math.max(0, cw) * 0.45; v.knees[1].rotation.x = -1.6 * c - Math.max(0, -cw) * 0.45;
       v.body.rotation.x += ((down ? -1.45 : 0) - v.body.rotation.x) * Math.min(1, dt * 10);
-      v.body.position.y += ((down ? 0.16 : 0) - v.body.position.y) * Math.min(1, dt * 10);
-      v.body.scale.y += ((o.cr && !down ? 0.78 : 1) - v.body.scale.y) * Math.min(1, dt * 10);
+      v.body.position.y += ((down ? 0.16 : -0.26 * c) - v.body.position.y) * Math.min(1, dt * 10);
+      v.body.scale.y = 1;
       v.flash.visible = (o.flash || 0) > 0;
       v.tag.visible = true; v.tag.material.opacity = down ? 0.5 : 1;
     });
