@@ -1,5 +1,10 @@
 # Novidades — Arena Zumbi
 
+## Zumbis com postura e braços melhores (30/11/2026)
+- Os zumbis andam curvados, com a cabeça olhando para você, sem o tronco torto e sem pender para um lado.
+- Braços naturais: soltos balançando junto ao corpo, ou esticados para a frente com o cotovelo dobrado e a mão caída.
+- Cada zumbi tem um jeito um pouco diferente de levar os braços.
+
 ## Sons reais nas armas e zumbis andando melhor (30/11/2026)
 - Todas as armas têm tiros gravados de armas de verdade, com variações para não soarem sempre iguais.
 - Recarga com som em etapas: o carregador sai, o novo entra e a arma é engatilhada. O revólver solta as cápsulas e fecha o tambor.

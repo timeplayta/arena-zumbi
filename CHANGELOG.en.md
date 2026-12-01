@@ -1,5 +1,10 @@
 # What's new — Arena Zumbi
 
+## Better zombie posture and arms (11/30/2026)
+- Zombies walk hunched over, with their head facing you, no longer twisted or leaning to one side.
+- Natural arms: hanging and swinging by the body, or reaching forward with bent elbows and drooping hands.
+- Each zombie carries its arms a little differently.
+
 ## Real weapon sounds and better zombie walking (11/30/2026)
 - Every weapon has recorded shots from real guns, with variations so they don't always sound the same.
 - Reloads sound in steps: the magazine comes out, the new one goes in and the gun is chambered. The revolver drops its casings and closes the cylinder.

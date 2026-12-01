@@ -1,5 +1,10 @@
 # Novedades — Arena Zumbi
 
+## Zombis con mejor postura y brazos (30/11/2026)
+- Los zombis caminan encorvados, con la cabeza mirándote, sin el torso torcido ni inclinados hacia un lado.
+- Brazos naturales: sueltos balanceándose junto al cuerpo, o estirados hacia delante con el codo doblado y la mano caída.
+- Cada zombi lleva los brazos de forma un poco distinta.
+
 ## Sonidos reales en las armas y zombis que caminan mejor (30/11/2026)
 - Todas las armas tienen disparos grabados de armas de verdad, con variaciones para que no suenen siempre igual.
 - Recarga con sonido por etapas: el cargador sale, entra el nuevo y el arma se monta. El revólver suelta los casquillos y cierra el tambor.
