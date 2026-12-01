@@ -80,7 +80,7 @@
     limb(sh[1], [-0.22, 1.2, -0.2], 0.062, 0.052, mShirt); limb([-0.22, 1.2, -0.2], [-0.02, 1.3, -0.52], 0.05, 0.042, mSkin); sph(0.045, mSkin, -0.02, 1.3, -0.52);
     const tag = allyTag(name || "Aliado"); tag.position.y = 2.0; root.add(tag);
     scene.add(root);
-    return { root, body, legs, knees, aim, flash, tag, name, step: 0, cr: 0 };
+    return { root, body, head, legs, knees, aim, flash, tag, name, step: 0, cr: 0, kn: 0 };
   }
   function syncAllies(g, dt) {
     const seen = new Set();
@@ -100,16 +100,25 @@
       v.face = v.face === undefined ? face : v.face + wrapAngle(face - v.face) * Math.min(1, dt * 12);
       v.root.position.set(o.x, o.gz || 0, -o.y); v.root.rotation.y = v.face; v.body.position.x = 0;
       v.aim.rotation.x = back ? 0 : clamp(o.pitch || 0, -1, 1);
-      const down = !o.alive;
-      // agachado: o quadril desce, as coxas vão para a frente e os joelhos dobram; o pé fica no chão e o corpo não amassa
-      v.cr += ((o.cr && !down ? 1 : 0) - v.cr) * Math.min(1, dt * 10); const c = v.cr;
-      v.step += (o.mv ? (c > 0.5 ? 6 : 8) : 0) * dt;
-      const sw = o.mv && o.alive ? Math.sin(v.step) * (0.6 - 0.35 * c) : 0, cw = o.mv && o.alive ? Math.cos(v.step) : 0;
-      v.legs[0].rotation.x = 0.95 * c + sw; v.legs[1].rotation.x = 0.95 * c - sw;
-      v.knees[0].rotation.x = -1.6 * c - Math.max(0, cw) * 0.45; v.knees[1].rotation.x = -1.6 * c - Math.max(0, -cw) * 0.45;
-      v.body.rotation.x += ((down ? -1.45 : 0) - v.body.rotation.x) * Math.min(1, dt * 10);
-      v.body.position.y += ((down ? 0.16 : -0.26 * c) - v.body.position.y) * Math.min(1, dt * 10);
+      const down = !o.alive, moving = !!(o.mv && o.alive), k10 = Math.min(1, dt * 10);
+      // Agachado parado: ajoelhado no joelho direito, pé esquerdo plantado na frente, pernas afastadas e tronco um pouco à frente.
+      // Agachado andando: passo baixo com os joelhos dobrados. O corpo não amassa (proporções normais).
+      v.cr += ((o.cr && !down ? 1 : 0) - v.cr) * k10; v.kn += ((o.cr && !down && !moving ? 1 : 0) - v.kn) * Math.min(1, dt * 7);
+      const c = v.cr, kn = v.kn, cw8 = c * (1 - kn);                 // cw8 = peso do andar agachado
+      v.step += (moving ? (c > 0.5 ? 6.5 : 8) : 0) * dt;
+      const sw = moving ? Math.sin(v.step) : 0, cs = moving ? Math.cos(v.step) : 0;
+      const lean = -(0.16 * kn + 0.26 * cw8);                         // tronco à frente (negativo = para a frente)
+      // ângulos no mundo de cada perna: [quadril, joelho, abertura]; depois desconta a inclinação do tronco
+      const stand = [sw * 0.6, -Math.max(0, cs) * 0.45, -sw * 0.6, -Math.max(0, -cs) * 0.45];
+      const walkC = [0.6 + sw * 0.35, -1.0 - Math.max(0, cs) * 0.5, 0.6 - sw * 0.35, -1.0 - Math.max(0, -cs) * 0.5];
+      const kneel = [1.5, -1.5, -0.12, -1.45];
+      const lerp3 = (q) => stand[q] * (1 - c) + walkC[q] * cw8 + kneel[q] * kn;
+      v.legs[0].rotation.set(lerp3(0) - lean, 0, -(0.1 * kn + 0.08 * cw8)); v.knees[0].rotation.x = lerp3(1);
+      v.legs[1].rotation.set(lerp3(2) - lean, 0, 0.08 * kn + 0.08 * cw8); v.knees[1].rotation.x = lerp3(3);
+      v.body.rotation.x += ((down ? -1.45 : lean) - v.body.rotation.x) * k10;
+      v.body.position.y += ((down ? 0.16 : -(0.41 * kn + 0.17 * cw8)) - v.body.position.y) * k10;
       v.body.scale.y = 1;
+      if (!down) { v.aim.rotation.x -= lean; v.head.rotation.x = -lean * 0.8; }   // arma e olhar continuam na mira
       v.flash.visible = (o.flash || 0) > 0;
       v.tag.visible = true; v.tag.material.opacity = down ? 0.5 : 1;
     });
