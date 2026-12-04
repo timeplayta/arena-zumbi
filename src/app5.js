@@ -260,7 +260,7 @@
     game = new Game({ loadout: loadoutSel(), diff: Coop.inRoom() && !Coop.isHost() ? Coop.st.diff : S.diff, perks: ro.perks, melee: ro.melee });
     clearAllies(); Coop.attach(game); Coop.sendInfo(ro);
     const twMode = !DevMode.ON && S.mode === "predio" && !Coop.inRoom() && game.gm !== "infect";
-    useMap(game.gm === "infect" ? "italia" : twMode ? "predio" : game.diff.big ? "grande" : "arena");   // Infecção: vila italiana; Prédio: andares; Extremo/Apocalipse: mapa grande; resto: arena
+    useMap(game.gm === "infect" ? "italia" : game.gm === "pvp" ? "porto" : twMode ? "predio" : game.diff.big ? "grande" : "arena");   // Infecção: vila italiana; Prédio: andares; Extremo/Apocalipse: mapa grande; resto: arena
     if (twMode) { game.towerStart(Math.min(S.twLevel | 0, S.twUnlocked | 0), 0); TowerUI.start(); } else TowerUI.off();
     if (DevMode.ON) DevMode.start();
     setMeleeModel(wallet.melee); updateWho();
@@ -270,7 +270,7 @@
     $("menu").hidden = true; $("hud").hidden = false; $("pause").hidden = true; $("dead").hidden = true;
     $("hud").querySelector(".radar-box").hidden = !S.radar || twMode;          // prédio: sem radar (o susto é parte do jogo)
     applyCrosshair();
-    state = "run"; applyEnv();
+    state = "run"; applyEnv(); PvpUI.room(false);
     cullLamps(game.px, -game.py);                                  // luzes dos postes já no número final antes de compilar
     warmVM(game.gm);                                                // faca/poções prontas: não trava na 1ª vez que puxa
     last = performance.now(); mouseDown = false; adsHeld = false;
@@ -296,13 +296,19 @@
     $("menu").hidden = false; $("hud").hidden = true; $("pause").hidden = true; $("dead").hidden = true; $("scope").style.opacity = "0";
     $("view").classList.remove("low"); $("fx-low").style.opacity = "0"; $("fx-hurt").style.opacity = "0";
     applyEnv(); renderAll(); showTab(ui.tab); resetTouch(); applyTouchUI();
+    PvpUI.room(Coop.connected() && Coop.st.gm === "pvp");              // sala personalizada: volta para a tela da sala
   }
   function onDeath() {
     state = "dead"; mouseDown = false; adsHeld = false; canvas.style.cursor = "";
     resetTouch(); applyTouchUI();
     try { document.exitPointerLock(); } catch (e) {}
     const g = game, acc = g.shots ? Math.round((100 * g.hits) / g.shots) : 0;
-    {                                                            // Infecção: o título mostra quem venceu
+    if (g.gm === "pvp" && g.pv) {                               // sala personalizada: placar final
+      const P = g.pv, m = P.m && P.m !== "-" ? P.m : "";
+      $("deadKick").textContent = "Sala personalizada · Porto";
+      $("deadTitle").textContent = !m ? "EMPATE" : m === g.team ? "VITÓRIA" : (PvpUI.teamName(m) + " venceu").toUpperCase();
+      $("deadTitle").classList.toggle("hwin", !!m && m === g.team);
+    } else {                                                     // Infecção: o título mostra quem venceu
       const inf = g.gm === "infect" && !!g.inf, w = inf ? g.inf.win : "", tw = g.gm === "predio" && g.tw, hw = w === "h" || (tw && tw.won);
       $("deadKick").textContent = inf ? "Fim da Infecção" : tw ? "Modo Prédio · " + TOWER.LEVELS[tw.level].name : "Fim de jogo";
       $("deadTitle").textContent = inf ? (w === "h" ? "HUMANOS VENCERAM" : w === "z" ? "ZUMBIS VENCERAM" : "PARTIDA ENCERRADA") : tw && tw.won ? "VOCÊ ESCAPOU!" : "Você morreu";
@@ -316,11 +322,17 @@
     const earned = payRun(g, runUsed);
     $("fCoins").textContent = String(earned);
     $("fCoinsNote").textContent = "Você ganhou " + earned + " moedas. Na carteira: " + (window.AZ_DEV ? "∞" : wallet.coins) + ". Gaste na Loja do menu.";
-    setTimeout(() => { if (state === "dead") $("dead").hidden = false; }, 900);
+    const pvp = g.gm === "pvp";                                  // sala personalizada: sem onda, pontos nem moedas
+    for (const id of ["fWave", "fScore", "fCoins"]) $(id).parentNode.hidden = pvp;
+    $("fCoinsNote").hidden = pvp; $("newrec").hidden = pvp || !top;
+    $("dead").querySelector(".lead").hidden = pvp;
+    $("btnRestart").textContent = pvp ? "Voltar à sala" : "Jogar de novo";
+    $("btnToMenu2").hidden = pvp;
+    setTimeout(() => { if (state === "dead") { $("dead").hidden = false; PvpUI.hud(game); } }, 900);
   }
   $("btnPlay").addEventListener("click", startGame);
   $("btnResume").addEventListener("click", resume);
-  $("btnRestart").addEventListener("click", startGame);
+  $("btnRestart").addEventListener("click", () => (game && game.gm === "pvp" ? toMenu() : startGame()));
   $("btnToMenu1").addEventListener("click", toMenu);
   $("btnToMenu2").addEventListener("click", toMenu);
 
@@ -392,12 +404,13 @@
       else if (c === KB.potFire) throwPot("fire");
       else if (c === KB.potHeal) throwPot("heal");
       else if (c === KB.mute) { S.muted = Snd.toggleMute(); saveSettings(); }
-    } else if (state === "dead" && (c === KB.reload || c === "Space")) startGame();
+    } else if (state === "dead" && (c === KB.reload || c === "Space")) { if (game.gm === "pvp") toMenu(); else startGame(); }
   });
   window.addEventListener("keyup", (e) => keys.delete(e.code));
   window.addEventListener("blur", () => { keys.clear(); mouseDown = false; adsHeld = false; if (state === "run") pause(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden && state === "run") pause(); });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("pointerdown", () => { if (state === "run" && game.gm === "pvp" && (!game.alive || game.spec)) PvpUI.nextSpec(); });   // assistindo: troca de jogador
   canvas.addEventListener("mousedown", (e) => { if (state !== "run") return; if (e.button === 0) mouseDown = true; else if (e.button === 2) adsHeld = true; });
   window.addEventListener("mouseup", (e) => { if (e.button === 0) mouseDown = false; else if (e.button === 2) adsHeld = false; });
   window.addEventListener("mousemove", (e) => {
@@ -780,12 +793,14 @@
     const bobh = S.bob && g.moving ? Math.abs(Math.sin(g.bob)) * (g.sprinting ? 0.05 : g.runShoot ? 0.04 : 0.03) : 0;
     const sh = g.hurtT * 0.05 + g.shake * 0.03, sway = g.aimSway();
     camera.position.set(g.px, g.eyeH() + bobh, -g.py);
+    const pvSpec = g.gm === "pvp" && (!g.alive || g.spec);
     camRoll += (-(lastInp.strafe || 0) * 0.012 - camRoll) * Math.min(1, dt * 8);
     camera.rotation.set(g.pitch + g.recoil + sway[1] + (sh ? (Math.random() - 0.5) * sh : 0), g.yaw + g.recoilYaw + sway[0] + (sh ? (Math.random() - 0.5) * sh : 0), camRoll);
     hfov += ((g.ads ? c.adsFov : S.fov) - hfov) * Math.min(1, dt * 12);
     camera.fov = vfovFor(hfov); camera.updateProjectionMatrix();
     animateGun(dt, g); if (zm) knife.visible = false; ZArms.update(g, dt); PotVM.update(g, dt);
     if (KnifeVM.update(g, dt)) knife.visible = false;               // faca padrão: modelo M9 com braços
+    if (pvSpec && PvpUI.specCam(g, camera)) { gunRoot.visible = false; knife.visible = false; }   // eliminado/assistindo: câmera atrás de quem joga
     flickerT -= dt;
     if (flickerT <= 0) { flickerT = rand(0.04, 0.2); lampLights[2].intensity = env.lamp * (Math.random() < 0.25 ? rand(0, 0.5) : 1); }
     syncZombies(g); Gore.update(dt); if (Gore.busy()) Gore.camera(camera, dt);
@@ -857,7 +872,7 @@
         case "boost_me": feedLine(ev[1] === "speed" ? "VELOCIDADE +40% POR 8 s" : "VIDA RECUPERADA", true, "hp"); Snd.play("pickup", 1, ev[1] === "speed" ? 1.5 : 1.1); buzz(30); break;
         case "zrespawn": if (ev[1] === Coop.st.id) feedLine("VOCÊ VOLTOU", false); break;
         case "inf_end": Snd.play("horn", 1, ev[1] === "h" ? 1.1 : 0.6, 0, 0); break;
-        case "ally_down": feedLine((Coop.nameOf(ev[1]) || "ALIADO").toUpperCase() + " CAIU", true); break;
+        case "ally_down": if (game.gm === "pvp") break; feedLine((Coop.nameOf(ev[1]) || "ALIADO").toUpperCase() + " CAIU", true); break;
         case "shot": {
           const id = ev[1];
           camera.updateMatrixWorld(true); vm.muzzle.getWorldPosition(tmpV);
@@ -1025,7 +1040,11 @@
           Snd.play("sword_slam", 1, rand(0.95, 1.05), panOf(ev[1], ev[2]) * 0.5, 0.4); buzz([100, 50, 200]); break;
         }
         case "wraith_vanish": spatial("whisper", ev[1], ev[2], 0.7, 1.3, 0.5, 40); break;
-        case "dead": Snd.play("die", 1, 0.7); if (Coop.active() && !Coop.ended()) feedLine("VOCÊ CAIU - RENASCE NA PRÓXIMA ONDA", true); break;
+        case "dead": Snd.play("die", 1, 0.7); if (game.gm === "pvp") break; if (Coop.active() && !Coop.ended()) feedLine("VOCÊ CAIU - RENASCE NA PRÓXIMA ONDA", true); break;
+        case "pkill": { const me = game.coop && game.coop.id, a = ev[1] === me ? "VOCÊ" : (Coop.nameOf(ev[1]) || "").toUpperCase(), b = ev[2] === me ? "VOCÊ" : (Coop.nameOf(ev[2]) || "").toUpperCase();
+          feedLine(a + " ELIMINOU " + b + (ev[3] ? " ⦿" : ""), ev[1] === me || ev[2] === me, ev[2] === me ? "hp" : ""); if (ev[1] === me) { Snd.play("kill", 0.8, 1.1); buzz(25); } break; }
+        case "pv_go": Snd.play("pickup", 0.9, 0.8); break;
+        case "pv_end": Snd.play("pickup", 0.9, 0.6); break;
       }
     }
   }
@@ -1050,7 +1069,7 @@
       const dx = x - g.px, dy = y - g.py, lx = (dx * rx + dy * ry) * sc, ly = (dx * fx + dy * fy) * sc;
       if (Math.abs(lx) < h - 6 && Math.abs(ly) < h - 6) { rctx.fillStyle = col; rctx.fillRect(h + lx - r, h - ly - r, r * 2, r * 2); }
     };
-    for (const o of g.others) if (o.alive && o.team !== "z") dot(o.x, o.y, "#6fe08a", 6);
+    for (const o of g.others) if (o.alive && o.team !== "z" && (g.gm !== "pvp" || o.team === g.team)) dot(o.x, o.y, "#6fe08a", 6);   // PvP: só os colegas
     for (const z of g.zombies) {
       if (z.state === "dead") continue;
       if (z.wraith) { rctx.globalAlpha = z.vis > 0.3 ? 1 : 0.25 + 0.2 * Math.sin(g.time * 9); dot(z.x, z.y, "#7ffcff", 7); rctx.globalAlpha = 1; }
@@ -1063,7 +1082,7 @@
   const setText = (node, key, val) => { if (hudLast[key] !== val) { hudLast[key] = val; node.textContent = val; } };
   function updateHud(dt) {
     const g = game, s = g.w(), c = s.cfg;
-    Coop.hud(g); if (g.gm === "predio" && g.tw) TowerUI.hud(g); else potsHud(g);
+    Coop.hud(g); PvpUI.hud(g); if (g.gm === "predio" && g.tw) TowerUI.hud(g); else potsHud(g);
     if (!(g.gm === "predio" && g.tw)) setText(el.wave, "wave", "ONDA " + Math.max(1, g.wave));
     setText(el.zleft, "zleft", String(g.aliveZombies().length + g.toSpawn));
     setText(el.score, "score", String(g.score)); setText(el.kills, "kills", String(g.kills));

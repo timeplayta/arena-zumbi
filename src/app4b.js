@@ -566,6 +566,7 @@
   // paga as moedas da partida (uma vez só)
   function payRun(g, used) {
     if (!g || g.paid || g.time < 1) return 0;
+    if (g.gm === "pvp") { g.paid = true; return 0; }                    // sala personalizada não dá moedas nem pontos
     g.paid = true;
     const n = g.coins();
     wallet.coins += n; wallet.total += n; wallet.runs += 1; wallet.earned = Math.min(wallet.coins, wallet.earned + n);

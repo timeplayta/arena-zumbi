@@ -376,17 +376,44 @@
     } catch (err) { if (window.console) console.error("mapa grande falhou", err); }
     finally { scene.add = realAdd; L.setMap(prev); }
   }
+  // mapa do Porto (salas personalizadas, só jogador contra jogador): contêineres, carros e sacos de areia, simétrico
+  const portoLights = [];
+  let worldPorto = null;
+  function ensurePorto() {
+    if (worldPorto) return;
+    worldPorto = new THREE.Group(); worldPorto.visible = false; scene.add(worldPorto);
+    const realAdd = scene.add;
+    scene.add = function () { return worldPorto.add.apply(worldPorto, arguments); };
+    const prev = L.getMap(); L.setMap("porto");
+    try {
+      const B = L.PVP, pos = wdBuildWorld({ A: B.A, obst: B.obst, lamps: B.lamps, walls: B.boxes, sky: false });
+      B.lamps.forEach((o, i) => {
+        const p = pos[i] || [o[0], o[4] - 0.3, -o[1]];
+        const pl = new THREE.PointLight(0xffb866, 1.7, 28, 1.6); pl.position.set(p[0], p[1], p[2]); worldPorto.add(pl); portoLights.push(pl);
+        const sp = new THREE.Sprite(WD.glowL); sp.scale.set(2.4, 2.4, 1); sp.position.set(p[0], p[1] + 0.1, p[2]); worldPorto.add(sp);
+      });
+      // faixas no chão marcando as áreas de nascimento (cor de cada time)
+      const TC = [0x2f7bd8, 0xd8412f, 0x39b35a, 0xe8b82a, 0x9b59d0, 0xf08a24, 0x1fb5a8, 0xe85a9c];
+      B.zones.forEach((z, i) => {
+        const m = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.25, 40), new THREE.MeshBasicMaterial({ color: TC[i], transparent: true, opacity: 0.55, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.position.set(z[0], 0.03, -z[1]); m.renderOrder = 1; worldPorto.add(m);
+      });
+    } catch (err) { if (window.console) console.error("mapa do porto falhou", err); }
+    finally { scene.add = realAdd; L.setMap(prev); }
+  }
   function useMap(m) {
-    const it = m === "italia", big = m === "grande", pr = m === "predio";
+    const it = m === "italia", big = m === "grande", pr = m === "predio", po = m === "porto";
     if (it) ensureItalia();
     if (big) ensureBig();
-    if (!pr) L.setMap(it ? "italia" : big ? "grande" : "arena");          // prédio: o mapa de cada andar é montado pelo jogo (towerlogic.js)
+    if (po) ensurePorto();
+    if (!pr) L.setMap(it ? "italia" : big ? "grande" : po ? "porto" : "arena");          // prédio: o mapa de cada andar é montado pelo jogo (towerlogic.js)
     if (!arenaLights.length && lampLights.length) arenaLights.push(...lampLights);
-    if (worldArena) worldArena.visible = !it && !big && !pr;
+    if (worldArena) worldArena.visible = !it && !big && !pr && !po;
     TowerView.setVisible(pr);
     if (worldItaly) worldItaly.visible = it;
     if (worldBig) worldBig.visible = big;
-    lampLights.length = 0; lampLights.push(...(it ? itLights : big ? bigLights : pr ? TowerView.ensureLights(arenaLights.length || 6) : arenaLights));
+    if (worldPorto) worldPorto.visible = po;
+    lampLights.length = 0; lampLights.push(...(it ? itLights : big ? bigLights : po ? portoLights : pr ? TowerView.ensureLights(arenaLights.length || 6) : arenaLights));
     if (!it) for (const v of boostViews) v.root.visible = false;
     applyEnv();
     cullLamps(camera.position.x, camera.position.z);                // qualidade baixa: já com 3 luzes de poste (não compila duas vezes)

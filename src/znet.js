@@ -3,6 +3,7 @@
   //  O anfitrião roda o mundo (Game com enableCoop("host")); convidados mandam posição/tiros e recebem snapshots.
   // =====================================================================================================
   const SHIRTS = [0xd8412f, 0x2f7bd8, 0x39b35a, 0xe8b82a];                // vermelha, azul, verde, amarela
+  const TEAMC = [0x2f7bd8, 0xd8412f, 0x39b35a, 0xe8b82a, 0x9b59d0, 0xf08a24, 0x1fb5a8, 0xe85a9c];   // times da sala personalizada (1 azul, 2 vermelho...)
   const colorHex = (n) => "#" + n.toString(16).padStart(6, "0");
   const allyViews = new Map();
   function allyTag(name) {
@@ -113,7 +114,8 @@
       seen.add(o.id);
       let v = allyViews.get(o.id);
       const nm = o.name || Coop.nameOf(o.id);
-      if (!v || v.name !== nm) { if (v) { scene.remove(v.root); } v = makeAlly(Coop.shirtOf(o.id), nm); allyViews.set(o.id, v); }
+      const pvp = g.gm === "pvp", col = pvp ? TEAMC[((Number(o.team) || 1) - 1) % 8] : Coop.shirtOf(o.id);
+      if (!v || v.name !== nm || v.col !== col) { if (v) { scene.remove(v.root); } v = makeAlly(col, nm); v.col = col; allyViews.set(o.id, v); }
       // direção em que anda (pela posição): andando para trás, o boneco vira e corre de frente
       const dx = o.x - (v.px === undefined ? o.x : v.px), dy = o.y - (v.py === undefined ? o.y : v.py); v.px = o.x; v.py = o.y;
       const sp = Math.hypot(dx, dy) / Math.max(dt, 1e-3);
@@ -144,7 +146,8 @@
       v.body.scale.y = 1;
       if (!down) { v.aim.rotation.x -= lean; v.head.rotation.x = -lean * 0.8; }   // arma e olhar continuam na mira
       v.flash.visible = (o.flash || 0) > 0;
-      v.tag.visible = true; v.tag.material.opacity = down ? 0.5 : 1;
+      v.tag.visible = (g.gm !== "pvp" || o.team === g.team || !!g.spec) && PvpUI.watchedId(g) !== o.id;   // sem o nome de quem está sendo assistido (cobre a tela)       // PvP: nome só dos colegas (o nome atravessa parede)
+      v.tag.material.opacity = down ? 0.5 : 1;
     });
     for (const [id, v] of allyViews) if (!seen.has(id)) { scene.remove(v.root); allyViews.delete(id); }
   }
@@ -221,10 +224,11 @@
   }
 
   const Coop = (() => {
-    const st = { ws: null, id: null, host: false, code: "", status: "off", msg: "", players: [], stamp: "0", gm: "coop", gmSel: "coop", bots: false, local: false, started: false, diff: "normal", starting: false, over: false, name: "" };
+    const st = { ws: null, id: null, host: false, code: "", status: "off", msg: "", players: [], stamp: "0", gm: "coop", gmSel: "coop", bots: false, local: false, started: false, diff: "normal", starting: false, over: false, name: "",
+      pvp: null, spec: false, me: null, teams: null };              // sala personalizada (PvP): configuração, se eu assisto, meu lugar e os times da partida
     const lobby = {};                       // anfitrião: id -> { name, info, full }
     let acc = 0, sAcc = 0, sentZ = new Set(), sentP = new Set(), pingT = 0, game0 = null;
-    const WORLD = /^(wave|giant|elite|kill|clear|wall|hit|rshot|ally_down|infected|claw|inf_end|zrespawn|boost$|tank_|sam_|wraith_|lum_)/;
+    const WORLD = /^(wave|giant|elite|kill|clear|wall|hit|rshot|ally_down|infected|claw|inf_end|zrespawn|boost$|tank_|sam_|wraith_|lum_|pkill|pv_)/;
     const setMsg = (m, cls) => { st.msg = m; const e = $("coopStatus"); if (e) { e.textContent = m; e.className = "coop-status " + (cls || ""); } };
     const DEFAULT_SERVER = "arena-zumbi.playes.workers.dev";       // servidor online (salas co-op); o jogo pode ficar em outro endereço
     function serverHost() {
@@ -240,7 +244,33 @@
     function send(o, to) { if (!st.ws || st.ws.readyState !== 1) return; if (to) o.to = to; try { st.ws.send(JSON.stringify(o)); } catch (e) {} }
     const connected = () => !!(st.ws || st.local) && st.status === "on";
     function nameOf(id) { const p = st.players.find((q) => q.id === id); return p ? p.name : id === "p1" ? "Anfitrião" : "Jogador"; }
+    // ---------- sala personalizada: times e lugares ----------
+    function pvTeams() { const c = st.pvp; if (!c) return [1, 1]; const size = c.mode === "squad" ? 4 : c.mode === "duo" ? 2 : 1; return [Math.max(2, Math.round(c.max / size)), size]; }
+    function pvSeats() {                                                    // quem está em cada lugar (anfitrião + convidados)
+      const a = []; if (st.me && !st.me.spec) a.push({ id: "p1", team: st.me.team, slot: st.me.slot });
+      for (const id in lobby) if (!lobby[id].spec && lobby[id].team) a.push({ id, team: lobby[id].team, slot: lobby[id].slot });
+      return a;
+    }
+    function pvFree() {                                                    // próximo lugar livre, enchendo os times por igual
+      const [nt, size] = pvTeams(), used = new Set(pvSeats().map((q) => q.team + ":" + q.slot));
+      for (let j = 1; j <= size; j++) for (let t = 1; t <= nt; t++) if (!used.has(t + ":" + j)) return { team: t, slot: j };
+      return null;
+    }
+    function pvSpecN() { let n = 0; for (const id in lobby) if (lobby[id].spec) n++; return n; }
+    function pvPlace(id, want) {                                           // anfitrião: põe alguém num lugar (ou na torcida)
+      const L = id === "p1" ? st.me : lobby[id]; if (!L) return;
+      const [nt, size] = pvTeams();
+      if (want === "spec") { if (id !== "p1" && pvSpecN() < st.pvp.spec) { L.spec = true; L.team = 0; L.slot = 0; } return; }
+      if (want && want.team >= 1 && want.team <= nt && want.slot >= 1 && want.slot <= size && !pvSeats().some((q) => q.id !== id && q.team === want.team && q.slot === want.slot)) { L.spec = false; L.team = want.team; L.slot = want.slot; return; }
+      if (!want) { const f = pvFree(); if (f) { L.spec = false; L.team = f.team; L.slot = f.slot; } else if (id !== "p1" && pvSpecN() < st.pvp.spec) { L.spec = true; L.team = 0; L.slot = 0; } else L.full = false; }
+    }
+    function pvReseat() {                                                  // mudou o modo ou o número de jogadores: refaz os lugares
+      const ids = ["p1"].concat(Object.keys(lobby).filter((id) => !lobby[id].spec));
+      st.me.team = 0; st.me.slot = 0; for (const id in lobby) if (!lobby[id].spec) { lobby[id].team = 0; lobby[id].slot = 0; }
+      for (const id of ids) pvPlace(id, null);
+    }
     function shirtOf(id) {                                                  // cada jogador tem uma das 4 cores; a ordem é sorteada por sala
+      if (st.gm === "pvp") { const p = st.players.find((q) => q.id === id); return TEAMC[(((p && p.team) || 1) - 1) % 8]; }
       let h = 2166136261; for (const c of st.code + "|" + st.stamp) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
       const p = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; const j = h % (i + 1); [p[i], p[j]] = [p[j], p[i]]; }
       return SHIRTS[p[(Number(String(id).slice(1)) - 1 || 0) % 4]];
@@ -249,6 +279,7 @@
     function renderLobby() {
       const e = $("coopPlayers"); if (!e) return;
       const on = connected();
+      if (typeof PvpUI !== "undefined") PvpUI.room(on && st.gm === "pvp");
       $("coopOff").hidden = on; $("coopOn").hidden = !on; $("coopModes").hidden = on;
       if (on) {
         $("coopRoom").textContent = st.label || st.code;
@@ -258,10 +289,11 @@
       }
       const pb = $("btnPlay"); if (pb) pb.textContent = on && !st.host ? "Aguardando anfitrião" : on ? (st.gm === "infect" ? "Iniciar infecção" : "Jogar em co-op") : "Jogar";
     }
-    function lobbyList() { return Object.keys(lobby).map((id) => ({ id, name: lobby[id].name })); }
+    function lobbyList() { return Object.keys(lobby).map((id) => ({ id, name: lobby[id].name, team: lobby[id].team || 0, slot: lobby[id].slot || 0, spec: lobby[id].spec ? 1 : 0 })); }
+    function pvPublic() { if (!st.pvp) return null; const c = Object.assign({}, st.pvp); c.pw = c.pw ? 1 : 0; return c; }
     function hostLobby() {
-      st.players = [{ id: "p1", name: st.name || "Anfitrião" }].concat(lobbyList());
-      send({ t: "lobby", players: st.players, started: st.started, diff: st.diff, stamp: st.stamp, gm: st.gm }); renderLobby();
+      st.players = [{ id: "p1", name: st.name || "Anfitrião", team: st.me ? st.me.team : 0, slot: st.me ? st.me.slot : 0, spec: 0 }].concat(lobbyList());
+      send({ t: "lobby", players: st.players, started: st.started, diff: st.diff, stamp: st.stamp, gm: st.gm, pvp: st.gm === "pvp" ? pvPublic() : null }); renderLobby();
     }
     // versão do app: "web" (site), "apk"/"exe" (apps atuais) ou "old" (apps de antes da mudança de serviço: sem online)
     function appShell() {
@@ -272,8 +304,10 @@
       } catch (e) {}
       return "web";
     }
+    let pendPvp = null;                                                    // configuração da sala personalizada que está sendo criada
     async function open(role, label, pass) {
       leave(true);
+      if (role === "host" && st.gmSel === "pvp") st.pvp = pendPvp; else if (role === "host" && st.gmSel !== "pvp") st.pvp = null;
       const shell = appShell();
       if (shell === "old") { setMsg("O online só funciona na versão nova do jogo. Baixe em machine-gamesdev.itch.io/arena-zumbi", "err"); return; }
       if (window.__azOutdated) { setMsg("Atualize o jogo para jogar online: feche e abra o jogo (no site, recarregue a página).", "err"); return; }
@@ -282,7 +316,7 @@
       const h = serverHost(), pw = await hashPw(pass);
       st.name = (S.name || "Sobrevivente").slice(0, 14); st.code = code; st.label = String(label).trim().slice(0, 16); st.host = role === "host"; if (st.host) st.gm = st.gmSel; st.status = "connecting"; setMsg("Conectando...");
       const local = /^(localhost|127\.|192\.168\.|10\.)/.test(h);
-      let ws; try { ws = new WebSocket((local ? "ws://" : "wss://") + h + "/ws/" + code + "?role=" + role + "&app=" + shell + "&cv=" + (typeof GAME_VERSION === "undefined" ? 0 : GAME_VERSION) + (pw ? "&pw=" + pw : "") + (role === "host" ? "&max=" + (st.gmSel === "infect" ? 12 : 4) : "")); } catch (e) { setMsg("Não consegui conectar ao servidor.", "err"); st.status = "off"; return; }
+      let ws; try { ws = new WebSocket((local ? "ws://" : "wss://") + h + "/ws/" + code + "?role=" + role + "&app=" + shell + "&cv=" + (typeof GAME_VERSION === "undefined" ? 0 : GAME_VERSION) + (pw ? "&pw=" + pw : "") + (role === "host" ? "&max=" + (st.gmSel === "pvp" && st.pvp ? Math.min(12, st.pvp.max + st.pvp.spec) : st.gmSel === "infect" ? 12 : 4) : "")); } catch (e) { setMsg("Não consegui conectar ao servidor.", "err"); st.status = "off"; return; }
       st.ws = ws;
       ws.onopen = () => { pingT = performance.now(); };
       ws.onmessage = (ev) => { if (ws !== st.ws) return; if (ev.data === "pong") return; let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
@@ -292,6 +326,8 @@
       ws.onerror = () => {};
     }
     function leave(silent) {
+      if (st.host && st.gm === "pvp") st.gm = "coop";
+      st.pvp = st.host ? st.pvp : null; st.me = null; st.spec = false; st.teams = null;
       const ws = st.ws; st.ws = null; st.local = false; st.status = "off"; st.started = false; st.players = []; st.over = false; for (const k in lobby) delete lobby[k];
       if (ws) { try { ws.close(); } catch (e) {} }
       if (!silent) setMsg("");
@@ -302,14 +338,17 @@
       switch (m.t) {
         case "welcome":
           st.id = m.id; st.status = "on"; setMsg(st.host ? "Sala criada. Passe o nome (e a senha) aos amigos." : "Você entrou na sala.", "ok");
-          if (st.host) { st.started = false; st.stamp = Math.random().toString(36).slice(2, 8); hostLobby(); } else { send({ t: "hello", name: st.name }); renderLobby(); }
+          if (st.host) { st.started = false; st.stamp = Math.random().toString(36).slice(2, 8); if (st.gm === "pvp") { st.me = { team: 0, slot: 0, spec: false }; pvPlace("p1", null); } hostLobby(); } else { send({ t: "hello", name: st.name }); renderLobby(); }
           break;
         case "error": setMsg(m.m || "Erro.", "err"); st.status = "error"; break;
         case "closed": setMsg("O anfitrião saiu da sala.", "err"); endMatchForGuest(); leave(true); break;
         // --- anfitrião ---
         case "join": break;
-        case "hello": if (!st.host) break; lobby[m.from] = Object.assign(lobby[m.from] || {}, { name: String(m.name || "Jogador").slice(0, 14) }); hostLobby();
-          if (st.started) send({ t: "start", diff: st.diff, gm: st.gm }, m.from); break;
+        case "hello": if (!st.host) break; lobby[m.from] = Object.assign(lobby[m.from] || {}, { name: String(m.name || "Jogador").slice(0, 14) });
+          if (st.gm === "pvp") { if (st.started) { lobby[m.from].spec = true; lobby[m.from].team = 0; } else pvPlace(m.from, null); }   // partida rolando: entra assistindo
+          hostLobby();
+          if (st.started) send(startMsg(m.from), m.from); break;
+        case "pslot": if (!st.host || st.gm !== "pvp" || st.started || !lobby[m.from]) break; pvPlace(m.from, m.spec ? "spec" : { team: m.team | 0, slot: m.slot | 0 }); hostLobby(); break;
         case "info": if (!st.host || !lobby[m.from]) break; lobby[m.from].info = m.info; lobby[m.from].full = true; if (game && game.coop) hostAddRemote(m.from); break;
         case "leave": if (!st.host) break; delete lobby[m.id]; if (game && game.coop) game.removeRemote(m.id); hostLobby();
           if (game && game.coop) feedLine("JOGADOR SAIU", false, "dim"); break;
@@ -321,8 +360,11 @@
         case "claw": if (st.host && game && game.coop) game.claw(m.from, !!m.h); break;
         case "pot": if (st.host && game && game.coop && Array.isArray(m.o) && Array.isArray(m.d)) game.throwPotion(m.from, String(m.k), m.o.slice(0, 3).map(Number), m.d.slice(0, 3).map(Number)); break;
         // --- convidado ---
-        case "lobby": st.players = m.players || []; st.stamp = m.stamp || st.stamp; st.gm = m.gm || "coop"; st.started = !!m.started; st.diff = m.diff || st.diff; renderLobby(); break;
+        case "lobby": st.players = m.players || []; st.stamp = m.stamp || st.stamp; st.gm = m.gm || "coop"; st.started = !!m.started; st.diff = m.diff || st.diff; st.pvp = m.pvp || null;
+          { const me = st.players.find((q) => q.id === st.id); st.spec = !!(me && me.spec); st.me = me || null; }
+          renderLobby(); break;
         case "start": st.diff = m.diff || "normal"; st.gm = m.gm || st.gm; st.started = true; st.over = false;
+          if (m.pvp) { st.pvp = m.pvp; st.teams = m.teams || {}; st.spec = !st.teams[st.id]; }
           if (state === "menu" || state === "dead") { st.starting = true; try { startGame(); } finally { st.starting = false; } }
           renderLobby(); break;
         case "snap": if (game && game.coop && game.coop.role === "guest") game.applySnapshot(m, 0); break;
@@ -340,6 +382,8 @@
     }
     function hostAddRemote(id) {
       const L = lobby[id]; if (!L || !game || !game.coop) return;
+      if (game.gm === "pvp" && (L.spec || !st.teams || !st.teams[id])) { L.needFull = true; return; }   // quem assiste não entra no mapa
+      if (game.gm === "pvp") { const a = game.addRemote(id, L.name, L.info || {}); a.team = st.teams[id]; game.pvJoin(a); L.needFull = true; return; }
       if (game.gm === "infect" && 1 + game.others.length >= MAX_INF) {            // jogador de verdade entrou: sai um bot
         const b = game.others.filter((o) => o.bot && o.id !== id).sort((a, c) => (a.team === "h") - (c.team === "h"))[0];
         if (b) game.removeRemote(b.id);
@@ -348,12 +392,23 @@
       if (game.gm === "infect" && game.inf) game.infectJoin(id);   // colete na preparação; no meio da rodada já chega zumbi
     }
     // ---------------- ligação com o jogo ----------------
-    function hostStartBroadcast() { st.started = true; st.over = false; st.diff = S.diff; send({ t: "start", diff: st.diff, gm: st.gm }); hostLobby(); }
+    function startMsg() { return st.gm === "pvp" ? { t: "start", diff: st.diff, gm: st.gm, pvp: pvPublic(), teams: st.teams || {} } : { t: "start", diff: st.diff, gm: st.gm }; }
+    function hostStartBroadcast() {
+      st.started = true; st.over = false; st.diff = S.diff;
+      if (st.gm === "pvp") { st.teams = {}; for (const q of pvSeats()) st.teams[q.id] = String(q.team); st.spec = false; }
+      send(startMsg()); hostLobby();
+    }
     function attach(g) {
       if (!connected()) { game0 = null; return; }
       g.enableCoop(st.host ? "host" : "guest", st.id); game0 = g; acc = sAcc = 0; sentZ = new Set(); sentP = new Set(); st.over = false;
-      if (st.host && st.gm === "infect") g.infectStart(); else if (!st.host) g.gm = st.gm === "infect" ? "infect" : "";
+      if (st.host && st.gm === "infect") g.infectStart(); else if (!st.host) g.gm = st.gm === "infect" ? "infect" : st.gm === "pvp" ? "pvp" : "";
       if (st.host) { for (const id in lobby) if (lobby[id].info) hostAddRemote(id); }
+      if (st.gm === "pvp") {                                               // sala personalizada: sem zumbis, times e rodadas
+        g.spec = !st.host && st.spec; if (g.spec) g.alive = false;
+        g.between = false; g.bannerT = 0; g.banner = ""; g.bannerSub = "";      // sem o aviso de ondas
+        if (st.host) g.pvpStart(st.pvp, st.teams || {});
+        if (typeof pvpEnv !== "undefined") pvpEnv = st.pvp && st.pvp.day ? "tarde" : "night";
+      }
       if (st.host && st.gm === "infect" && (st.bots || st.local)) fillBots(g);   // bots só na Infecção (online: se ativado; offline: sempre)
     }
     const active = () => connected() && !!game && !!game.coop;
@@ -451,7 +506,7 @@
         if (g.boostT > 0) t += " · VELOCIDADE " + Math.ceil(g.boostT) + " s";
       }
       if (t !== infKey) { infKey = t; e.textContent = t; e.hidden = !t; e.classList.toggle("z", g.team === "z"); }
-      const down = !on && !!g.coop && !g.alive && active() && !ended();   // co-op: caído até a próxima onda
+      const down = !on && g.gm !== "pvp" && !!g.coop && !g.alive && active() && !ended();   // co-op: caído até a próxima onda
       const rk = cd || (down ? "onda" : 0);
       if (rk !== rsKey) {
         rsKey = rk; const r = $("respawn"), n = $("respawnN"), k = $("respawnK");
@@ -470,7 +525,7 @@
       if (!active()) { infHud(g); if (teamKey) { teamKey = ""; e.innerHTML = ""; } return; }
       if (!g.others.length) { infHud(g); if (teamKey) { teamKey = ""; e.innerHTML = ""; } return; }
       infHud(g);
-      const rows = g.others.map((o) => { const L = g.lifeOf(o.id, o); return [(o.name || nameOf(o.id)) + (o.team === "z" ? " (zumbi)" : ""), Math.max(0, Math.round(L[0])), L[1], o.alive && L[0] > 0, slotOf(o.id), o.id, o.team === "z" ? 1 : 0]; });
+      const rows = g.others.filter((o) => g.gm !== "pvp" || o.team === g.team).map((o) => { const L = g.lifeOf(o.id, o); return [(o.name || nameOf(o.id)) + (o.team === "z" ? " (zumbi)" : ""), Math.max(0, Math.round(L[0])), L[1], o.alive && L[0] > 0, slotOf(o.id), o.id, o.team === "z" ? 1 : 0]; });
       const k = JSON.stringify(rows); if (k === teamKey) return; teamKey = k;
       e.innerHTML = rows.map((r) => '<div class="tm' + (r[3] ? "" : " down") + '"><i style="background:' + colorHex(shirtOf(r[5])) + '"></i><b>' + String(r[0]).replace(/[<>&]/g, "") + '</b><u><s style="width:' + Math.round(100 * clamp(r[1] / r[2], 0, 1)) + '%' + (r[6] ? ';background:#c0392b' : '') + '"></s></u></div>').join("");
     }
@@ -489,7 +544,7 @@
       paintBots();
       modes.forEach((b) => b.addEventListener("click", () => { st.gmSel = b.getAttribute("data-gm"); paint(); }));
       paint();
-      const go = (role) => { try { localStorage.setItem("arena-zumbi-room", nm.value.trim()); } catch (e) {} open(role, nm.value, $("coopPass").value); };
+      const go = (role) => { if (st.gmSel === "pvp") { st.gmSel = "coop"; paint(); } try { localStorage.setItem("arena-zumbi-room", nm.value.trim()); } catch (e) {} open(role, nm.value, $("coopPass").value); };
       $("btnCoopCreate").addEventListener("click", () => go("host"));
       $("btnCoopOffline").addEventListener("click", () => {                      // infecção sem internet: você contra/ao lado de 11 bots
         leave(true); st.local = true; st.status = "on"; st.host = true; st.id = "p1"; st.gm = "infect"; st.code = "OFFLINE"; st.label = "Offline";
@@ -501,5 +556,15 @@
       for (const id of ["coopName", "coopPass"]) $(id).addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") go("guest"); });
       renderLobby();
     }
-    return { st, active, ended, attach, afterUpdate, hostStartBroadcast, sendInfo, hud, onToMenu, bindUI, nameOf, slotOf, shirtOf, claw, throwPot, connected, leave, isHost: () => st.host, inRoom: () => connected(), toast: (m) => setMsg(m, "err"), lobby };
+    // ---------- sala personalizada: criar, mudar de lugar, configurar ----------
+    function pvpCreate(cfg) {                                              // só a conta dev1 vê o botão (app4b: isDev1)
+      st.gmSel = "pvp"; st.pvp = pendPvp = cfg; const id = String(1000000 + Math.floor(Math.random() * 8999999)); cfg.id = id;
+      return open("host", id, cfg.pw || "");
+    }
+    function pvpSeat(team, slot) { if (st.started) return; if (st.host) { pvPlace("p1", { team, slot }); hostLobby(); } else send({ t: "pslot", team, slot }); }
+    function pvpSpec() { if (st.started || st.host) return; send({ t: "pslot", spec: 1 }); }
+    function pvpConfig(cfg) { if (!st.host || st.started) return; const pw = st.pvp.pw; st.pvp = Object.assign(st.pvp, cfg, { pw }); pvReseat(); hostLobby(); }
+    function pvpCanStart() { const t = new Set(pvSeats().map((q) => q.team)); return t.size >= 2; }
+    return { st, active, ended, attach, afterUpdate, hostStartBroadcast, sendInfo, hud, onToMenu, bindUI, nameOf, slotOf, shirtOf, claw, throwPot, connected, leave, isHost: () => st.host, inRoom: () => connected(), toast: (m) => setMsg(m, "err"), lobby,
+      pvpCreate, pvpSeat, pvpSpec, pvpConfig, pvpCanStart, pvTeams, teamColor: (t) => colorHex(TEAMC[((Number(t) || 1) - 1) % 8]), setMsg };
   })();
