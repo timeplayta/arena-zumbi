@@ -146,7 +146,8 @@
       v.body.scale.y = 1;
       if (!down) { v.aim.rotation.x -= lean; v.head.rotation.x = -lean * 0.8; }   // arma e olhar continuam na mira
       v.flash.visible = (o.flash || 0) > 0;
-      v.tag.visible = (g.gm !== "pvp" || o.team === g.team || !!g.spec) && PvpUI.watchedId(g) !== o.id;   // sem o nome de quem está sendo assistido (cobre a tela)       // PvP: nome só dos colegas (o nome atravessa parede)
+      const watched = PvpUI.watchedId(g) === o.id; v.root.visible = !watched;       // assistindo pelos olhos dele: o boneco some (a câmera fica dentro da cabeça)
+      v.tag.visible = (g.gm !== "pvp" || o.team === g.team || !!g.spec) && !watched;   // PvP: nome só dos colegas (o nome atravessa parede)
       v.tag.material.opacity = down ? 0.5 : 1;
     });
     for (const [id, v] of allyViews) if (!seen.has(id)) { scene.remove(v.root); allyViews.delete(id); }

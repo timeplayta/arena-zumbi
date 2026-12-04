@@ -800,7 +800,16 @@
     camera.fov = vfovFor(hfov); camera.updateProjectionMatrix();
     animateGun(dt, g); if (zm) knife.visible = false; ZArms.update(g, dt); PotVM.update(g, dt);
     if (KnifeVM.update(g, dt)) knife.visible = false;               // faca padrão: modelo M9 com braços
-    if (pvSpec && PvpUI.specCam(g, camera)) { gunRoot.visible = false; knife.visible = false; }   // eliminado/assistindo: câmera atrás de quem joga
+    if (pvSpec) {                                                   // eliminado/assistindo: vê pelos olhos de quem joga, com a arma dele
+      const o = PvpUI.specCam(g, camera, dt);
+      if (o) {
+        const cfg = L.WEAPONS[o.wi] || c, fl = o.flash || 0, pg = Object.create(g);
+        pg.w = () => ({ cfg }); pg.ads = false; pg.reloading = false; pg.sprinting = false; pg.runShoot = false; pg.knifeOut = false; pg.switchT = 0; pg.meleeT = 0; pg.cool = 0;
+        pg.moving = !!o.mv; pg.bob = g.time * 9; pg.kick = fl > 0 ? 0.8 : 0; pg.flashT = fl;
+        setViewGun(pg.w()); animateGun(dt, pg); gunRoot.visible = true; knife.visible = false;
+        camera.fov = vfovFor(S.fov); camera.updateProjectionMatrix();
+      } else { gunRoot.visible = false; knife.visible = false; }
+    }
     flickerT -= dt;
     if (flickerT <= 0) { flickerT = rand(0.04, 0.2); lampLights[2].intensity = env.lamp * (Math.random() < 0.25 ? rand(0, 0.5) : 1); }
     syncZombies(g); Gore.update(dt); if (Gore.busy()) Gore.camera(camera, dt);

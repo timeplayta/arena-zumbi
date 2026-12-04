@@ -81,8 +81,9 @@
 #pvpMid .c{font-size:min(5vw,30px);color:#ddd;letter-spacing:.05em}
 #pvpSpec{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.65);padding:6px 16px;font-family:var(--font-display);font-size:22px;letter-spacing:.05em;pointer-events:none;text-align:center}
 #pvpSpec small{display:block;font-size:15px;color:#bbb}
+#pvpSpec .hp{color:#6fe08a;font-weight:500;margin-left:6px}
 #hud.pvpmode .wave,#hud.pvpmode .stat,#hud.pvpmode #score,#hud.pvpmode .score{display:none!important}
-#stage.pvpspec #touch,#stage.pvpspec #tzone,#stage.pvpspec #hint,#hud.pvpspec .vital,#hud.pvpspec .ammo,#hud.pvpspec .slots,#hud.pvpspec .pots,#hud.pvpspec #cross,#hud.pvpspec .radar-box{display:none!important}
+#stage.pvpspec #touch,#stage.pvpspec #tzone,#stage.pvpspec #hint,#hud.pvpspec .vital,#hud.pvpspec .ammo,#hud.pvpspec .slots,#hud.pvpspec .pots,#hud.pvpspec .radar-box{display:none!important}
 `;
     let built = false, open = false, specIdx = 0, cfgEdit = null, mapImg = "";
     const MODES = { solo: [2, 4, 6, 8], duo: [4, 6, 8], squad: [8] };
@@ -241,7 +242,7 @@
       const watching = (!g.alive || g.spec) && P.ph !== "over";
       if (H) H.classList.toggle("pvpspec", watching); const STG = $("stage"); if (STG) STG.classList.toggle("pvpspec", watching);
       let sk = "";
-      if (watching) { const tg = specTarget(g); sk = tg ? "<span>ASSISTINDO</span> <span translate=\"no\">" + esc(tg.name) + "</span><small>" + (IS_TOUCH ? "Toque para trocar de jogador" : "Clique para trocar de jogador") + "</small>" : g.spec ? "<span>VOCÊ ESTÁ ASSISTINDO</span>" : "<span>VOCÊ FOI ELIMINADO</span><small>Volta na próxima rodada</small>"; }
+      if (watching) { const tg = specTarget(g); sk = tg ? "<span>ASSISTINDO</span> <span translate=\"no\">" + esc(tg.name) + "</span> <b class=\"hp\">♥ " + Math.max(0, Math.round(tg.o.hp)) + "</b><small>" + (IS_TOUCH ? "Toque para trocar de jogador" : "Clique para trocar de jogador") + "</small>" : g.spec ? "<span>VOCÊ ESTÁ ASSISTINDO</span>" : "<span>VOCÊ FOI ELIMINADO</span><small>Volta na próxima rodada</small>"; }
       if (sk !== specKey) { specKey = sk; Sp.innerHTML = sk; }
       Sp.hidden = !sk;
     }
@@ -255,16 +256,17 @@
       specIdx = ((specIdx % l.length) + l.length) % l.length;
       const o = l[specIdx]; return { o, name: o.name || Coop.nameOf(o.id) };
     }
-    function specCam(g, cam) {                                            // câmera atrás do ombro de quem está jogando
-      const t = specTarget(g); if (!t) return false;
-      const o = t.o, yw = o.yaw, ch = (o.gz || 0) + (o.cr ? 1.7 : 2.15);
-      let d = 2.6;                                                        // chega mais perto se um poste ou caixa tapar a visão
-      while (d > 0.7 && L.segBlocked(o.x, o.y, o.x + Math.sin(yw) * d, o.y - Math.cos(yw) * d, ch)) d -= 0.3;
-      const x = o.x + Math.sin(yw) * d, y = o.y - Math.cos(yw) * d;
-      const p = L.pushOut(x, y, 0.3, 0);
-      cam.position.set(p[0], ch, -p[1]);
-      cam.rotation.set(clamp((o.pitch || 0) * 0.6 - 0.2, -0.9, 0.6), yw, 0);
-      return true;
+    let sv = null;                                                        // câmera de quem assiste, suavizada
+    function specCam(g, cam, dt) {                                        // assiste pelos olhos de quem está jogando (primeira pessoa)
+      const t = specTarget(g); if (!t) { sv = null; return null; }
+      const o = t.o, C = L.C, crT = o.cr ? 1 : 0;
+      if (!sv || sv.id !== o.id) sv = { id: o.id, x: o.x, y: o.y, yaw: o.yaw, pitch: o.pitch || 0, cr: crT, gz: o.gz || 0 };
+      const k = 1 - Math.exp(-18 * (dt || 0.016)), kc = 1 - Math.exp(-10 * (dt || 0.016));
+      sv.x += (o.x - sv.x) * k; sv.y += (o.y - sv.y) * k; sv.gz += ((o.gz || 0) - sv.gz) * k;
+      sv.yaw = L.wrapAngle(sv.yaw + L.wrapAngle(o.yaw - sv.yaw) * k); sv.pitch += ((o.pitch || 0) - sv.pitch) * k; sv.cr += (crT - sv.cr) * kc;
+      cam.position.set(sv.x, sv.gz + C.EYE_H - C.CROUCH_DROP * sv.cr, -sv.y);
+      cam.rotation.set(sv.pitch, sv.yaw, 0);
+      return o;
     }
     function nextSpec() { specIdx++; }
     function watchedId(g) { if (!g || g.gm !== "pvp" || (g.alive && !g.spec)) return null; const t = specTarget(g); return t ? t.o.id : null; }
