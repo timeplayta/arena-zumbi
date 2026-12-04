@@ -2369,8 +2369,8 @@ const Logic = (function () {
   const GP = Game.prototype;
   GP.pvpStart = function (cfg, teams) {
     this.gm = "pvp"; this.zombies = []; this.pickups = []; this.toSpawn = 0; this.wave = 0; this.between = false; this.bannerT = 0; this.banner = ""; this.bannerSub = "";
-    const n = Math.max(1, Math.min(9, cfg.rounds | 0 || 7));
-    this.pv = { ph: "prep", t: 5, r: 0, n, need: Math.floor(n / 2) + 1, sc: {}, w: "", m: "", hp: cfg.hp || 100, ammo: cfg.ammo !== false, spd: cfg.spd || 1, rt: cfg.time || 120, mode: cfg.mode || "solo", k: {} };
+    const need = Math.max(1, Math.min(9, cfg.rounds | 0 || 4)), n = 40;   // vence quem fizer "need" rodadas primeiro (empate não conta; 40 é só uma trava de segurança)
+    this.pv = { ph: "prep", t: 5, r: 0, n, need, sc: {}, w: "", m: "", hp: cfg.hp || 100, ammo: cfg.ammo !== false, spd: cfg.spd || 1, rt: cfg.time || 120, mode: cfg.mode || "solo", k: {} };
     this.team = String(teams[this.coop ? this.coop.id : "p1"] || "1");
     for (const o of this.others) o.team = String(teams[o.id] || "2");
     this.pvRound();

@@ -408,7 +408,7 @@
         g.spec = !st.host && st.spec; if (g.spec) g.alive = false;
         g.between = false; g.bannerT = 0; g.banner = ""; g.bannerSub = "";      // sem o aviso de ondas
         if (st.host) g.pvpStart(st.pvp, st.teams || {});
-        if (typeof pvpEnv !== "undefined") pvpEnv = st.pvp && st.pvp.day ? "tarde" : "night";
+        if (typeof pvpEnv !== "undefined") pvpEnv = "tarde";                    // sala personalizada: sempre de dia
       }
       if (st.host && st.gm === "infect" && (st.bots || st.local)) fillBots(g);   // bots só na Infecção (online: se ativado; offline: sempre)
     }

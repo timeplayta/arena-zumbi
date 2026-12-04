@@ -193,7 +193,7 @@
   const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xaabbd0, transparent: true, opacity: 0.32 }));
   rain.frustumCulled = false; rain.visible = false; scene.add(rain);
 
-  let pvpEnv = "night";                                              // sala personalizada: "tarde" (dia) ou "night" (noite), escolhido na sala
+  let pvpEnv = "tarde";                                              // sala personalizada: "tarde" (dia) ou "night" (noite), escolhido na sala
   function applyEnv() {
     env = (L.getMap() === "predio" ? TowerUI.env() : L.getMap() === "italia" ? ENVS.tarde : L.getMap() === "porto" ? ENVS[pvpEnv] : ENVS[S.env]) || ENVS.night;          // a vila da Infecção é sempre de tarde; o prédio é escuro; o Porto segue a sala (dia/noite)
     scene.fog.color.setHex(env.fog); scene.fog.density = env.dens;

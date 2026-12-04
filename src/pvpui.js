@@ -62,6 +62,7 @@
 .pr-msg{flex:1;min-width:150px;color:#ffcf8a;font-size:14px;text-align:right}
 .pr-go{background:linear-gradient(180deg,#ffbe3d,#e8870c);color:#1b1206;border:3px solid #fff3;padding:10px 34px;font-family:var(--font-display);font-size:34px;letter-spacing:.06em;font-style:italic;cursor:pointer;clip-path:polygon(8% 0,100% 0,100% 100%,0 100%)}
 .pr-go[disabled]{filter:grayscale(.7);opacity:.7;cursor:default}
+@media (max-height:620px){.pv-modal h3{font-size:22px;padding:8px 52px 7px 14px}.pv-form{padding:8px 14px 2px;gap:5px 10px}.pv-form input[type=text],.pv-form input[type=password],.pv-form select{padding:4px 8px;font-size:14px}.pv-form label.k{font-size:14px}.pv-sep{padding-top:4px;font-size:16px}.pv-btns{padding:8px 14px 10px}.pv-btns button{font-size:20px;padding:6px 14px}.pv-err{min-height:0}.pv-modal .pv-x{height:32px}}
 @media (max-height:620px){.pr-main{padding:8px;gap:10px}.pr-map{aspect-ratio:16/5;margin:6px 10px}.pr-info{font-size:13px}.pr-info dd{font-size:16px}.pr-comp{margin-top:6px;padding:6px 12px 8px}.pr-comp h4{font-size:17px;margin-bottom:4px}.pr-grid{gap:2px 8px;padding:5px 8px}.pr-grid b{font-size:16px}.pr-head{padding:6px 10px}.pr-head b{font-size:22px}.pr-slot{height:30px;font-size:18px}.pr-foot{padding:0 8px 8px}.pr-go{font-size:28px;padding:6px 26px}}
 @media (max-width:700px){.pr-main{flex-direction:column}.pr-left{width:auto}.pr-teams{grid-template-columns:1fr 1fr}.pr-go{font-size:28px;padding:8px 26px}}
 #pvpTop{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:0;z-index:6;pointer-events:none;font-family:var(--font-display);filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
@@ -87,7 +88,7 @@
 `;
     let built = false, open = false, specIdx = 0, cfgEdit = null, mapImg = "";
     const MODES = { solo: [2, 4, 6, 8], duo: [4, 6, 8], squad: [8] };
-    const def = () => ({ name: "Sala de " + ((typeof session !== "undefined" && session && session.name) || "dev1"), pw: "", mode: "solo", max: 2, spec: 0, day: true, rounds: 7, hp: 100, ammo: true, spd: 1, time: 120 });
+    const def = () => ({ name: "Sala de " + ((typeof session !== "undefined" && session && session.name) || "dev1"), pw: "", mode: "squad", max: 8, spec: 0, day: true, rounds: 4, hp: 100, ammo: true, spd: 1, time: 120 });   // sempre squad 4x4 e de dia
     function build() {
       if (built) return; built = true;
       const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -112,12 +113,9 @@
       ov.innerHTML = '<div class="pv-modal" role="dialog" aria-modal="true"><button type="button" class="pv-x" aria-label="Fechar">✕</button><h3>' + (edit ? "Configurar sala" : "Criar sala personalizada") + '</h3><div class="pv-form">' +
         '<label class="k" for="pvName">Nome da Sala</label><input type="text" id="pvName" maxlength="20" autocomplete="off" value="' + esc(c.name) + '"' + (edit ? " disabled" : "") + ">" +
         '<label class="k" for="pvPw">Senha</label><input type="password" id="pvPw" maxlength="16" autocomplete="off" placeholder="Clique para digitar a senha"' + (edit ? ' disabled placeholder="(não muda depois de criar)"' : "") + ">" +
-        '<span class="k">Modo</span><div class="pv-radios">' + ["solo", "duo", "squad"].map((m) => '<label><input type="radio" name="pvMode" value="' + m + '"' + (c.mode === m ? " checked" : "") + ">" + m.toUpperCase() + "</label>").join("") + "</div>" +
-        '<label class="k" for="pvMax">N. de jogadores</label><select id="pvMax"></select>' +
         '<label class="k" for="pvSpecN">N. Espectadores</label><select id="pvSpecN"></select>' +
-        '<span class="k">Tempo no mapa</span><div class="pv-radios"><label><input type="radio" name="pvDay" value="1"' + (c.day ? " checked" : "") + '>Dia</label><label><input type="radio" name="pvDay" value="0"' + (!c.day ? " checked" : "") + ">Noite</label></div>" +
         '<div class="pv-sep">Modo competitivo</div>' +
-        '<label class="k" for="pvRounds">Rodadas</label><select id="pvRounds">' + opts([1, 3, 5, 7, 9], c.rounds) + "</select>" +
+        '<label class="k" for="pvRounds">Rodadas para vencer</label><select id="pvRounds">' + opts([4, 5, 6, 7], c.rounds) + "</select>" +
         '<label class="k" for="pvHp">Vida</label><select id="pvHp">' + opts([100, 150, 200], c.hp) + "</select>" +
         '<label class="k" for="pvTime">Tempo da rodada</label><select id="pvTime">' + opts([60, 90, 120, 180], c.time, (x) => Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0")) + "</select>" +
         '<label class="k" for="pvAmmo">Munição finita</label><select id="pvAmmo"><option value="1"' + (c.ammo ? " selected" : "") + '>Sim</option><option value="0"' + (!c.ammo ? " selected" : "") + ">Não</option></select>" +
@@ -125,22 +123,14 @@
         '</div><div class="pv-err" id="pvErr"></div><div class="pv-btns"><button type="button" class="pv-cancel" id="pvCancel">Cancelar</button><button type="button" class="pv-ok" id="pvOk">Confirmar</button></div></div>';
       document.body.appendChild(ov);
       const q = (s) => ov.querySelector(s);
-      const fill = () => {
-        const mode = q('input[name="pvMode"]:checked').value, mx = MODES[mode], cur2 = Number(q("#pvMax").value) || c.max;
-        q("#pvMax").innerHTML = opts(mx, mx.indexOf(cur2) >= 0 ? cur2 : mx[0]);
-        const room = 12 - Number(q("#pvMax").value), sp = [0, 2, 4].filter((n) => n <= room), csp = Number(q("#pvSpecN").value || c.spec);
-        q("#pvSpecN").innerHTML = opts(sp, sp.indexOf(csp) >= 0 ? csp : 0);
-      };
-      ov.querySelectorAll('input[name="pvMode"]').forEach((r) => r.addEventListener("change", fill));
-      q("#pvMax").addEventListener("change", fill);
-      fill();
+      q("#pvSpecN").innerHTML = opts([0, 2, 4], [0, 2, 4].indexOf(c.spec) >= 0 ? c.spec : 0);
       for (const i of ov.querySelectorAll("input")) i.addEventListener("keydown", (e) => e.stopPropagation());
       const close = () => ov.remove();
       q(".pv-x").addEventListener("click", close); q("#pvCancel").addEventListener("click", close);
       q("#pvOk").addEventListener("click", async () => {
         const n = {
-          name: q("#pvName").value.trim().slice(0, 20) || c.name, pw: edit ? c.pw : q("#pvPw").value.slice(0, 16), mode: q('input[name="pvMode"]:checked').value,
-          max: Number(q("#pvMax").value), spec: Number(q("#pvSpecN").value), day: q('input[name="pvDay"]:checked').value === "1",
+          name: q("#pvName").value.trim().slice(0, 20) || c.name, pw: edit ? c.pw : q("#pvPw").value.slice(0, 16), mode: "squad",
+          max: 8, spec: Number(q("#pvSpecN").value), day: true,
           rounds: Number(q("#pvRounds").value), hp: Number(q("#pvHp").value), time: Number(q("#pvTime").value), ammo: q("#pvAmmo").value === "1", spd: Number(q("#pvSpd").value),
         };
         if (edit) { if (n.max + n.spec > (Coop.st.pvp.max + Coop.st.pvp.spec)) { q("#pvErr").textContent = "A sala já foi aberta com " + (Coop.st.pvp.max + Coop.st.pvp.spec) + " vagas no total. Para mais vagas, crie outra sala."; return; } Coop.pvpConfig(n); close(); return; }
@@ -149,12 +139,13 @@
         await Coop.pvpCreate(n);
         close();
       });
-      setTimeout(() => { const i = q(edit ? "#pvMax" : "#pvName"); if (i) i.focus(); }, 30);
+      setTimeout(() => { const i = q(edit ? "#pvSpecN" : "#pvName"); if (i) i.focus(); }, 30);
     }
     // ---------------- sala ----------------
     const teamName = (t, players) => {                                    // solo: o nome do jogador; times: "Time 1"...
       const st = Coop.st, c = st.pvp;
-      if (c && c.mode === "solo") { const p = (players || st.players).find((q) => String(q.team) === String(t) && !q.spec); if (p) return p.name; }
+      const inT = (players || st.players).filter((q) => String(q.team) === String(t) && !q.spec);
+      if (c && (c.mode === "solo" || inT.length === 1) && inT[0]) return inT[0].name;          // time de um jogador só (X1): mostra o nome dele
       return "Time " + t;
     };
     const modeText = (c) => c.mode === "solo" ? (c.max === 2 ? "X1" : "Todos contra todos") : c.mode === "duo" ? "Contra dupla" : "Contra squad";
@@ -177,14 +168,14 @@
         }
         teams += '<div class="pr-team" style="--tc:' + Coop.teamColor(t) + '"><div class="num">' + t + '</div><div class="slots">' + rows + "</div></div>";
       }
-      const img = mapImg ? (c.day ? mapImg.day : mapImg.night) : "";
+      const img = mapImg ? mapImg.day : "";
       const canGo = st.host && !st.started && Coop.pvpCanStart();
       el.innerHTML = '<div class="pr-main"><div class="pr-left"><div class="pr-head"><span class="bar"></span><b translate="no">ID ' + esc(st.label || st.code) + "</b>" + (c.pw ? "🔒" : "") +
         '<span class="ic">' + (st.host && !st.started ? '<button type="button" data-a="cfg" title="Configurar" aria-label="Configurar">⚙</button>' : "") + '<button type="button" data-a="share" title="Convidar" aria-label="Convidar">⇪</button></span></div>' +
         '<div class="pr-name" translate="no">' + esc(c.name || "") + "</div>" +
-        '<div class="pr-map" style="background-image:url(' + img + ')"><i>' + (c.day ? "☀" : "☾") + "</i><span>" + (c.day ? "PORTO · DIA" : "PORTO · NOITE") + "</span></div>" +
+        '<div class="pr-map" style="background-image:url(' + img + ')"><i>☀</i><span>PORTO · DIA</span></div>' +
         '<dl class="pr-info"><dt>Modo da sala:</dt><dd>PERSONALIZADA</dd><dt>Tipo de sala:</dt><dd>' + c.mode.toUpperCase() + " (" + seated.length + "/" + c.max + ")</dd><dt>Modo de jogo:</dt><dd>" + modeText(c).toUpperCase() + "</dd></dl>" +
-        '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>" + Math.floor(c.time / 60) + ":" + String(c.time % 60).padStart(2, "0") + "</b><span>Zumbis</span><b>NÃO</b></div></div></div>" +
+        '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas para vencer</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>" + Math.floor(c.time / 60) + ":" + String(c.time % 60).padStart(2, "0") + "</b><span>Zumbis</span><b>NÃO</b></div></div></div>" +
         '<div class="pr-right"><div class="pr-teams">' + teams + '</div><div class="pr-specs"><div class="pr-spechd" data-a="spec">▲ <span>ASSISTIR (' + specs.length + "/" + c.spec + ")</span></div>" +
         (specs.length ? '<div class="pr-speclist">' + specs.map((p) => '<span translate="no">' + esc(p.name) + "</span>").join("") + "</div>" : "") + "</div></div></div>" +
         '<div class="pr-foot"><button type="button" class="sb" data-a="share">CONVIDAR AMIGOS</button><button type="button" class="sb dark" data-a="leave">SAIR DA SALA</button><div class="pr-msg" id="prMsg">' +
@@ -221,7 +212,7 @@
       const tmHtml = (tm, side) => '<div class="tm ' + side + (tm === g.team ? " me" : "") + '" style="--tc:' + Coop.teamColor(tm) + '">' + (side === "r" ? '<span class="dots">' + dots(tm) + "</span>" : "") +
         (side === "r" ? "<b>" + (P.sc[tm] || 0) + '</b><u translate="no">' + esc(teamName(tm)) + "</u>" : '<u translate="no">' + esc(teamName(tm)) + "</u><b>" + (P.sc[tm] || 0) + "</b>") + (side === "l" ? '<span class="dots">' + dots(tm) + "</span>" : "") + "</div>";
       let html;
-      const mid = '<div class="mid">RODADA ' + Math.max(1, P.r) + "/" + P.n + "<b>" + clock + "</b></div>";
+      const mid = '<div class="mid"><span>RODADA ' + Math.max(1, P.r) + "</span> · <span>ATÉ " + P.need + "</span><b>" + clock + "</b></div>";
       if (teams.length <= 2) html = tmHtml(teams[0] || "1", "l") + mid + tmHtml(teams[1] || "2", "r");
       else html = mid + teams.map((tm) => tmHtml(tm, "l")).join("");
       if (html !== topKey) { topKey = html; T.innerHTML = html; T.classList.toggle("many", teams.length > 2); }

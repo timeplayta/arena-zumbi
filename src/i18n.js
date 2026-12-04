@@ -275,7 +275,7 @@
       "(não muda depois de criar)": ["(can't change after creating)", "(no cambia después de crear)"],
       "Modo": ["Mode", "Modo"], "N. de jogadores": ["No. of players", "N.º de jugadores"], "N. Espectadores": ["No. of spectators", "N.º de espectadores"],
       "Tempo no mapa": ["Time of day", "Hora en el mapa"], "Dia": ["Day", "Día"], "Noite": ["Night", "Noche"],
-      "Modo competitivo": ["Competitive mode", "Modo competitivo"], "Rodadas": ["Rounds", "Rondas"], "Vida": ["Health", "Vida"], "Tempo da rodada": ["Round time", "Tiempo de ronda"],
+      "Modo competitivo": ["Competitive mode", "Modo competitivo"], "Rodadas": ["Rounds", "Rondas"], "Rodadas para vencer": ["Rounds to win", "Rondas para ganar"], "Vida": ["Health", "Vida"], "Tempo da rodada": ["Round time", "Tiempo de ronda"],
       "Munição finita": ["Limited ammo", "Munición limitada"], "Sim": ["Yes", "Sí"], "Não": ["No", "No"], "Veloc. de mov.": ["Move speed", "Vel. de mov."],
       "Cancelar": ["Cancel", "Cancelar"], "Confirmar": ["Confirm", "Confirmar"], "Fechar": ["Close", "Cerrar"], "Configurar": ["Settings", "Configurar"], "Convidar": ["Invite", "Invitar"],
       "Só a conta dev1 cria salas personalizadas.": ["Only the dev1 account can create custom rooms.", "Solo la cuenta dev1 crea salas personalizadas."],
@@ -301,7 +301,7 @@
     // frases com números/nomes: [regex, inglês, espanhol] — "$1" volta o pedaço capturado; função recebe (m, t) para traduzir pedaços
     const P = [
       // ---------- sala personalizada ----------
-      [/^Time (\d+)$/, "Team $1", "Equipo $1"], [/^RODADA (\d+)\/(\d+)$/, "ROUND $1/$2", "RONDA $1/$2"], [/^RODADA (\d+)$/, "ROUND $1", "RONDA $1"],
+      [/^Time (\d+)$/, "Team $1", "Equipo $1"], [/^RODADA (\d+)\/(\d+)$/, "ROUND $1/$2", "RONDA $1/$2"], [/^RODADA (\d+)$/, "ROUND $1", "RONDA $1"], [/^ATÉ (\d+)$/, "FIRST TO $1", "PRIMERO A $1"],
       [/^(SOLO|DUO|SQUAD) \((\d+)\/(\d+)\)$/, "$1 ($2/$3)", "$1 ($2/$3)"], [/^ASSISTIR \((\d+)\/(\d+)\)$/, "SPECTATE ($1/$2)", "MIRAR ($1/$2)"],
       [/^TIME (\d+) VENCEU A RODADA$/, "TEAM $1 WON THE ROUND", "EL EQUIPO $1 GANÓ LA RONDA"], [/^(.+) VENCEU A RODADA$/, "$1 WON THE ROUND", "$1 GANÓ LA RONDA"],
       [/^TIME (\d+) VENCEU$/, "TEAM $1 WINS", "GANA EL EQUIPO $1"], [/^(.+) VENCEU$/, "$1 WINS", "GANA $1"],
