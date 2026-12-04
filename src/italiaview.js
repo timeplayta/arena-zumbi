@@ -393,7 +393,7 @@
         const sp = new THREE.Sprite(WD.glowL); sp.scale.set(2.4, 2.4, 1); sp.position.set(p[0], p[1] + 0.1, p[2]); worldPorto.add(sp);
       });
       // faixas no chão marcando as áreas de nascimento (cor de cada time)
-      const TC = [0x2f7bd8, 0xd8412f, 0x39b35a, 0xe8b82a, 0x9b59d0, 0xf08a24, 0x1fb5a8, 0xe85a9c];
+      const TC = [0x2f7bd8, 0xf07b1f, 0x39b35a, 0xe8b82a, 0x9b59d0, 0xf08a24, 0x1fb5a8, 0xe85a9c];
       B.zones.forEach((z, i) => {
         const m = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.25, 40), new THREE.MeshBasicMaterial({ color: TC[i], transparent: true, opacity: 0.55, depthWrite: false }));
         m.rotation.x = -Math.PI / 2; m.position.set(z[0], 0.03, -z[1]); m.renderOrder = 1; worldPorto.add(m);

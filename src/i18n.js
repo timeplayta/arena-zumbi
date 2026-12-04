@@ -290,7 +290,7 @@
       "Precisa de jogadores em pelo menos 2 times para começar.": ["You need players on at least 2 teams to start.", "Se necesitan jugadores en al menos 2 equipos para empezar."],
       "Aguardando o dono da sala começar.": ["Waiting for the room owner to start.", "Esperando a que el dueño de la sala empiece."],
       "Convite copiado. Cole para seus amigos.": ["Invite copied. Paste it to your friends.", "Invitación copiada. Pégala a tus amigos."],
-      "FIM DA RODADA": ["ROUND OVER", "FIN DE LA RONDA"], "VAI!": ["GO!", "¡YA!"], "VOCÊ VENCEU A RODADA": ["YOU WON THE ROUND", "GANASTE LA RONDA"], "EMPATE": ["DRAW", "EMPATE"],
+      "FIM DA RODADA": ["ROUND OVER", "FIN DE LA RONDA"], "TEMPO ESGOTADO": ["TIME'S UP", "TIEMPO AGOTADO"], "VAI!": ["GO!", "¡YA!"], "VOCÊ VENCEU A RODADA": ["YOU WON THE ROUND", "GANASTE LA RONDA"], "EMPATE": ["DRAW", "EMPATE"],
       "Aguardando os outros jogadores...": ["Waiting for the other players...", "Esperando a los otros jugadores..."], "ASSISTINDO": ["WATCHING", "MIRANDO"],
       "Toque para trocar de jogador": ["Tap to switch player", "Toca para cambiar de jugador"], "Clique para trocar de jogador": ["Click to switch player", "Haz clic para cambiar de jugador"],
       "VOCÊ ESTÁ ASSISTINDO": ["YOU ARE SPECTATING", "ESTÁS MIRANDO"], "VOCÊ FOI ELIMINADO": ["YOU WERE ELIMINATED", "TE ELIMINARON"], "Volta na próxima rodada": ["Back next round", "Vuelves en la próxima ronda"],
@@ -301,7 +301,7 @@
     // frases com números/nomes: [regex, inglês, espanhol] — "$1" volta o pedaço capturado; função recebe (m, t) para traduzir pedaços
     const P = [
       // ---------- sala personalizada ----------
-      [/^Time (\d+)$/, "Team $1", "Equipo $1"], [/^RODADA (\d+)\/(\d+)$/, "ROUND $1/$2", "RONDA $1/$2"], [/^RODADA (\d+)$/, "ROUND $1", "RONDA $1"], [/^ATÉ (\d+)$/, "FIRST TO $1", "PRIMERO A $1"],
+      [/^Time (\d+)$/, "Team $1", "Equipo $1"], [/^RODADA (\d+)\/(\d+)$/, "ROUND $1/$2", "RONDA $1/$2"], [/^RODADA (\d+)$/, "ROUND $1", "RONDA $1"], [/^Objetivo: (\d+)$/, "Goal: $1", "Objetivo: $1"], [/^ATÉ (\d+)$/, "FIRST TO $1", "PRIMERO A $1"],
       [/^(SOLO|DUO|SQUAD) \((\d+)\/(\d+)\)$/, "$1 ($2/$3)", "$1 ($2/$3)"], [/^ASSISTIR \((\d+)\/(\d+)\)$/, "SPECTATE ($1/$2)", "MIRAR ($1/$2)"],
       [/^TIME (\d+) VENCEU A RODADA$/, "TEAM $1 WON THE ROUND", "EL EQUIPO $1 GANÓ LA RONDA"], [/^(.+) VENCEU A RODADA$/, "$1 WON THE ROUND", "$1 GANÓ LA RONDA"],
       [/^TIME (\d+) VENCEU$/, "TEAM $1 WINS", "GANA EL EQUIPO $1"], [/^(.+) VENCEU$/, "$1 WINS", "GANA $1"],

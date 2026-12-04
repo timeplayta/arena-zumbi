@@ -2370,7 +2370,7 @@ const Logic = (function () {
   GP.pvpStart = function (cfg, teams) {
     this.gm = "pvp"; this.zombies = []; this.pickups = []; this.toSpawn = 0; this.wave = 0; this.between = false; this.bannerT = 0; this.banner = ""; this.bannerSub = "";
     const need = Math.max(1, Math.min(9, cfg.rounds | 0 || 4)), n = 40;   // vence quem fizer "need" rodadas primeiro (empate não conta; 40 é só uma trava de segurança)
-    this.pv = { ph: "prep", t: 5, r: 0, n, need, sc: {}, w: "", m: "", hp: cfg.hp || 100, ammo: cfg.ammo !== false, spd: cfg.spd || 1, rt: cfg.time || 120, mode: cfg.mode || "solo", k: {} };
+    this.pv = { ph: "prep", t: 5, r: 0, n, need, sc: {}, w: "", m: "", hp: cfg.hp || 100, ammo: cfg.ammo !== false, spd: cfg.spd || 1, rt: 90, mode: cfg.mode || "solo", k: {} };
     this.team = String(teams[this.coop ? this.coop.id : "p1"] || "1");
     for (const o of this.others) o.team = String(teams[o.id] || "2");
     this.pvRound();
@@ -2403,7 +2403,7 @@ const Logic = (function () {
       this.events.push(["pkill", sid, q.id, head ? 1 : 0]);
     }
   };
-  GP.pvState = function () { const P = this.pv; return { ph: P.ph, t: Math.max(0, Math.ceil(P.t)), r: P.r, n: P.n, need: P.need, sc: P.sc, w: P.w, m: P.m, ammo: P.ammo, spd: P.spd, mode: P.mode }; };
+  GP.pvState = function () { const P = this.pv; return { ph: P.ph, t: Math.max(0, Math.ceil(P.t)), r: P.r, n: P.n, need: P.need, sc: P.sc, w: P.w, m: P.m, to: P.to || 0, rt: P.rt, ammo: P.ammo, spd: P.spd, mode: P.mode }; };
   GP.pvSpawn = function (team, j, teams) {                        // ponto de nascimento: área do time + lado a lado
     const ti = teams.indexOf(team), nt = teams.length;
     const order = nt <= 2 ? [0, 1] : nt <= 4 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6, 7];
@@ -2427,7 +2427,7 @@ const Logic = (function () {
     this.fx(o.id, ["pv_round", sp[0], sp[1], sp[2], P.hp]);
   };
   GP.pvRound = function () {
-    const P = this.pv; P.r++; P.ph = "prep"; P.t = 5; P.w = ""; P.k = {};
+    const P = this.pv; P.r++; P.ph = "prep"; P.t = 5; P.w = ""; P.to = 0; P.k = {};
     const ps = this.pvList(), teams = [...new Set(ps.map((q) => q.team))].sort((a, b) => a - b), cnt = {};
     for (const q of ps) {
       const j = cnt[q.team] = (cnt[q.team] || 0) + 1, sp = this.pvSpawn(q.team, j - 1, teams);
@@ -2450,11 +2450,8 @@ const Logic = (function () {
       const ps = this.pvList(), teams = [...new Set(ps.map((q) => q.team))], live = teams.filter((t) => ps.some((q) => q.team === t && q.alive));
       if (live.length <= 1 || P.t <= 0) {
         let w = live.length === 1 ? live[0] : "";
-        if (!w && live.length > 1) {                                 // tempo acabou: vence quem tem mais vida somada
-          let best = -1, tie = false;
-          for (const t of live) { const v = ps.filter((q) => q.team === t && q.alive).reduce((a, q) => a + Math.max(0, q.p.hp), 0); if (v > best) { best = v; w = t; tie = false; } else if (v === best) tie = true; }
-          if (tie) w = "";
-        }
+        P.to = !w && live.length > 1 ? 1 : 0;
+        if (P.to) w = live.indexOf("2") >= 0 ? "2" : "";               // tempo esgotado (1:30): vence o lado laranja (time 2)
         if (w) P.sc[w] = (P.sc[w] || 0) + 1;
         P.w = w || "-"; P.ph = "end"; P.t = 4;
         const top = Math.max(0, ...Object.values(P.sc));

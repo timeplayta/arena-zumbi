@@ -65,17 +65,18 @@
 @media (max-height:620px){.pv-modal h3{font-size:22px;padding:8px 52px 7px 14px}.pv-form{padding:8px 14px 2px;gap:5px 10px}.pv-form input[type=text],.pv-form input[type=password],.pv-form select{padding:4px 8px;font-size:14px}.pv-form label.k{font-size:14px}.pv-sep{padding-top:4px;font-size:16px}.pv-btns{padding:8px 14px 10px}.pv-btns button{font-size:20px;padding:6px 14px}.pv-err{min-height:0}.pv-modal .pv-x{height:32px}}
 @media (max-height:620px){.pr-main{padding:8px;gap:10px}.pr-map{aspect-ratio:16/5;margin:6px 10px}.pr-info{font-size:13px}.pr-info dd{font-size:16px}.pr-comp{margin-top:6px;padding:6px 12px 8px}.pr-comp h4{font-size:17px;margin-bottom:4px}.pr-grid{gap:2px 8px;padding:5px 8px}.pr-grid b{font-size:16px}.pr-head{padding:6px 10px}.pr-head b{font-size:22px}.pr-slot{height:30px;font-size:18px}.pr-foot{padding:0 8px 8px}.pr-go{font-size:28px;padding:6px 26px}}
 @media (max-width:700px){.pr-main{flex-direction:column}.pr-left{width:auto}.pr-teams{grid-template-columns:1fr 1fr}.pr-go{font-size:28px;padding:8px 26px}}
-#pvpTop{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:0;z-index:6;pointer-events:none;font-family:var(--font-display);filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-#pvpTop .tm{display:flex;align-items:center;gap:8px;padding:2px 12px;background:rgba(8,10,14,.78);min-width:120px}
-#pvpTop .tm b{font-size:34px;line-height:1;color:#fff;min-width:22px;text-align:center}
-#pvpTop .tm u{text-decoration:none;font-size:18px;letter-spacing:.04em;max-width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#pvpTop .tm.l{border-left:6px solid var(--tc);justify-content:flex-start}
-#pvpTop .tm.r{border-right:6px solid var(--tc);justify-content:flex-end}
-#pvpTop .tm.me u{color:#ffd27a}
-#pvpTop .mid{background:rgba(0,0,0,.85);padding:3px 14px;text-align:center;font-size:16px;letter-spacing:.06em;line-height:1.05;color:#ddd}
-#pvpTop .mid b{display:block;font-size:24px;color:#fff;font-weight:500}
-#pvpTop .dots{display:flex;gap:3px}#pvpTop .dots i{width:7px;height:7px;background:var(--tc)}#pvpTop .dots i.x{background:#555}
-#pvpTop.many{flex-wrap:wrap;justify-content:center;max-width:94vw}
+#pvpTop{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;z-index:6;pointer-events:none;font-family:var(--font-display);filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+#pvpTop .hb{display:flex;gap:2px;padding:3px;background:rgba(0,0,0,.45)}
+#pvpTop .hb.l{flex-direction:row-reverse}
+#pvpTop .hb i{width:24px;height:7px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+#pvpTop .hb i s{position:absolute;top:0;bottom:0;left:0;background:var(--tc)}
+#pvpTop .hb.l i s{left:auto;right:0}
+#pvpTop .hb i.x{background:rgba(255,255,255,.06)}
+#pvpTop .hb i.me{outline:1px solid #fff}
+#pvpTop .sc{min-width:26px;height:26px;padding:0 4px;display:flex;align-items:center;justify-content:center;background:var(--tc);color:#fff;font-size:21px;line-height:1}
+#pvpTop .mid{min-width:62px;text-align:center;background:rgba(0,0,0,.5);padding:1px 8px 2px;line-height:1}
+#pvpTop .mid b{display:block;font-size:17px;color:#fff;font-weight:500;letter-spacing:.04em}
+#pvpTop .mid small{display:block;font-family:var(--font-ui,inherit);font-size:10px;color:#ffd27a;margin-top:1px;white-space:nowrap}
 #pvpMid{position:absolute;left:0;right:0;top:30%;text-align:center;z-index:6;pointer-events:none;font-family:var(--font-display);text-shadow:0 3px 10px rgba(0,0,0,.8)}
 #pvpMid .a{font-size:min(9vw,64px);letter-spacing:.06em;color:#fff;line-height:1}
 #pvpMid .b{font-size:min(16vw,110px);color:#ffb800;line-height:1}
@@ -88,7 +89,7 @@
 `;
     let built = false, open = false, specIdx = 0, cfgEdit = null, mapImg = "";
     const MODES = { solo: [2, 4, 6, 8], duo: [4, 6, 8], squad: [8] };
-    const def = () => ({ name: "Sala de " + ((typeof session !== "undefined" && session && session.name) || "dev1"), pw: "", mode: "squad", max: 8, spec: 0, day: true, rounds: 4, hp: 100, ammo: true, spd: 1, time: 120 });   // sempre squad 4x4 e de dia
+    const def = () => ({ name: "Sala de " + ((typeof session !== "undefined" && session && session.name) || "dev1"), pw: "", mode: "squad", max: 8, spec: 0, day: true, rounds: 4, hp: 100, ammo: true, spd: 1, time: 90 });   // sempre squad 4x4 e de dia
     function build() {
       if (built) return; built = true;
       const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -117,7 +118,6 @@
         '<div class="pv-sep">Modo competitivo</div>' +
         '<label class="k" for="pvRounds">Rodadas para vencer</label><select id="pvRounds">' + opts([4, 5, 6, 7], c.rounds) + "</select>" +
         '<label class="k" for="pvHp">Vida</label><select id="pvHp">' + opts([100, 150, 200], c.hp) + "</select>" +
-        '<label class="k" for="pvTime">Tempo da rodada</label><select id="pvTime">' + opts([60, 90, 120, 180], c.time, (x) => Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0")) + "</select>" +
         '<label class="k" for="pvAmmo">Munição finita</label><select id="pvAmmo"><option value="1"' + (c.ammo ? " selected" : "") + '>Sim</option><option value="0"' + (!c.ammo ? " selected" : "") + ">Não</option></select>" +
         '<label class="k" for="pvSpd">Veloc. de mov.</label><select id="pvSpd">' + opts([0.8, 1, 1.25], c.spd, (x) => Math.round(x * 100) + "%") + "</select>" +
         '</div><div class="pv-err" id="pvErr"></div><div class="pv-btns"><button type="button" class="pv-cancel" id="pvCancel">Cancelar</button><button type="button" class="pv-ok" id="pvOk">Confirmar</button></div></div>';
@@ -131,7 +131,7 @@
         const n = {
           name: q("#pvName").value.trim().slice(0, 20) || c.name, pw: edit ? c.pw : q("#pvPw").value.slice(0, 16), mode: "squad",
           max: 8, spec: Number(q("#pvSpecN").value), day: true,
-          rounds: Number(q("#pvRounds").value), hp: Number(q("#pvHp").value), time: Number(q("#pvTime").value), ammo: q("#pvAmmo").value === "1", spd: Number(q("#pvSpd").value),
+          rounds: Number(q("#pvRounds").value), hp: Number(q("#pvHp").value), time: 90, ammo: q("#pvAmmo").value === "1", spd: Number(q("#pvSpd").value),
         };
         if (edit) { if (n.max + n.spec > (Coop.st.pvp.max + Coop.st.pvp.spec)) { q("#pvErr").textContent = "A sala já foi aberta com " + (Coop.st.pvp.max + Coop.st.pvp.spec) + " vagas no total. Para mais vagas, crie outra sala."; return; } Coop.pvpConfig(n); close(); return; }
         if (!isDev1()) { q("#pvErr").textContent = "Só a conta dev1 cria salas personalizadas."; return; }
@@ -175,7 +175,7 @@
         '<div class="pr-name" translate="no">' + esc(c.name || "") + "</div>" +
         '<div class="pr-map" style="background-image:url(' + img + ')"><i>☀</i><span>PORTO · DIA</span></div>' +
         '<dl class="pr-info"><dt>Modo da sala:</dt><dd>PERSONALIZADA</dd><dt>Tipo de sala:</dt><dd>' + c.mode.toUpperCase() + " (" + seated.length + "/" + c.max + ")</dd><dt>Modo de jogo:</dt><dd>" + modeText(c).toUpperCase() + "</dd></dl>" +
-        '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas para vencer</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>" + Math.floor(c.time / 60) + ":" + String(c.time % 60).padStart(2, "0") + "</b><span>Zumbis</span><b>NÃO</b></div></div></div>" +
+        '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas para vencer</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>1:30</b><span>Zumbis</span><b>NÃO</b></div></div></div>" +
         '<div class="pr-right"><div class="pr-teams">' + teams + '</div><div class="pr-specs"><div class="pr-spechd" data-a="spec">▲ <span>ASSISTIR (' + specs.length + "/" + c.spec + ")</span></div>" +
         (specs.length ? '<div class="pr-speclist">' + specs.map((p) => '<span translate="no">' + esc(p.name) + "</span>").join("") + "</div>" : "") + "</div></div></div>" +
         '<div class="pr-foot"><button type="button" class="sb" data-a="share">CONVIDAR AMIGOS</button><button type="button" class="sb dark" data-a="leave">SAIR DA SALA</button><div class="pr-msg" id="prMsg">' +
@@ -207,15 +207,22 @@
       if (!on) { if (H) H.classList.remove("pvpspec"); const STG = $("stage"); if (STG) STG.classList.remove("pvpspec"); if (!T.hidden) { T.hidden = true; M.hidden = true; Sp.hidden = true; topKey = midKey = specKey = ""; } return; }
       const P = g.pv, list = g.pvList(), teams = Object.keys(P.sc || {}).sort((a, b) => a - b);
       for (const q of list) if (teams.indexOf(q.team) < 0) teams.push(q.team);
-      const t = Math.max(0, P.t | 0), clock = P.ph === "play" ? Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0") : P.ph === "prep" ? "PREPARE-SE" : "FIM DA RODADA";
-      const dots = (tm) => list.filter((q) => q.team === tm).map((q) => '<i class="' + (q.alive ? "" : "x") + '"></i>').join("");
-      const tmHtml = (tm, side) => '<div class="tm ' + side + (tm === g.team ? " me" : "") + '" style="--tc:' + Coop.teamColor(tm) + '">' + (side === "r" ? '<span class="dots">' + dots(tm) + "</span>" : "") +
-        (side === "r" ? "<b>" + (P.sc[tm] || 0) + '</b><u translate="no">' + esc(teamName(tm)) + "</u>" : '<u translate="no">' + esc(teamName(tm)) + "</u><b>" + (P.sc[tm] || 0) + "</b>") + (side === "l" ? '<span class="dots">' + dots(tm) + "</span>" : "") + "</div>";
-      let html;
-      const mid = '<div class="mid"><span>RODADA ' + Math.max(1, P.r) + "</span> · <span>ATÉ " + P.need + "</span><b>" + clock + "</b></div>";
-      if (teams.length <= 2) html = tmHtml(teams[0] || "1", "l") + mid + tmHtml(teams[1] || "2", "r");
-      else html = mid + teams.map((tm) => tmHtml(tm, "l")).join("");
-      if (html !== topKey) { topKey = html; T.innerHTML = html; T.classList.toggle("many", teams.length > 2); }
+      const t = Math.max(0, Math.ceil(P.ph === "play" ? P.t : P.ph === "prep" ? (P.rt || 90) : 0)), clock = String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+      const meId = g.coop ? g.coop.id : "p1";
+      const bars = (tm, side) => {                                        // vida de cada jogador do time (4 vagas)
+        const ps = list.filter((q) => q.team === tm); let h = "";
+        for (let i = 0; i < 4; i++) {
+          const q = ps[i]; if (!q) { h += '<i class="x"></i>'; continue; }
+          const hp = q.me ? g.hp : q.p.hp, mx = (q.me ? g.maxHp : q.p.maxHp) || P.hp || 100, f = q.alive ? Math.max(0, Math.min(1, hp / mx)) : 0;
+          h += '<i class="' + (q.id === meId ? "me" : "") + '"><s style="width:' + Math.round(f * 100) + '%"></s></i>';
+        }
+        return '<span class="hb ' + side + '" style="--tc:' + Coop.teamColor(tm) + '">' + h + "</span>";
+      };
+      const A = teams[0] || "1", B = teams[1] || "2";
+      const html = bars(A, "l") + '<span class="sc" style="--tc:' + Coop.teamColor(A) + '">' + (P.sc[A] || 0) + "</span>" +
+        '<div class="mid"><b>' + clock + "</b><small>Objetivo: " + P.need + "</small></div>" +
+        '<span class="sc" style="--tc:' + Coop.teamColor(B) + '">' + (P.sc[B] || 0) + "</span>" + bars(B, "r");
+      if (html !== topKey) { topKey = html; T.innerHTML = html; }
       T.hidden = false;
       // centro: contagem da preparação e quem venceu a rodada
       let m = "";
@@ -223,7 +230,7 @@
       else if (P.ph === "play" && P.t > P.rt - 1.2 && P.rt) m = '<div class="b">VAI!</div>';
       else if (P.ph === "end" || P.ph === "over") {
         const w = P.w && P.w !== "-" ? P.w : "";
-        m = '<div class="a">' + (w ? (w === g.team ? "VOCÊ VENCEU A RODADA" : esc(teamName(w)).toUpperCase() + " VENCEU A RODADA") : "EMPATE") + '</div><div class="c">' + teams.map((tm) => esc(teamName(tm)) + " " + (P.sc[tm] || 0)).join("  ·  ") + "</div>";
+        m = (P.to ? '<div class="c">TEMPO ESGOTADO</div>' : "") + '<div class="a">' + (w ? (w === g.team ? "VOCÊ VENCEU A RODADA" : esc(teamName(w)).toUpperCase() + " VENCEU A RODADA") : "EMPATE") + '</div><div class="c">' + teams.map((tm) => esc(teamName(tm)) + " " + (P.sc[tm] || 0)).join("  ·  ") + "</div>";
       }
       const endUp = !!$("dead") && !$("dead").hidden;                  // tela final aberta: some o aviso do meio
       if (endUp) m = "";

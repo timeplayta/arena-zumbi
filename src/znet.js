@@ -3,7 +3,7 @@
   //  O anfitrião roda o mundo (Game com enableCoop("host")); convidados mandam posição/tiros e recebem snapshots.
   // =====================================================================================================
   const SHIRTS = [0xd8412f, 0x2f7bd8, 0x39b35a, 0xe8b82a];                // vermelha, azul, verde, amarela
-  const TEAMC = [0x2f7bd8, 0xd8412f, 0x39b35a, 0xe8b82a, 0x9b59d0, 0xf08a24, 0x1fb5a8, 0xe85a9c];   // times da sala personalizada (1 azul, 2 vermelho...)
+  const TEAMC = [0x2f7bd8, 0xf07b1f, 0x39b35a, 0xe8b82a, 0x9b59d0, 0xf08a24, 0x1fb5a8, 0xe85a9c];   // times da sala personalizada (1 azul, 2 vermelho...)
   const colorHex = (n) => "#" + n.toString(16).padStart(6, "0");
   const allyViews = new Map();
   function allyTag(name) {
