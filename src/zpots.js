@@ -124,6 +124,7 @@
       const pots = g.pots || [], areas = g.areas || [];
       const seenP = new Set();
       for (const p of pots) {
+        if (p.k === "smoke" || p.k === "frag") continue;            // granadas da sala personalizada: desenhadas em zsmoke.js
         seenP.add(p.id);
         let v = potV.get(p.id); if (!v) { v = bottle(p.k); potV.set(p.id, v); }
         v.position.set(p.x, p.z, -p.y); v.rotation.set(t * 9 + p.id, Math.atan2(p.vx || 0, p.vy || 1), 0);
@@ -132,6 +133,7 @@
       for (const [id, v] of potV) if (!seenP.has(id)) { scene.remove(v); potV.delete(id); }
       const seenA = new Set();
       for (const a of areas) {
+        if (a.k === "smoke") continue;
         seenA.add(a.id);
         let v = areaV.get(a.id); if (!v) { v = areaView(a); areaV.set(a.id, v); }
         const life = Math.max(0, a.t), fadeIn = Math.min(1, (v.dur - life) / 0.25 + 0.2), fadeOut = Math.min(1, life / 0.8), k = Math.min(fadeIn, fadeOut);

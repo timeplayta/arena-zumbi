@@ -224,6 +224,7 @@
     for (const [p, v] of pviews) if (!seen.has(p)) { v.destroy(); pviews.delete(p); }
   }
   function clearViews() {
+    SmokeFX.clear();
     for (const [, v] of zviews) v.destroy();
     zviews.clear();
     for (const [, v] of pviews) v.destroy();
@@ -401,6 +402,8 @@
       else if (game.gm === "predio" && c === KB.potFire) { if (!game.towerThrow()) { feedLine("NADA PARA JOGAR", false); Snd.play("deny", 0.5); } }
       else if (game.gm === "predio" && c === KB.potHeal) { if (!game.towerHeal()) { feedLine(game.hp >= game.maxHp ? "VIDA CHEIA" : "SEM CURATIVOS NA MOCHILA", false); Snd.play("deny", 0.5); } }
       else if (c === KB.potCycle) cyclePot();
+      else if (c === KB.potFire && game.gm === "pvp") throwSmoke();
+      else if (c === KB.potHeal && game.gm === "pvp") throwGren("frag");
       else if (c === KB.potFire) throwPot("fire");
       else if (c === KB.potHeal) throwPot("heal");
       else if (c === KB.mute) { S.muted = Snd.toggleMute(); saveSettings(); }
@@ -520,6 +523,15 @@
     });
   }
   let lastPot = "fire";
+  function throwGren(k) {                                         // sala personalizada: 1 fumaça (G) e 1 granada (H) por rodada
+    if (game.gm !== "pvp" || !game.alive || game.spec) return;
+    if (!game.pv || game.pv.ph !== "play") { feedLine("ESPERE A RODADA COMEÇAR", false); Snd.play("deny", 0.5); return; }
+    const left = k === "frag" ? "fragLeft" : "smokeLeft";
+    if (!(game[left] > 0)) { feedLine(k === "frag" ? "SEM GRANADA NESTA RODADA" : "SEM FUMAÇA NESTA RODADA", false); Snd.play("deny", 0.6); return; }
+    const T = game.myThrow(k); if (!T) return;
+    if (Coop.throwPot(game, T)) { game[left]--; Snd.play("switch", 0.8, k === "frag" ? 1.1 : 0.8); game.shake = Math.max(game.shake, 0.12); buzz(20); }
+  }
+  const throwSmoke = () => throwGren("smoke");
   // poções da partida: toda partida de Infecção começa com 2 de cada (+1 por nível da "Bolsa de poções", até 5)
   function potBag(g) {
     if (!g.potLeft) { const n = Math.min(5, 2 + (wallet.perks.pots || 0)); g.potLeft = { fire: n, heal: n }; }
@@ -533,6 +545,18 @@
     throwPot(has.indexOf(lastPot) >= 0 ? lastPot : has[0]);
   }
   function potsHud(g) {
+    const pf0 = touchEl.querySelector('[data-act="potfire"]'), ph0 = touchEl.querySelector('[data-act="potheal"]');
+    if (g.gm === "pvp") {                                         // sala personalizada: só a fumaça
+      const on = g.alive && !g.spec, n = on ? g.smokeLeft | 0 : 0, m = on ? g.fragLeft | 0 : 0, key = "pvp" + n + m + KB.potFire + KB.potHeal;
+      if (hudLast.pots === key) return; hudLast.pots = key;
+      const e = $("pots"); e.hidden = false;
+      e.innerHTML = '<span class="s' + (n ? "" : " z") + '">' + keyName(KB.potFire) + " FUMAÇA ×" + n + '</span><span class="g' + (m ? "" : " z") + '">' + keyName(KB.potHeal) + " GRANADA ×" + m + "</span>";
+      if (pf0) { pf0.hidden = false; pf0.firstChild.nodeValue = "FUMAÇA"; pf0.classList.add("smk"); pf0.querySelector("i").textContent = String(n); }
+      if (ph0) { ph0.hidden = false; ph0.firstChild.nodeValue = "GRANADA"; ph0.classList.add("frg"); ph0.querySelector("i").textContent = String(m); }
+      return;
+    }
+    if (pf0 && pf0.classList.contains("smk")) { pf0.classList.remove("smk"); pf0.firstChild.nodeValue = "FOGO"; hudLast.pots = ""; }
+    if (ph0 && ph0.classList.contains("frg")) { ph0.classList.remove("frg"); ph0.firstChild.nodeValue = "CURA"; hudLast.pots = ""; }
     const on = g.gm === "infect" && g.team !== "z", nf = potBag(g).fire, nh = potBag(g).heal;
     const key = on ? nf + "/" + nh + "/" + KB.potFire + KB.potHeal + KB.potCycle : "";
     if (hudLast.pots === key) return; hudLast.pots = key;
@@ -556,6 +580,8 @@
     else if (act === "use" && game.gm === "predio") game.towerUse();
     else if (act === "potfire" && game.gm === "predio") { if (!game.towerThrow()) Snd.play("deny", 0.5); }
     else if (act === "potheal" && game.gm === "predio") { if (!game.towerHeal()) Snd.play("deny", 0.5); }
+    else if (act === "potfire" && game.gm === "pvp") throwSmoke();
+    else if (act === "potheal" && game.gm === "pvp") throwGren("frag");
     else if (act === "potfire") throwPot("fire");
     else if (act === "potheal") throwPot("heal");
     else if (act === "autofire") { S.autoFire = !S.autoFire; saveSettings(); feedLine(S.autoFire ? "TIRO AUTOMÁTICO LIGADO" : "TIRO AUTOMÁTICO DESLIGADO", false); }   // só existe no HUD de toque
@@ -813,7 +839,7 @@
     flickerT -= dt;
     if (flickerT <= 0) { flickerT = rand(0.04, 0.2); lampLights[2].intensity = env.lamp * (Math.random() < 0.25 ? rand(0, 0.5) : 1); }
     syncZombies(g); Gore.update(dt); if (Gore.busy()) Gore.camera(camera, dt);
-    syncPickups(g); syncCracks(g); updateShocks(dt); syncAllies(g, dt); syncBoosts(g); PotFX.sync(g, g.time);
+    syncPickups(g); syncCracks(g); updateShocks(dt); syncAllies(g, dt); syncBoosts(g); PotFX.sync(g, g.time); SmokeFX.sync(g, dt);
     fxBlood.update(dt); fxSpark.update(dt); fxBrass.update(dt); fxShell.update(dt); fxSmoke.update(dt); fxTrace.update(dt); updatePools(dt); updateDropped(dt);
     if (twK) TowerView.frame(dt);
     if (DevMode.ON) { g.zts = DevMode.ts(); DevMode.frame(dt); }
@@ -860,6 +886,7 @@
         case "rshot": {
           const wid = ev[2], o = game.others.find((q) => q.id === ev[1]);
           fxTrace.emit(ev[3], ev[5], -ev[4], ev[6], ev[8], -ev[7], ev[9]);
+          SmokeFX.ray(ev[3], ev[5], -ev[4], ev[6], ev[8], -ev[7]);         // a bala abre um túnel na fumaça
           if (o) o.flash = 0.07;
           if (ev[9]) spatial("shot_sil", ev[3], ev[4], 0.8, 1, 0.05, 40);
           else spatial("shot_" + wid, ev[3], ev[4], SHOT_VOL[wid] || 0.9, shotPitch(wid), 0.3, 55);
@@ -873,7 +900,18 @@
         }
         case "claw": spatial("melee", ev[1], ev[2], ev[3] ? 1 : 0.9, ev[3] ? rand(0.5, 0.6) : rand(0.65, 0.8), 0.1, 25); break;
         case "pot_throw": spatial("whoosh", ev[2], ev[3], 0.8, rand(0.9, 1.1), 0.1, 25); break;
+        case "frag_boom": {                                         // granada explodindo: clarão, estilhaços, fumaça escura, tremor e buraco na fumaça
+          const x = ev[1], y = ev[2], z = ev[3] || 0;
+          SmokeFX.blast(x, z + 0.7, -y, 3.2);
+          for (let i = 0, n = Math.round(26 * fxK()) + 8; i < n; i++) fxSpark.emit(x, z + 0.3, -y, (Math.random() - 0.5) * 14, 2 + Math.random() * 7, (Math.random() - 0.5) * 14, 0.4 + Math.random() * 0.5);
+          for (let i = 0, n = Math.round(8 * fxK()) + 3; i < n; i++) fxSmoke.emit(x + (Math.random() - 0.5) * 1.2, z + 0.4 + Math.random() * 0.8, -y + (Math.random() - 0.5) * 1.2, 1.6 + Math.random(), 1.2 + Math.random() * 0.6, 0.55, (Math.random() - 0.5) * 1.2, 0.8 + Math.random() * 0.6, (Math.random() - 0.5) * 1.2);
+          spatial("tank_slam", x, y, 1.3, 0.75, 0.5, 80); spatial("shot_brutus", x, y, 1, 0.5, 0.4, 80);
+          const d = Math.hypot(x - game.px, y - game.py); if (d < 16) { game.shake = Math.max(game.shake, 1.4 * (1 - d / 16)); buzz(d < 7 ? [60, 30, 90] : 40); }
+          break;
+        }
         case "pot_break":
+          if (ev[1] === "smoke") { spatial("whoosh", ev[2], ev[3], 1, 0.45, 0.3, 45); spatial("burn", ev[2], ev[3], 0.8, 0.55, 0.3, 40); break; }   // fumaça: chiado
+          SmokeFX.blast(ev[2], (ev[4] || 0) + 0.8, -ev[3], 2.6);           // explosão abre buraco na fumaça
           PotFX.burst(ev[1], ev[2], ev[3], ev[4]); spatial("glass", ev[2], ev[3], 1, rand(0.9, 1.1), 0.25, 40);
           if (ev[1] === "fire") spatial("flame", ev[2], ev[3], 1, 1, 0.3, 45); else spatial("revive", ev[2], ev[3], 0.5, 1.5, 0.3, 30);
           break;
@@ -886,6 +924,7 @@
           const id = ev[1];
           camera.updateMatrixWorld(true); vm.muzzle.getWorldPosition(tmpV);
           fxTrace.emit(tmpV.x, tmpV.y, tmpV.z, ev[2], ev[4], -ev[3], ev[5]);
+          SmokeFX.ray(camera.position.x, camera.position.y, camera.position.z, ev[2], ev[4], -ev[3]);   // túnel na fumaça a partir dos olhos
           if (ev[5]) { Snd.play("shot_sil", 0.8, id === "falcao" ? 0.7 : id === "brutus" ? 0.8 : 1, 0, 0.05); }
           else { Snd.play("shot_" + id, SHOT_VOL[id], shotPitch(id), 0, 0.3); if (Math.random() < fxK()) fxSmoke.emit(tmpV.x, tmpV.y, tmpV.z, 0.1, 0.9, 0.3, 0, 0.3, -0.1); }
           break;

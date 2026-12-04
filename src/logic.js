@@ -6,7 +6,7 @@ const Logic = (function () {
   const RUN_SHOOT_MULT = 1.3, RUN_SHOOT_SPREAD = 1.7, RUN_SHOOT_RECOIL = 1.5, RUN_RAISE = 0.14;   // atirando enquanto corre: mais lento que a corrida, arma volta ao centro em 0,14 s, recuo pior
   const ZOMBIE_RESPAWN = 5;                                   // infecção: segundos até o infectado abatido voltar
   // parâmetros da IA dos bots: escolhidos por busca em ~600 partidas simuladas de Infecção (11 bots, mapa Itália)
-  const POT = { speed: 13, lift: 3, grav: 12, cd: 0.8, fire: { r: 3, dur: 6, dps: 100, after: 1.5 }, heal: { r: 3.5, dur: 6, hps: 16 } };
+  const POT = { speed: 13, lift: 3, grav: 12, cd: 0.8, fire: { r: 3, dur: 6, dps: 100, after: 1.5 }, heal: { r: 3.5, dur: 6, hps: 16 }, smoke: { r: 3.4, dur: 18 }, frag: { fuse: 1.6, r: 6, dmg: 100 } };   // frag: granada explosiva (sala personalizada)   // smoke: granada de fumaça (sala personalizada)
   const BOT_AI = { samples: 10, roamR: 40.51, wz: 1.17, wh: 0, wHigh: 0, roamT: 8.69, boostR: 25, stand: 18.34, flee: 10.21, sprint: 3.47, away: 7.52, range: 40, camp: true, spotMode: "mix", spread: 12, group: 2, gap: 5.4, moveErr: 2.06, fireVar: 0.81, clawR: 1.59, zSprint: 6.13, zStam: 1, zRepath: 1.08, zSense: 40, zMemory: 3.37, fov: 2.1, hear: 2.5, hMemory: 4, scan: 3.5, zShotHear: 22, zCall: 15 };   // treino 02/11: campo de visão de 120° (fov), ouvem só de perto (hear) e tiros (zShotHear); ~50% de vitória para cada lado (48 partidas só de bots)
   const ZOMBIE_SPEED = 1.1;                                    // infecção: infectado anda/corre 10% mais rápido que o humano
   const KNIFE_SPEED = ZOMBIE_SPEED;                            // faca na mão: mesma velocidade do infectado (andando e correndo)
@@ -1686,7 +1686,7 @@ const Logic = (function () {
       else if (this.gm === "explore") { this.updateBoosts(dt); }
       else if (this.gm === "predio") { this.updateTower(dt); this.updateZombies(dt); this.updatePickups(dt); }
       else if (this.gm === "dev") { this.updateZombies(dt * (this.zts === undefined ? 1 : this.zts)); this.updatePickups(dt); }   // Zumbi Developer: sem ondas
-      else if (this.gm === "pvp") { this.updatePvp(dt); return; }     // sala personalizada: sem zumbis, rodadas entre jogadores
+      else if (this.gm === "pvp") { this.updatePvp(dt); this.updatePots(dt); return; }   // + granadas de fumaça     // sala personalizada: sem zumbis, rodadas entre jogadores
       else { this.updateWaves(dt); this.updateZombies(dt); this.updatePickups(dt); this.updateCracks(dt); }
       if (this.coop && !this.alive && !this.reviveWait && !this.over && !this.others.some((o) => o.alive)) this.over = true;   // (a sala personalizada sai antes, em updatePvp)
     }
@@ -1812,16 +1812,22 @@ const Logic = (function () {
     //  cura: nuvem de 3,5 m por 6 s, +16 de vida/s para os humanos dentro
     // =====================================================================================================
     throwPotion(id, k, o, d) {                                        // anfitrião: cria a garrafa voando
-      if (this.gm !== "infect" || (k !== "fire" && k !== "heal")) return false;
+      const pvp = this.gm === "pvp";
+      if (pvp ? k !== "smoke" && k !== "frag" : this.gm !== "infect" || (k !== "fire" && k !== "heal")) return false;
       const me = id === this.coop.id, q = me ? { team: this.team || "h", alive: this.alive } : this.remote(id);
-      if (!q || (q.team || "h") !== "h" || !q.alive) return false;
+      if (!q || !q.alive || (!pvp && (q.team || "h") !== "h")) return false;
+      if (pvp) {                                                      // sala personalizada: 1 fumaça por jogador a cada rodada
+        const P = this.pv; if (!P || P.ph !== "play") return false;
+        P.sm = P.sm || {}; const key = id + ":" + k; if ((P.sm[key] || 0) >= 1) return false; P.sm[key] = (P.sm[key] || 0) + 1;   // 1 de cada tipo
+      }
       const L = Math.hypot(d[0], d[1], d[2]) || 1, V = POT.speed;
       this.pots.push({ id: this.nextPot++, k, own: id, x: o[0], y: o[1], z: o[2], vx: (d[0] / L) * V, vy: (d[1] / L) * V, vz: (d[2] / L) * V + POT.lift, t: 0 });
       this.events.push(["pot_throw", k, o[0], o[1]]);
       return true;
     }
     myThrow(k) {                                                      // jogador local: direção da mira
-      if (this.potCd > 0 || !this.alive || (this.team || "h") !== "h" || this.gm !== "infect") return null;
+      if (this.potCd > 0 || !this.alive) return null;
+      if (this.gm === "pvp" ? (k !== "smoke" && k !== "frag") || this.spec || !this.pv || this.pv.ph !== "play" : (this.team || "h") !== "h" || this.gm !== "infect") return null;
       this.potCd = POT.cd;
       const cp = Math.cos(this.pitch), d = [-Math.sin(this.yaw) * cp, Math.cos(this.yaw) * cp, Math.sin(this.pitch)];
       const o = [this.px + d[0] * 0.4, this.py + d[1] * 0.4, (this.gz || 0) + EYE_H - CROUCH_DROP * (this.crouchT || 0) - 0.15];
@@ -1838,6 +1844,7 @@ const Logic = (function () {
       for (let i = this.pots.length - 1; i >= 0; i--) {
         const p = this.pots[i]; let hit = false;
         p.t += dt;
+        if (p.k === "frag") { if (this.fragStep(p, dt)) this.pots.splice(i, 1); continue; }   // granada: quica e explode no tempo
         for (let s = 0; s < 3 && !hit; s++) {
           const h = dt / 3, px = p.x, py = p.y, pz = p.z;
           p.vz -= POT.grav * h; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h;
@@ -1857,7 +1864,7 @@ const Logic = (function () {
         a.tick = 0.25;
         const inside = (x, y, gz) => Math.hypot(x - a.x, y - a.y) < a.r && Math.abs((gz || 0) - a.z) < 1.6;
         if (a.k === "fire") { for (const z of this.zombies) if (z.state !== "dead" && inside(z.x, z.y, z.gz)) { z.burnT = POT.fire.after; z.burnBy = a.own; z.burnIn = true; } }
-        else for (const q of ps) if (q.team === "h" && q.alive && inside(q.x, q.y, q.gz)) {
+        else if (a.k === "heal") for (const q of ps) if (q.team === "h" && q.alive && inside(q.x, q.y, q.gz)) {
           const P = q.p; if (P.hp < P.maxHp) { P.hp = Math.min(P.maxHp, P.hp + POT.heal.hps * 0.25); if (q.me) this.healT = 0.3; }
         }
       }
@@ -1871,6 +1878,40 @@ const Logic = (function () {
         }
       }
     }
+    fragStep(p, dt) {                                                 // granada explosiva: quica nas paredes/chão e explode quando acaba o pavio
+      for (let s = 0; s < 3; s++) {
+        const h = dt / 3, px = p.x, py = p.y, pz = p.z;
+        p.vz -= POT.grav * h; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h;
+        if (!this.potHit(p)) continue;
+        const gz = groundAt(px, py, pz + 0.3);
+        if (p.z <= gz + 0.05) { p.x = px; p.y = py; p.z = gz + 0.06; p.vz = Math.abs(p.vz) * 0.32; p.vx *= 0.62; p.vy *= 0.62; if (p.vz < 0.6) p.vz = 0; }   // chão
+        else {                                                        // parede: descobre de que lado bateu e rebate
+          p.x = px; p.y = py; p.z = pz;
+          const tx = { x: px + p.vx * h, y: py, z: pz }, hitX = this.potHit(tx);
+          if (hitX) p.vx = -p.vx * 0.45; else p.vy = -p.vy * 0.45;
+          if (hitX && this.potHit({ x: px, y: py + p.vy * h, z: pz })) p.vy = -p.vy * 0.45;
+        }
+      }
+      if (p.t < POT.frag.fuse) return false;
+      this.fragBoom(p); return true;
+    }
+    fragBoom(p) {
+      const F = POT.frag, gz = groundAt(p.x, p.y, p.z + 0.3), z = Math.max(p.z, gz);
+      this.events.push(["frag_boom", p.x, p.y, z]);
+      if (!this.pv || this.pv.ph !== "play") return;
+      const own = p.own, o = own && own !== this.coop.id ? this.remote(own) : null;
+      const team = o ? o.team : own === this.coop.id ? this.team : null;
+      for (const q of this.pvList()) {
+        if (!q.alive || q.team === team) continue;                    // sem fogo amigo (igual aos tiros)
+        const d = Math.hypot(q.x - p.x, q.y - p.y, (q.gz + 1) - (z + 0.3));
+        if (d >= F.r) continue;
+        if (segBlocked(p.x, p.y, q.x, q.y, Math.min(z + 0.5, q.gz + 1.2))) continue;   // atrás de parede/contêiner: protegido
+        const dmg = F.dmg * Math.pow(1 - d / F.r, 1.3);
+        if (dmg < 2) continue;
+        const pt = [q.x, q.y, q.gz + 1.1], hit = () => this.damagePlayer(q, dmg, "torso", pt);
+        if (o) this.asShooter(o, hit); else { const sv = this._shooter; this._shooter = null; try { hit(); } finally { this._shooter = sv; } }
+      }
+    }
     burnZombie(z, dmg, own) {                                         // dano de fogo creditado a quem jogou
       const c = { melee: true, knock: 0, fire: true }, p = [z.x, z.y, (z.gz || 0) + 1.2];
       const o = own && own !== this.coop.id ? this.remote(own) : null;
@@ -1878,7 +1919,10 @@ const Logic = (function () {
       else { const sv = this._shooter; this._shooter = null; try { this.damageZombie(z, dmg, "body", p, c); } finally { this._shooter = sv; } }
     }
     potsVisual(dt) {                                                  // convidado: a garrafa continua voando entre um estado e outro
-      for (const p of this.pots) { p.vz -= POT.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.t += dt; }
+      for (const p of this.pots) {
+        p.vz -= POT.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.t += dt;
+        if (p.k === "frag") { const g = groundAt(p.x, p.y, p.z + 0.3); if (p.z < g + 0.06) { p.z = g + 0.06; p.vz = 0; p.vx *= 0.9; p.vy *= 0.9; } }   // granada parada no chão até o próximo pacote
+      }
       for (const a of this.areas) a.t -= dt;
     }
     infectStart() {
@@ -2416,7 +2460,7 @@ const Logic = (function () {
     this.px = x; this.py = y; this.yaw = yaw; this.pitch = 0; this.gz = 0; this.vz = 0; this.kvx = this.kvy = 0;
     this.alive = !this.spec; this.hp = this.maxHp = hp; this.armor = 0; this.armorMax = 0; this.invulnT = 0; this.reviveWait = false; this.revives = 0;
     for (const s of this.slots) { s.mag = s.cfg.magMax; s.reserve = s.cfg.maxRes; }
-    this.reloading = false; this.reloadT = 0;
+    this.reloading = false; this.reloadT = 0; this.smokeLeft = 1; this.fragLeft = 1; this.pots = []; this.areas = [];   // 1 granada de fumaça por rodada
   };
   GP.pvJoin = function (o) {                                       // jogador chegou (carregou) durante a preparação: já nasce no lugar dele
     const P = this.pv; if (!P || P.ph !== "prep") { o.alive = false; return; }
@@ -2427,7 +2471,7 @@ const Logic = (function () {
     this.fx(o.id, ["pv_round", sp[0], sp[1], sp[2], P.hp]);
   };
   GP.pvRound = function () {
-    const P = this.pv; P.r++; P.ph = "prep"; P.t = 5; P.w = ""; P.to = 0; P.k = {};
+    const P = this.pv; P.r++; P.ph = "prep"; P.t = 5; P.w = ""; P.to = 0; P.k = {}; P.sm = {}; this.pots = []; this.areas = [];   // fumaças somem a cada rodada
     const ps = this.pvList(), teams = [...new Set(ps.map((q) => q.team))].sort((a, b) => a - b), cnt = {};
     for (const q of ps) {
       const j = cnt[q.team] = (cnt[q.team] || 0) + 1, sp = this.pvSpawn(q.team, j - 1, teams);

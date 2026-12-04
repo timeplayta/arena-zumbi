@@ -84,6 +84,8 @@
 #pvpSpec{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.65);padding:6px 16px;font-family:var(--font-display);font-size:22px;letter-spacing:.05em;pointer-events:none;text-align:center}
 #pvpSpec small{display:block;font-size:15px;color:#bbb}
 #pvpSpec .hp{color:#6fe08a;font-weight:500;margin-left:6px}
+#pots .s{color:#e6e6e2}#pots .s.z{opacity:.45}
+#touch .tb.smk{background:rgba(150,155,150,.55)}#touch .tb.frg{background:rgba(95,110,60,.6)}#pots .g{color:#cfe39a}#pots .g.z{opacity:.45}
 #hud.pvpmode .wave,#hud.pvpmode .stat,#hud.pvpmode #score,#hud.pvpmode .score{display:none!important}
 #stage.pvpspec #touch,#stage.pvpspec #tzone,#stage.pvpspec #hint,#hud.pvpspec .vital,#hud.pvpspec .ammo,#hud.pvpspec .slots,#hud.pvpspec .pots,#hud.pvpspec .radar-box{display:none!important}
 `;
