@@ -559,6 +559,8 @@
     if (lhand) parts.lhand = lhand;
     parts.rrig = rigs[0] || null; parts.lrig = rigs[1] || null;
     g.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+    // arma + mãos viram poucas malhas com pele (cada dedo segue sua junta); o carregador e a mira de ferro ficam de fora porque somem no jogo
+    SkinBake.bake(g, { skip: [parts.mag, parts.irons].filter(Boolean), local: () => true, cull: false });
     const mz = new THREE.Object3D(); mz.position.set(muzzle[0], muzzle[1], muzzle[2]); g.add(mz);
     const ej = new THREE.Object3D(); ej.position.set(eject[0], eject[1], eject[2]); g.add(ej);
     return { group: g, muzzle: mz, eject: ej, parts, sightTop };

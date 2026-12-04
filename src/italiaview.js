@@ -389,4 +389,5 @@
     lampLights.length = 0; lampLights.push(...(it ? itLights : big ? bigLights : pr ? TowerView.ensureLights(arenaLights.length || 6) : arenaLights));
     if (!it) for (const v of boostViews) v.root.visible = false;
     applyEnv();
+    cullLamps(camera.position.x, camera.position.z);                // qualidade baixa: já com 3 luzes de poste (não compila duas vezes)
   }

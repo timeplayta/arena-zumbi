@@ -101,6 +101,7 @@
     limb(sh[0], [0.2, 1.17, -0.15], 0.062, 0.052, mShirt); limb([0.2, 1.17, -0.15], [0.05, 1.2, -0.3], 0.05, 0.042, mSkin); sph(0.045, mSkin, 0.05, 1.2, -0.3);
     limb(sh[1], [-0.22, 1.2, -0.2], 0.062, 0.052, mShirt); limb([-0.22, 1.2, -0.2], [-0.02, 1.3, -0.52], 0.05, 0.042, mSkin); sph(0.045, mSkin, -0.02, 1.3, -0.52);
     bakeParts(body); for (const lg of legs) bakeParts(lg); for (const kn of knees) bakeParts(kn); bakeParts(head); bakeParts(aim, [flash]);
+    SkinBake.bake(root, { skip: [flash], local: () => false });      // e as partes juntas viram uma malha só com pele (1 desenho por aliado)
     const tag = allyTag(name || "Aliado"); tag.position.y = 2.0; root.add(tag);
     scene.add(root);
     return { root, body, head, legs, knees, aim, flash, tag, name, step: 0, cr: 0, kn: 0 };

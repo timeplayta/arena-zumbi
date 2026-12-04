@@ -310,6 +310,11 @@
       scene.add(root, this.shadow);
       this.free = [];
       for (const b of bones) b.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.own && this.mats.indexOf(o.material) < 0) this.mats.push(o.material); });
+      // zumbi comum: as peças de todos os ossos viram poucas malhas com pele (os chefes montam peças extras depois e ficam como estão)
+      if (new.target === ZombieView) {
+        const sk = SkinBake.bake(root, { local: (m) => !!(m.userData && m.userData.own), drop: (m) => { if (m.userData.merged || m.userData.ownGeo) m.geometry.dispose(); } });
+        if (sk) { this.skinned = true; for (const m of sk.mats) this.mats.push(m); }
+      }
     }
 
     // ------------------------- cabeça: crânio, rosto, olhos, boca, cabelo, chapéu -------------------------
@@ -441,7 +446,7 @@
       put(this.shadow, z.x, z.y, 0.02);
       if (z.state === "dead") {
         this.shadow.visible = z.fall < 0.9;
-        if (z.headGone) this.head.visible = false;
+        if (z.headGone) { this.head.visible = false; if (this.skinned) this.head.scale.setScalar(1e-4); }   // com pele, a cabeça some encolhendo o osso
         put(r, z.x, z.y, 0.12 * z.fall);
         r.rotation.set(z.fall * Math.PI / 2, z.yaw, 0);
         const f = z.fall;

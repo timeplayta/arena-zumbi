@@ -160,6 +160,21 @@
   const put = (o, x, y, h) => o.position.set(x, h, -y);
 
   const lampLights = [];   // luzes dos postes (criadas em app1b.js)
+  // qualidade baixa: só os 3 postes mais perto acendem luz de verdade (os outros mantêm o brilho da lâmpada). O número de luzes
+  // fica sempre 3, então nada é recompilado quando o jogador anda, e cada pixel/vértice calcula metade das luzes dos postes.
+  const LAMP_LOW = 3, lampD = [];
+  let lampTick = 0, lampFirst = null;
+  function cullLamps(x, z) {
+    const n = lampLights.length, low = S.quality === "low" && n > LAMP_LOW;
+    if (!low) { for (const l of lampLights) if (!l.visible) l.visible = true; return; }
+    if (lampLights[0] !== lampFirst) { lampFirst = lampLights[0]; lampTick = 0; }   // trocou de mapa: escolhe já, antes de desenhar
+    if (lampTick-- > 0) return;
+    lampTick = 8;
+    lampD.length = 0;
+    for (const l of lampLights) lampD.push([(l.position.x - x) ** 2 + (l.position.z - z) ** 2, l]);
+    lampD.sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < lampD.length; i++) lampD[i][1].visible = i < LAMP_LOW;
+  }
 
   // ---------------- lanterna ----------------
   const torch = new THREE.SpotLight(0xfff2dd, 2.2, 40, 0.5, 0.5, 1.2);
@@ -198,10 +213,30 @@
   moon.shadow.mapSize.set(2048, 2048);
   Object.assign(moon.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 70 });
   moon.shadow.bias = -0.0008;
+  // Resolução automática (celular): se o jogo cai abaixo de ~45 quadros/s, desenha a imagem um pouco menor (até 60%)
+  // e volta a subir quando sobra folga. Se diminuir não ajudou (o peso não era a tela), desfaz e espera antes de tentar de novo.
+  const AutoRes = (function () {
+    let k = 1, n = 0, t = 0, hold = 0, tried = null, good = 0, fails = 0;
+    function feed(ms) {
+      if (!IS_TOUCH || !(ms > 0) || ms > 400) return;
+      n++; t += ms; if (t < 1500) return;
+      const fps = 1000 * n / t, cap = Number(S.fpsCap) || 60, want = Math.min(60, cap) * 0.75;
+      n = 0; t = 0;
+      if (hold > 0) { hold--; return; }
+      if (tried) {                                                   // resposta à última redução
+        if (fps < tried.fps * 1.06) { k = tried.k; hold = Math.min(200, 20 << fails++); applyQuality(); }   // não melhorou: volta e espera (30 s, 1 min, 2 min...)
+        tried = null; return;
+      }
+      if (fps < want && k > 0.6) { tried = { k, fps }; k = Math.max(0.6, +(k - 0.1).toFixed(2)); good = 0; applyQuality(); return; }
+      if (fps > Math.min(cap, 60) * 0.93 && k < 1) { if (++good >= 3) { good = 0; k = Math.min(1, +(k + 0.05).toFixed(2)); applyQuality(); } }
+      else good = 0;
+    }
+    return { feed, get k() { return k; }, reset() { n = 0; t = 0; tried = null; good = 0; } };
+  })();
   function applyQuality() {
     const q = QUALITY[S.quality] || QUALITY.med;
     const pr = IS_TOUCH ? Math.max(q.pr, 1.75) : q.pr;                       // celular: telas 2x-3x ficavam borradas com 1x
-    renderer.setPixelRatio(Math.max(0.4, Math.min(window.devicePixelRatio || 1, pr) * clamp(S.res, 40, 100) / 100));
+    renderer.setPixelRatio(Math.max(0.4, Math.min(window.devicePixelRatio || 1, pr) * clamp(S.res, 40, 100) / 100 * AutoRes.k));
     const ts = S.shadows !== "off", ms = S.shadows === "full";
     if (torch.castShadow !== ts || moon.castShadow !== ms) {
       torch.castShadow = ts; moon.castShadow = ms;

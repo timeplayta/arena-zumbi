@@ -270,6 +270,7 @@
     $("hud").querySelector(".radar-box").hidden = !S.radar || twMode;          // prédio: sem radar (o susto é parte do jogo)
     applyCrosshair();
     state = "run"; applyEnv();
+    cullLamps(game.px, -game.py);                                  // luzes dos postes já no número final antes de compilar
     warmVM(game.gm);                                                // faca/poções prontas: não trava na 1ª vez que puxa
     last = performance.now(); mouseDown = false; adsHeld = false;
     resetTouch(); applyTouchUI();
@@ -1135,6 +1136,8 @@
     const cap = Number(S.fpsCap) || 0;
     if (cap && now - lastDraw < 1000 / cap - 2) return;
     lastDraw = now;
+    if (state === "run") AutoRes.feed(now - last);
+    cullLamps(camera.position.x, camera.position.z);
     const dt = Math.min((now - last) / 1000, 0.1);                 // até 10 quadros/s o jogo segue em tempo real (antes, abaixo de 20 quadros/s tudo ficava em câmera lenta)
     last = now;
     if (S.showFps) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { $("fps").textContent = Math.round(fpsN / fpsT) + " FPS"; fpsN = 0; fpsT = 0; } }
