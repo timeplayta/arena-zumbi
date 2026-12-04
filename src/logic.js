@@ -856,7 +856,7 @@ const Logic = (function () {
         if (!first) first = t.first;
         if (t.hit) anyHit = true;
       }
-      if (this.coop) (this.shotQ || (this.shotQ = [])).push({ s: this.cur, o: [ox, oy, oz], d: dirs });
+      if (this.coop) (this.shotQ || (this.shotQ = [])).push({ s: this.cur, o: [ox, oy, oz], d: dirs, vt: this.snapT !== undefined ? Math.round((this.snapT - 0.06) * 100) / 100 : undefined });   // vt: o momento (relógio do anfitrião) que o convidado via na tela
       if (anyHit) this.hits += 1;
       this.events.push(["shot", c.id, first[0], first[1], first[2], c.hasSil]);
       this.events.push(["eject", c.id]);
@@ -1696,7 +1696,7 @@ const Logic = (function () {
       else if (this.gm === "explore") { this.updateBoosts(dt); }
       else if (this.gm === "predio") { this.updateTower(dt); this.updateZombies(dt); this.updatePickups(dt); }
       else if (this.gm === "dev") { this.updateZombies(dt * (this.zts === undefined ? 1 : this.zts)); this.updatePickups(dt); }   // Zumbi Developer: sem ondas
-      else if (this.gm === "pvp") { this.updatePvp(dt); if (this.zombies.length) this.updateZombies(dt); this.updatePots(dt); return; }   // + granadas de fumaça     // sala personalizada: sem zumbis, rodadas entre jogadores
+      else if (this.gm === "pvp") { this.updatePvp(dt); if (this.zombies.length) this.updateZombies(dt); this.updatePots(dt); this.pvHist(); return; }   // + granadas de fumaça     // sala personalizada: sem zumbis, rodadas entre jogadores
       else { this.updateWaves(dt); this.updateZombies(dt); this.updatePickups(dt); this.updateCracks(dt); }
       if (this.coop && !this.alive && !this.reviveWait && !this.over && !this.others.some((o) => o.alive)) this.over = true;   // (a sala personalizada sai antes, em updatePvp)
     }
@@ -1733,11 +1733,12 @@ const Logic = (function () {
       if (typeof m.w === "string") a.wi = m.w.slice(0, 12);
     }
     asShooter(a, fn) {
-      const sv = { px: this.px, py: this.py, yaw: this.yaw, dmg: this.dmgBoost, mel: this.mel, sh: this._shooter };
+      const sv = { px: this.px, py: this.py, yaw: this.yaw, dmg: this.dmgBoost, mel: this.mel, sh: this._shooter, hp: this._hostPos };
+      this._hostPos = sv.hp || [this.px, this.py, this.yaw];            // onde o anfitrião está de verdade (o PvP precisa: ele também é alvo)
       this.px = a.x; this.py = a.y; this.yaw = a.yaw; this.dmgBoost = a.dmgBoost; this.mel = a.mel; this._shooter = a;
       const n0 = this.events.length;
       try { fn(); } finally {
-        this.px = sv.px; this.py = sv.py; this.yaw = sv.yaw; this.dmgBoost = sv.dmg; this.mel = sv.mel; this._shooter = sv.sh;
+        this.px = sv.px; this.py = sv.py; this.yaw = sv.yaw; this.dmgBoost = sv.dmg; this.mel = sv.mel; this._shooter = sv.sh; this._hostPos = sv.hp;
       }
       for (let i = n0; i < this.events.length; i++) this.events[i].src = a.id;   // de quem foi o efeito (para os convidados)
     }
@@ -1748,7 +1749,9 @@ const Logic = (function () {
       if (Math.hypot(o[0] - a.x, o[1] - a.y) > 3) return;
       const ds = m.d.slice(0, Math.min(14, c.pellets + 1));
       if (!c.hasSil) this.shotNoise(a.x, a.y, id);
-      this.asShooter(a, () => {
+      const vt = Number(m.vt);                                         // compensação de atraso (sala personalizada), no máximo 0,35 s para trás
+      this._rewindT = this.gm === "pvp" && Number.isFinite(vt) && !this.noLagComp ? this.time - clamp(this.time - vt, 0, this.lagCap || 0.35) : null;
+      try { this.asShooter(a, () => {
         let first = null;
         for (const d of ds) {
           const L = Math.hypot(d[0], d[1], d[2]) || 1, dx = d[0] / L, dy = d[1] / L, dz = d[2] / L;
@@ -1756,7 +1759,7 @@ const Logic = (function () {
           if (!first) first = t.first;
         }
         if (first) this.events.push(["rshot", a.id, c.id, o[0] - Math.sin(a.yaw) * 0.7, o[1] + Math.cos(a.yaw) * 0.7, clamp(o[2], (a.gz || 0) + 0.8, (a.gz || 0) + 2) - 0.2, first[0], first[1], first[2], !!c.hasSil]);
-      });
+      }); } finally { this._rewindT = null; }
     }
     remoteMelee(id) {
       const a = this.remote(id); if (!a || !a.alive || a.team === "z") return;
@@ -2431,14 +2434,32 @@ const Logic = (function () {
   };
   GP.pvList = function () {                                       // jogadores que estão jogando (espectadores ficam de fora)
     const a = [];
-    if (!this.spec) a.push({ id: this.coop ? this.coop.id : "p1", me: true, p: this, x: this.px, y: this.py, gz: this.gz || 0, cr: this.crouchT > 0.5, team: this.team, alive: this.alive });
+    const hp = this._shooter && this._hostPos;                        // durante o tiro de um convidado, this.px é a posição de quem atirou
+    if (!this.spec) a.push({ id: this.coop ? this.coop.id : "p1", me: true, p: this, x: hp ? hp[0] : this.px, y: hp ? hp[1] : this.py, gz: this.gz || 0, cr: this.crouchT > 0.5, team: this.team, alive: this.alive });
     for (const o of this.others) a.push({ id: o.id, me: false, p: o, x: o.x, y: o.y, gz: o.gz || 0, cr: !!o.cr, team: o.team, alive: o.alive });
     return a;
   };
   GP.pvTargets = function () {                                    // quem o tiro pode acertar: vivos, de outro time, menos quem atirou
     const sid = this._shooter ? this._shooter.id : this.coop ? this.coop.id : "p1";
     const st = this._shooter ? this._shooter.team : this.team;
-    return this.pvList().filter((q) => q.alive && q.id !== sid && q.team !== st);
+    const list = this.pvList().filter((q) => q.alive && q.id !== sid && q.team !== st);
+    if (this._rewindT == null || !this._hist || !this._hist.length) return list;
+    const at = this.pvAt(this._rewindT);                               // compensação de atraso: onde cada um estava naquele momento
+    for (const q of list) { const r = at[q.id]; if (r) { q.x = r[0]; q.y = r[1]; q.gz = r[2]; q.cr = r[3]; } }
+    return list;
+  };
+  GP.pvHist = function () {                                          // anfitrião: guarda ~0,4 s das posições de todo mundo
+    const H = this._hist || (this._hist = []);
+    H.push({ t: this.time, p: this.pvList().map((q) => [q.id, q.x, q.y, q.gz, q.cr]) });
+    while (H.length > 2 && H[0].t < this.time - (this.lagCap || 0.35) - 0.15) H.shift();
+  };
+  GP.pvAt = function (t) {                                           // posições no instante t (interpola entre dois quadros guardados)
+    const H = this._hist, out = {};
+    let i = H.length - 1; while (i > 0 && H[i].t > t) i--;
+    const a = H[i], b = H[Math.min(H.length - 1, i + 1)], f = b.t > a.t ? clamp((t - a.t) / (b.t - a.t), 0, 1) : 0;
+    for (const p of a.p) out[p[0]] = [p[1], p[2], p[3], p[4]];
+    for (const p of b.p) { const q = out[p[0]]; if (q) { q[0] += (p[1] - q[0]) * f; q[1] += (p[2] - q[1]) * f; q[2] += (p[3] - q[2]) * f; q[3] = f < 0.5 ? q[3] : p[4]; } }
+    return out;
   };
   GP.damagePlayer = function (q, dmg, zone, pt) {
     const head = zone === "head";
@@ -2449,7 +2470,13 @@ const Logic = (function () {
     if (sh) this.fx(sh.id, ["pv_hit", head ? 1 : 0]); else { this.hitmarkT = 0.14; this.hitmarkHead = head; }
     const from = { x: sh ? sh.x : this.px, y: sh ? sh.y : this.py };
     const t = q.p, was = q.me ? this.alive : t.alive;
-    if (q.me) { const g0 = this.god, iv = this.invulnT, tg = this._tgt; this.god = false; this.invulnT = 0; this._tgt = null; this.hurt(dmg, from, { pierce: true }); this.god = g0; this._tgt = tg; if (this.alive) this.invulnT = iv; }
+    if (q.me) {
+      const g0 = this.god, iv = this.invulnT, tg = this._tgt, hp = this._shooter && this._hostPos, sv = [this.px, this.py, this.yaw];
+      if (hp) { this.px = hp[0]; this.py = hp[1]; this.yaw = hp[2]; }   // o aviso de direção do dano usa a posição real do anfitrião
+      this.god = false; this.invulnT = 0; this._tgt = null;
+      try { this.hurt(dmg, from, { pierce: true }); } finally { this.god = g0; this._tgt = tg; if (hp) { this.px = sv[0]; this.py = sv[1]; this.yaw = sv[2]; } }
+      if (this.alive) this.invulnT = iv;
+    }
     else { const tg = this._tgt; this._tgt = null; this.hurtRemote(t, dmg, from, { pierce: true }); this._tgt = tg; }
     const dead = was && !(q.me ? this.alive : t.alive);
     if (dead) {

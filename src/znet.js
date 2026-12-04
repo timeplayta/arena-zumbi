@@ -426,7 +426,7 @@
       if (st.ws && performance.now() - pingT > 15000) { pingT = performance.now(); try { st.ws.send("ping"); } catch (e) {} }
     }
     function guestSend(g, dt) {
-      if (g.shotQ && g.shotQ.length) { for (const s of g.shotQ) send({ t: "shot", s: s.s, o: s.o, d: s.d }); g.shotQ.length = 0; }
+      if (g.shotQ && g.shotQ.length) { for (const s of g.shotQ) send({ t: "shot", s: s.s, o: s.o, d: s.d, vt: s.vt }); g.shotQ.length = 0; }
       for (const e of g.events) if (e[0] === "melee_swing") send({ t: "melee" });
       if (g.revPending) { send({ t: "rev", x: g.revPending[0], y: g.revPending[1] }); g.revPending = null; }
       acc += dt; if (acc >= 0.05) { acc = 0; send({ t: "s", x: +g.px.toFixed(2), y: +g.py.toFixed(2), z: +(g.gz || 0).toFixed(2), yaw: +g.yaw.toFixed(3), pitch: +g.pitch.toFixed(3), cr: g.crouchT > 0.5 ? 1 : 0, w: g.w().cfg.id }); }
