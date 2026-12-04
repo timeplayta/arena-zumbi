@@ -1,5 +1,12 @@
 # Novidades — Arena Zumbi
 
+## Salas de campeonato: gigantes e tiros mais justos (04/12/2026)
+- Cada rodada dura 3:00 e acabar o tempo não dá ponto para ninguém: se ninguém vencer até lá, nasce um gigante para cada time. Ele corre atrás só do seu time e cada golpe tira 50 de vida.
+- Os gigantes têm vida infinita e só caem quando a rodada é decidida. Entre um golpe e outro eles descansam, então dá para fugir e continuar trocando tiro.
+- Tiros mais justos no online: o acerto é conferido onde o inimigo estava na sua tela no momento do tiro, mesmo com a internet um pouco atrasada.
+- Corrigido: tiros e granadas de quem não era dono da sala acertavam o dono mesmo errando a mira.
+- O botão Assistir da sala leva você para a lista de quem assiste (o dono também pode só assistir).
+
 ## Salas de campeonato por convite (04/12/2026)
 - Recebeu o ID de uma sala de campeonato? Vá em Online, digite o ID no nome da sala (e a senha, se tiver) e toque em Entrar na sala.
 - Partidas 4x4 só entre jogadores, sem zumbis, num mapa novo: o Porto.

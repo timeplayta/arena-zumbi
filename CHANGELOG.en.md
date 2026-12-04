@@ -1,5 +1,12 @@
 # What's new — Arena Zumbi
 
+## Tournament rooms: giants and fairer shots (12/04/2026)
+- Each round lasts 3:00 and running out of time gives no point: if nobody has won by then, a giant spawns for each team. It chases only your team and every hit takes 50 health.
+- The giants have infinite health and only fall when the round is decided. They rest between hits, so you can run and keep trading shots.
+- Fairer online shooting: hits are checked where the enemy was on your screen when you fired, even if your connection lags a little.
+- Fixed: shots and grenades from players who weren't the room owner hit the owner even when they missed.
+- The room's Spectate button moves you to the spectator list (the owner can also just watch).
+
 ## Invite-only tournament rooms (12/04/2026)
 - Got a tournament room ID? Go to Online, type the ID as the room name (and the password, if there is one) and tap Join room.
 - 4v4 matches between players only, no zombies, on a new map: the Port.

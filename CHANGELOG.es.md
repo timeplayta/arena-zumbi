@@ -1,5 +1,12 @@
 # Novedades — Arena Zumbi
 
+## Salas de torneo: gigantes y disparos más justos (04/12/2026)
+- Cada ronda dura 3:00 y que se acabe el tiempo no da punto a nadie: si nadie ganó hasta entonces, aparece un gigante para cada equipo. Persigue solo a tu equipo y cada golpe quita 50 de vida.
+- Los gigantes tienen vida infinita y solo caen cuando se decide la ronda. Descansan entre golpes, así que puedes huir y seguir intercambiando disparos.
+- Disparos más justos en línea: el impacto se comprueba donde estaba el enemigo en tu pantalla al disparar, aunque tu conexión vaya un poco atrasada.
+- Corregido: los disparos y granadas de quien no era el dueño de la sala le daban al dueño aunque fallaran.
+- El botón Mirar de la sala te lleva a la lista de espectadores (el dueño también puede solo mirar).
+
 ## Salas de torneo por invitación (04/12/2026)
 - ¿Recibiste el ID de una sala de torneo? Ve a Online, escribe el ID como nombre de la sala (y la contraseña, si la hay) y toca Entrar en la sala.
 - Partidas 4 contra 4 solo entre jugadores, sin zombis, en un mapa nuevo: el Puerto.
