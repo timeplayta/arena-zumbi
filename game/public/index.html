@@ -926,7 +926,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202612010251, GAME_NOTES = {"t": "Morte dos zumbis e agachar no online (30/11/2026)", "b": ["Os zumbis caem no chão em menos de um segundo, sem ficar cambaleando parados antes e sem tremer depois de cair.", "No online, o boneco dos outros jogadores agacha de verdade: parado, fica ajoelhado num joelho com o outro pé na frente; andando agachado, vai com os joelhos dobrados. O corpo não fica mais achatado."], "en": {"t": "Zombie deaths and crouching online (11/30/2026)", "b": ["Zombies hit the ground in under a second, without staggering in place first or shaking after they fall.", "Online, other players' characters really crouch: standing still they kneel on one knee with the other foot forward; moving crouched they walk with bent knees. The body no longer looks squashed."]}, "es": {"t": "Muerte de los zombis y agacharse en línea (30/11/2026)", "b": ["Los zombis caen al suelo en menos de un segundo, sin tambalearse quietos antes ni temblar después de caer.", "En línea, el personaje de los otros jugadores se agacha de verdad: quieto, queda arrodillado sobre una rodilla con el otro pie adelante; moviéndose agachado, camina con las rodillas dobladas. El cuerpo ya no se ve aplastado."]}};
+const GAME_VERSION = 202612032359, GAME_NOTES = {"t": "Jogo bem mais leve no celular (03/12/2026)", "b": ["Zumbis, arma e mãos são desenhados em poucas peças: o celular faz metade do trabalho (ou menos) em todos os modos.", "Zumbis e chefes longe usam um modelo mais simples, que de longe parece igual: cerca de 1/3 dos triângulos de antes. Na qualidade Baixa isso começa mais perto, mas o rosto e o cabelo continuam completos de perto.", "Resolução automática no celular: se o jogo fica lento, a imagem diminui um pouco e volta ao normal quando sobra folga.", "Qualidade Baixa: só os 3 postes mais próximos iluminam de verdade.", "O jogo não fica mais em câmera lenta quando os quadros por segundo caem.", "Mapa grande: os zumbis que contornam obstáculos calculam o caminho muito mais rápido."], "en": {"t": "Much lighter game on phones (12/03/2026)", "b": ["Zombies, the gun and the hands are drawn in just a few pieces: the phone does half the work (or less) in every mode.", "Distant zombies and bosses use a simpler model that looks the same from afar: about 1/3 of the triangles they had before. On Low quality this starts closer, but faces and hair stay complete up close.", "Automatic resolution on phones: if the game slows down, the image gets slightly smaller and goes back to normal when there is room.", "Low quality: only the 3 nearest street lamps really cast light.", "The game no longer goes into slow motion when the frame rate drops.", "Big map: zombies that go around obstacles work out their path much faster."]}, "es": {"t": "Juego mucho más ligero en el celular (03/12/2026)", "b": ["Los zombis, el arma y las manos se dibujan en pocas piezas: el celular hace la mitad del trabajo (o menos) en todos los modos.", "Los zombis y jefes lejanos usan un modelo más simple que de lejos se ve igual: cerca de 1/3 de los triángulos de antes. En calidad Baja esto empieza más cerca, pero la cara y el pelo siguen completos de cerca.", "Resolución automática en el celular: si el juego va lento, la imagen se achica un poco y vuelve a la normal cuando sobra margen.", "Calidad Baja: solo las 3 farolas más cercanas iluminan de verdad.", "El juego ya no queda en cámara lenta cuando bajan los cuadros por segundo.", "Mapa grande: los zombis que rodean obstáculos calculan el camino mucho más rápido."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -1862,7 +1862,8 @@ const Logic = (function () {
         }
       }
       g.fields.set(tc, { d, t: now });
-      if (g.fields.size > (MAP === "predio" ? 24 : 10)) { let ok = -1, ot = 1e18; for (const [k, v] of g.fields) if (v.t < ot) { ot = v.t; ok = k; } g.fields.delete(ok); }
+      // guarda mais campos: recalcular era o que mais pesava no mapa grande
+      if (g.fields.size > 24) { let ok = -1, ot = 1e18; for (const [k, v] of g.fields) if (v.t < ot) { ot = v.t; ok = k; } g.fields.delete(ok); }
       return d;
     }
     function los(g, x0, y0, x1, y1) {
@@ -1875,7 +1876,7 @@ const Logic = (function () {
       const g = grid(r);
       if (los(g, x, y, tx, ty)) return null;
       let tc = cell(g, tx, ty);
-      if (MAP === "predio") { const rx = Math.round(tx / 2) * 2, ry = Math.round(ty / 2) * 2; if (los(g, tx, ty, rx, ry)) tc = cell(g, rx, ry); }   // prédio: alvo arredondado a 2 m (reaproveita o campo), se não passar parede
+      { const rx = Math.round(tx / 2) * 2, ry = Math.round(ty / 2) * 2; if (los(g, tx, ty, rx, ry)) tc = cell(g, rx, ry); }   // alvo arredondado a 2 m (vários zumbis reaproveitam o mesmo campo), se não passar parede
       const d = field(g, tc, now), N = g.N;
       let c = nearestFree(g, cell(g, x, y)), aim = -1;
       for (let step = 0; step < 6; step++) {
@@ -2177,7 +2178,7 @@ const Logic = (function () {
       this.banner = "PREPARE-SE"; this.bannerSub = ""; this.bannerT = 3;
       this.events = [];
       // ---- co-op online ----
-      this.coop = null; this.others = []; this.over = false; this.pout = []; this._tgt = null; this._shooter = null; this.lastShot = null;
+      this.coop = null; this.others = []; this.over = false; this.pout = []; this._tgt = null; this._shooter = null; this.shotQ = [];
       this.gm = ""; this.team = "h"; this.inf = null; this.gz = 0; this.vz = 0; this.boostT = 0; this.boosts = null;
       this.pots = []; this.areas = []; this.potCd = 0; this.nextPot = 1;           // poções arremessáveis (teste, Infecção)
       this.zmap = new Map(); this.pmap = new Map(); this.snapT = 0; this.shotN = 0;
@@ -2344,7 +2345,7 @@ const Logic = (function () {
         if (!first) first = t.first;
         if (t.hit) anyHit = true;
       }
-      if (this.coop) this.lastShot = { s: this.cur, o: [ox, oy, oz], d: dirs };
+      if (this.coop) (this.shotQ || (this.shotQ = [])).push({ s: this.cur, o: [ox, oy, oz], d: dirs });
       if (anyHit) this.hits += 1;
       this.events.push(["shot", c.id, first[0], first[1], first[2], c.hasSil]);
       this.events.push(["eject", c.id]);
@@ -4808,6 +4809,21 @@ const Logic = (function () {
   const put = (o, x, y, h) => o.position.set(x, h, -y);
 
   const lampLights = [];   // luzes dos postes (criadas em app1b.js)
+  // qualidade baixa: só os 3 postes mais perto acendem luz de verdade (os outros mantêm o brilho da lâmpada). O número de luzes
+  // fica sempre 3, então nada é recompilado quando o jogador anda, e cada pixel/vértice calcula metade das luzes dos postes.
+  const LAMP_LOW = 3, lampD = [];
+  let lampTick = 0, lampFirst = null;
+  function cullLamps(x, z) {
+    const n = lampLights.length, low = S.quality === "low" && n > LAMP_LOW;
+    if (!low) { for (const l of lampLights) if (!l.visible) l.visible = true; return; }
+    if (lampLights[0] !== lampFirst) { lampFirst = lampLights[0]; lampTick = 0; }   // trocou de mapa: escolhe já, antes de desenhar
+    if (lampTick-- > 0) return;
+    lampTick = 8;
+    lampD.length = 0;
+    for (const l of lampLights) lampD.push([(l.position.x - x) ** 2 + (l.position.z - z) ** 2, l]);
+    lampD.sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < lampD.length; i++) lampD[i][1].visible = i < LAMP_LOW;
+  }
 
   // ---------------- lanterna ----------------
   const torch = new THREE.SpotLight(0xfff2dd, 2.2, 40, 0.5, 0.5, 1.2);
@@ -4846,10 +4862,30 @@ const Logic = (function () {
   moon.shadow.mapSize.set(2048, 2048);
   Object.assign(moon.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 70 });
   moon.shadow.bias = -0.0008;
+  // Resolução automática (celular): se o jogo cai abaixo de ~45 quadros/s, desenha a imagem um pouco menor (até 60%)
+  // e volta a subir quando sobra folga. Se diminuir não ajudou (o peso não era a tela), desfaz e espera antes de tentar de novo.
+  const AutoRes = (function () {
+    let k = 1, n = 0, t = 0, hold = 0, tried = null, good = 0, fails = 0;
+    function feed(ms) {
+      if (!IS_TOUCH || !(ms > 0) || ms > 400) return;
+      n++; t += ms; if (t < 1500) return;
+      const fps = 1000 * n / t, cap = Number(S.fpsCap) || 60, want = Math.min(60, cap) * 0.75;
+      n = 0; t = 0;
+      if (hold > 0) { hold--; return; }
+      if (tried) {                                                   // resposta à última redução
+        if (fps < tried.fps * 1.06) { k = tried.k; hold = Math.min(200, 20 << fails++); applyQuality(); }   // não melhorou: volta e espera (30 s, 1 min, 2 min...)
+        tried = null; return;
+      }
+      if (fps < want && k > 0.6) { tried = { k, fps }; k = Math.max(0.6, +(k - 0.1).toFixed(2)); good = 0; applyQuality(); return; }
+      if (fps > Math.min(cap, 60) * 0.93 && k < 1) { if (++good >= 3) { good = 0; k = Math.min(1, +(k + 0.05).toFixed(2)); applyQuality(); } }
+      else good = 0;
+    }
+    return { feed, get k() { return k; }, reset() { n = 0; t = 0; tried = null; good = 0; } };
+  })();
   function applyQuality() {
     const q = QUALITY[S.quality] || QUALITY.med;
     const pr = IS_TOUCH ? Math.max(q.pr, 1.75) : q.pr;                       // celular: telas 2x-3x ficavam borradas com 1x
-    renderer.setPixelRatio(Math.max(0.4, Math.min(window.devicePixelRatio || 1, pr) * clamp(S.res, 40, 100) / 100));
+    renderer.setPixelRatio(Math.max(0.4, Math.min(window.devicePixelRatio || 1, pr) * clamp(S.res, 40, 100) / 100 * AutoRes.k));
     const ts = S.shadows !== "off", ms = S.shadows === "full";
     if (torch.castShadow !== ts || moon.castShadow !== ms) {
       torch.castShadow = ts; moon.castShadow = ms;
@@ -5760,6 +5796,126 @@ const Logic = (function () {
     if (!lampLights.length) LAMPS.forEach((o) => { const pl = new THREE.PointLight(0xffb866, 1.7, 28, 1.6); put(pl, o[0], o[1], o[4] - 0.3); scene.add(pl); lampLights.push(pl); });
   }
   // ======================================================================
+  //  SkinBake: junta as peças de um boneco articulado (zumbi, mãos e arma, aliados) em poucas malhas com pele (SkinnedMesh).
+  //  Cada peça continua presa ao seu osso (o grupo pai), então tudo mexe igual, mas o jogo faz 1 chamada de desenho
+  //  por material em vez de 1 por peça: no celular é isso que mais pesa (um zumbi caía de ~37 para ~8 chamadas).
+  //  o.skip: objetos cujo galho fica de fora (somem ou mexem sozinhos). o.local(m): material só deste boneco.
+  // ======================================================================
+  const SkinBake = (function () {
+    const NOOP = THREE.Material.prototype.onBeforeCompile;
+    const shared = new Map();                                     // material de vários bonecos -> cópia com pele (uma só)
+    const inv = new THREE.Matrix4(), tM = new THREE.Matrix4(), tN = new THREE.Matrix3(), tV = new THREE.Vector3();
+    let on = true;
+    const ok = (mt) => !Array.isArray(mt) && !mt.skinning && mt.onBeforeCompile === NOOP && !mt.morphTargets &&
+      (mt.isMeshLambertMaterial || mt.isMeshPhongMaterial || mt.isMeshStandardMaterial || mt.isMeshBasicMaterial);
+    function bake(root, o) {
+      o = o || {};
+      if (!on) return null;
+      const skip = o.skip || [];
+      const blocked = (x) => { for (let p = x; p && p !== root; p = p.parent) if (skip.indexOf(p) >= 0 || !p.visible) return true; return false; };
+      root.updateMatrixWorld(true);
+      inv.copy(root.matrixWorld).invert();
+      const groups = new Map(), take = new Set();
+      root.traverse((m) => {
+        if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || m.children.length || blocked(m)) return;
+        const g = m.geometry;
+        if (!ok(m.material) || !g || !g.isBufferGeometry || !g.attributes.position || !g.attributes.normal || g.morphAttributes.position) return;
+        const k = m.material.uuid + "|" + m.renderOrder + "|" + (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0);
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(m);
+      });
+      for (const [k, l] of groups) { if (l.length < 2) groups.delete(k); else for (const m of l) take.add(m); }
+      if (!groups.size) return null;
+      // material usado também por uma peça que não vira pele: precisa de cópia; senão a própria peça ganha pele
+      const usedOut = new Set();
+      (o.scope || root).traverse((m) => { if (m.isMesh && !take.has(m)) usedOut.add(m.material); });
+      const bones = [], bi = new Map(), made = [], mats = [];
+      const boneOf = (b) => { if (!bi.has(b)) { bi.set(b, bones.length); bones.push(b); } return bi.get(b); };
+      for (const l of groups.values()) {
+        const mt = l[0].material, needUv = !!(mt.map || mt.bumpMap || mt.normalMap || mt.roughnessMap || mt.alphaMap || mt.aoMap), needC = !!mt.vertexColors;
+        let nv = 0, ni = 0;
+        for (const m of l) { const g = m.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+        const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = needUv ? new Float32Array(nv * 2) : null, C = needC ? new Float32Array(nv * 3) : null;
+        const I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), SI = new Uint16Array(nv * 4), SW = new Float32Array(nv * 4);
+        let vo = 0, io = 0;
+        for (const m of l) {
+          const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, c = g.attributes.color, b = boneOf(m.parent);
+          tM.multiplyMatrices(inv, m.matrixWorld); tN.getNormalMatrix(tM);
+          for (let i = 0; i < p.count; i++) {
+            const q = vo + i;
+            tV.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(tM); P[q * 3] = tV.x; P[q * 3 + 1] = tV.y; P[q * 3 + 2] = tV.z;
+            tV.set(n.getX(i), n.getY(i), n.getZ(i)).applyMatrix3(tN).normalize(); N[q * 3] = tV.x; N[q * 3 + 1] = tV.y; N[q * 3 + 2] = tV.z;
+            if (U && u) { U[q * 2] = u.getX(i); U[q * 2 + 1] = u.getY(i); }
+            if (C && c) { C[q * 3] = c.getX(i); C[q * 3 + 1] = c.getY(i); C[q * 3 + 2] = c.getZ(i); }   // sem cor: fica 0, como o WebGL já fazia
+            SI[q * 4] = b; SW[q * 4] = 1;
+          }
+          const flip = tM.determinant() < 0, ix = g.index, cnt = ix ? ix.count : p.count;
+          for (let i = 0; i < cnt; i += 3) {
+            const a = ix ? ix.getX(i) : i, b1 = ix ? ix.getX(i + 1) : i + 1, c1 = ix ? ix.getX(i + 2) : i + 2;
+            I[io + i] = a + vo; I[io + i + 1] = (flip ? c1 : b1) + vo; I[io + i + 2] = (flip ? b1 : c1) + vo;   // peça espelhada: vira o triângulo
+          }
+          vo += p.count; io += cnt;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(P, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(N, 3));
+        if (U) geo.setAttribute("uv", new THREE.BufferAttribute(U, 2));
+        if (C) geo.setAttribute("color", new THREE.BufferAttribute(C, 3));
+        geo.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(SI, 4)); geo.setAttribute("skinWeight", new THREE.BufferAttribute(SW, 4));
+        geo.setIndex(new THREE.BufferAttribute(I, 1));
+        geo.computeBoundingSphere(); geo.boundingSphere.radius *= o.pad || 1.4;     // braços e pernas saem da pose original
+        let sm;
+        if (!usedOut.has(mt) && o.local && o.local(mt)) { mt.skinning = true; mt.needsUpdate = true; sm = mt; }
+        else if (o.local && o.local(mt)) { sm = mt.clone(); sm.skinning = true; mats.push(sm); }
+        else { if (!shared.has(mt)) { const c2 = mt.clone(); c2.skinning = true; shared.set(mt, c2); } sm = shared.get(mt); }
+        const mesh = new THREE.SkinnedMesh(geo, sm);
+        mesh.castShadow = l[0].castShadow; mesh.receiveShadow = l[0].receiveShadow; mesh.renderOrder = l[0].renderOrder;
+        mesh.frustumCulled = o.cull !== false; mesh.userData.ownGeo = true; mesh.userData.merged = true;
+        made.push(mesh);
+        for (const m of l) { m.parent.remove(m); if (o.drop) o.drop(m); }
+      }
+      for (const mesh of made) root.add(mesh);
+      root.updateMatrixWorld(true);
+      const sk = new THREE.Skeleton(bones);
+      for (const mesh of made) mesh.bind(sk, mesh.matrixWorld);
+      return { meshes: made, mats, bones };
+    }
+    // versão simplificada de uma malha (junta os vértices numa grade de `cell` metros, sem misturar ossos): para zumbis longe.
+    // Mesmos atributos e material da original; o resultado fica guardado por malha (malhas compartilhadas simplificam uma vez só).
+    const simp = new WeakMap();
+    function simplify(g, cell) {
+      let c = simp.get(g); if (!c) { c = {}; simp.set(g, c); }
+      if (c[cell] !== undefined) return c[cell];
+      const A = g.attributes, P = A.position, n = P ? P.count : 0, SI = A.skinIndex;
+      let ok2 = n >= 300 && !(g.groups && g.groups.length) && !g.morphAttributes.position;
+      for (const k in A) if (A[k].isInterleavedBufferAttribute) ok2 = false;
+      if (!ok2) return (c[cell] = null);
+      const map = new Map(), rep = new Int32Array(n), keep = [], iv = 1 / cell;
+      for (let i = 0; i < n; i++) {
+        let key = ((Math.floor(P.getX(i) * iv) + 512) * 1024 + (Math.floor(P.getY(i) * iv) + 512)) * 1024 + (Math.floor(P.getZ(i) * iv) + 512);
+        if (SI) key = key * 64 + SI.getX(i);
+        let r = map.get(key); if (r === undefined) { r = keep.length; map.set(key, r); keep.push(i); }
+        rep[i] = r;
+      }
+      if (keep.length > n * 0.8) return (c[cell] = null);           // quase nada a ganhar
+      const out = new THREE.BufferGeometry();
+      for (const k in A) {
+        const a = A[k], sz = a.itemSize, arr = new a.array.constructor(keep.length * sz);
+        for (let j = 0; j < keep.length; j++) { const o = keep[j] * sz; for (let q = 0; q < sz; q++) arr[j * sz + q] = a.array[o + q]; }
+        out.setAttribute(k, new THREE.BufferAttribute(arr, sz, a.normalized));
+      }
+      const ix = g.index, cnt = ix ? ix.count : n, I = [];
+      for (let t = 0; t < cnt; t += 3) {
+        const a = rep[ix ? ix.getX(t) : t], b = rep[ix ? ix.getX(t + 1) : t + 1], d = rep[ix ? ix.getX(t + 2) : t + 2];
+        if (a !== b && b !== d && a !== d) I.push(a, b, d);
+      }
+      out.setIndex(I);
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      out.boundingSphere = g.boundingSphere.clone();
+      return (c[cell] = out);
+    }
+    return { bake, simplify, set: (v) => { on = !!v; }, get on() { return on; } };
+  })();
+  // ======================================================================
   //  MÃOS E BRAÇOS EM PRIMEIRA PESSOA (com esqueleto para animar)
   //  Luva tática: dedos de 3 falanges articuladas (cada junta é um grupo que pode girar),
   //  protetores nos nós dos dedos, polegar de 3 segmentos com membrana, indicador no gatilho,
@@ -6572,6 +6728,8 @@ window.GUNMDL = (function () {
     if (lhand) parts.lhand = lhand;
     parts.rrig = rigs[0] || null; parts.lrig = rigs[1] || null;
     g.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+    // arma + mãos viram poucas malhas com pele (cada dedo segue sua junta); o carregador e a mira de ferro ficam de fora porque somem no jogo
+    SkinBake.bake(g, { skip: [parts.mag, parts.irons].filter(Boolean), local: () => true, cull: false });
     const mz = new THREE.Object3D(); mz.position.set(muzzle[0], muzzle[1], muzzle[2]); g.add(mz);
     const ej = new THREE.Object3D(); ej.position.set(eject[0], eject[1], eject[2]); g.add(ej);
     return { group: g, muzzle: mz, eject: ej, parts, sightTop };
@@ -8778,6 +8936,7 @@ window.GUNMDL = (function () {
     lampLights.length = 0; lampLights.push(...(it ? itLights : big ? bigLights : pr ? TowerView.ensureLights(arenaLights.length || 6) : arenaLights));
     if (!it) for (const v of boostViews) v.root.visible = false;
     applyEnv();
+    cullLamps(camera.position.x, camera.position.z);                // qualidade baixa: já com 3 luzes de poste (não compila duas vezes)
   }
   // ======================================================================
   //  MODO PRÉDIO: visão 3D do andar (paredes, portas, móveis, armários, escadas, elevador, terraço e helicóptero)
@@ -9785,6 +9944,7 @@ window.GUNMDL = (function () {
     return P;
   }
 
+  let lodLast = 0;
   class ZombieView {
     constructor(z) {
       const r = zrng(z.id * 7919 + 13), G = ZG;
@@ -10040,6 +10200,11 @@ window.GUNMDL = (function () {
       scene.add(root, this.shadow);
       this.free = [];
       for (const b of bones) b.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.own && this.mats.indexOf(o.material) < 0) this.mats.push(o.material); });
+      // zumbi comum: as peças de todos os ossos viram poucas malhas com pele (os chefes montam peças extras depois e ficam como estão)
+      if (new.target === ZombieView) {
+        const sk = SkinBake.bake(root, { local: (m) => !!(m.userData && m.userData.own), drop: (m) => { if (m.userData.merged || m.userData.ownGeo) m.geometry.dispose(); } });
+        if (sk) { this.skinned = true; for (const m of sk.mats) this.mats.push(m); }
+      }
     }
 
     // ------------------------- cabeça: crânio, rosto, olhos, boca, cabelo, chapéu -------------------------
@@ -10159,6 +10324,35 @@ window.GUNMDL = (function () {
       ZB.consolidate(jr, (side) => { const key = "jb" + side; if (!this[key]) { this[key] = new THREE.MeshLambertMaterial({ vertexColors: true, side }); this[key].userData.own = true; this.mats.push(this[key]); } return this[key]; });
     }
 
+    lodGeo(e, L) {                                                // monta o nível só quando for usado pela 1ª vez
+      if (e.g[L] === undefined) {
+        const base = e.g[L - 1] || e.g[0];
+        e.g[L] = L === 1 && !e.o.isSkinnedMesh ? e.g[0] : SkinBake.simplify(e.g[0], L === 1 ? 0.024 : 0.05) || base;   // de perto, rosto e cabelo ficam inteiros
+      }
+      return e.g[L];
+    }
+    // níveis de detalhe: um zumbi inteiro tinha ~23 mil triângulos; longe (ou na qualidade baixa) usa versões simplificadas.
+    // A lista é montada no 1º quadro (depois que os chefes terminam de montar as peças deles).
+    initLods() {
+      this.lods = []; this.lodL = 0;
+      this.root.traverse((o) => {
+        const g = o.isMesh && !o.isInstancedMesh && o.geometry, P = g && g.attributes.position;
+        if (P && P.count >= 300 && P.usage !== THREE.DynamicDrawUsage) this.lods.push({ o, g: [g], own: !!(o.userData.merged || o.userData.ownGeo) });
+      });
+    }
+    pickLod() {
+      if (!this.lods) this.initLods();
+      if (!this.lods.length) return;
+      const p = this.root.position, d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), low = S.quality === "low";
+      const c = this.lodL, h = (x) => (c > 0 && d > x - 1) || d > x + 1;   // margem de 1 m para não ficar trocando
+      const L = low ? (h(7) ? 2 : 1) : h(18) ? 2 : h(9) ? 1 : 0;
+      if (L === c) return;
+      if (L && !(this.lodOk || (this.lodOk = {}))[L]) {                // montar a versão simples custa alguns ms: no máximo um zumbi a cada 40 ms
+        const t = performance.now(); if (t - lodLast < 40) return; lodLast = t; this.lodOk[L] = true;
+      }
+      this.lodL = L;
+      for (const e of this.lods) e.o.geometry = L ? this.lodGeo(e, L) : e.g[0];
+    }
     setJaw(a) {
       if (a === this.jawAng) return;
       this.jawAng = a;
@@ -10171,7 +10365,7 @@ window.GUNMDL = (function () {
       put(this.shadow, z.x, z.y, 0.02);
       if (z.state === "dead") {
         this.shadow.visible = z.fall < 0.9;
-        if (z.headGone) this.head.visible = false;
+        if (z.headGone) { this.head.visible = false; if (this.skinned) this.head.scale.setScalar(1e-4); }   // com pele, a cabeça some encolhendo o osso
         put(r, z.x, z.y, 0.12 * z.fall);
         r.rotation.set(z.fall * Math.PI / 2, z.yaw, 0);
         const f = z.fall;
@@ -10203,6 +10397,7 @@ window.GUNMDL = (function () {
     }
     destroy() {
       scene.remove(this.root, this.shadow);
+      if (this.lods) for (const e of this.lods) { e.o.geometry = e.g[0]; if (e.own) for (let i = 1; i < e.g.length; i++) if (e.g[i] && e.g[i] !== e.g[0] && e.g[i] !== e.g[i - 1]) e.g[i].dispose(); }
       this.root.traverse((o) => { if (o.isMesh && o.geometry && (o.userData.merged || o.userData.ownGeo)) o.geometry.dispose(); });
       for (const m of this.mats) m.dispose();
       if (this.tex) this.tex.dispose();
@@ -11120,6 +11315,7 @@ window.GUNMDL = (function () {
     }
     destroy() {
       scene.remove(this.root);
+      if (this.lods) for (const e of this.lods) { e.o.geometry = e.g[0]; if (e.own) for (let i = 1; i < e.g.length; i++) if (e.g[i] && e.g[i] !== e.g[0]) e.g[i].dispose(); }   // volta a malha original antes de liberar
       this.root.traverse((o) => { if (o.isMesh && o.geometry && (o.userData.ownGeo || o.userData.merged)) o.geometry.dispose(); });
       for (const m of this.mats) m.dispose();
       if (this.rtex) this.rtex.dispose();
@@ -12659,6 +12855,28 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     sp.scale.set(1.5, 0.375, 1); sp.position.y = 2.1; sp.renderOrder = 10;
     return sp;
   }
+  // Junta as peças fixas de cada parte do boneco numa malha só (cores por vértice): ~8 desenhos por aliado em vez de ~70.
+  // Material Lambert (o mesmo tipo do cenário e dos zumbis), bem mais leve no celular que o PBR de antes e com a mesma cara.
+  let allyMat = null;
+  function bakeParts(parent, keep) {
+    const list = parent.children.filter((o) => o.isMesh && !(keep && keep.includes(o)));
+    if (list.length < 2) return;
+    const pos = [], nor = [], col = [], idx = []; let off = 0;
+    for (const m of list) {
+      m.updateMatrix();
+      const g = m.geometry.clone(); g.applyMatrix4(m.matrix);
+      const P = g.attributes.position, N = g.attributes.normal, c = m.material.color || new THREE.Color(0);
+      for (let i = 0; i < P.count; i++) { pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(N.getX(i), N.getY(i), N.getZ(i)); col.push(c.r, c.g, c.b); }
+      if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + off);
+      else for (let i = 0; i < P.count; i++) idx.push(i + off);
+      off += P.count; parent.remove(m); g.dispose(); m.geometry.dispose(); m.material.dispose();
+    }
+    const G = new THREE.BufferGeometry();
+    G.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    G.setIndex(idx); G.computeBoundingSphere();
+    if (!allyMat) allyMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    parent.add(new THREE.Mesh(G, allyMat));
+  }
   function makeAlly(shirt, name) {
     const col = new THREE.Color(shirt), dark = col.clone().multiplyScalar(0.62);
     const M = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r === undefined ? 0.85 : r, metalness: m || 0 });
@@ -12723,6 +12941,8 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     const sh = [[0.26, 1.34, 0], [-0.26, 1.34, 0]];
     limb(sh[0], [0.2, 1.17, -0.15], 0.062, 0.052, mShirt); limb([0.2, 1.17, -0.15], [0.05, 1.2, -0.3], 0.05, 0.042, mSkin); sph(0.045, mSkin, 0.05, 1.2, -0.3);
     limb(sh[1], [-0.22, 1.2, -0.2], 0.062, 0.052, mShirt); limb([-0.22, 1.2, -0.2], [-0.02, 1.3, -0.52], 0.05, 0.042, mSkin); sph(0.045, mSkin, -0.02, 1.3, -0.52);
+    bakeParts(body); for (const lg of legs) bakeParts(lg); for (const kn of knees) bakeParts(kn); bakeParts(head); bakeParts(aim, [flash]);
+    SkinBake.bake(root, { skip: [flash], local: () => false });      // e as partes juntas viram uma malha só com pele (1 desenho por aliado)
     const tag = allyTag(name || "Aliado"); tag.position.y = 2.0; root.add(tag);
     scene.add(root);
     return { root, body, head, legs, knees, aim, flash, tag, name, step: 0, cr: 0, kn: 0 };
@@ -12991,7 +13211,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       if (st.ws && performance.now() - pingT > 15000) { pingT = performance.now(); try { st.ws.send("ping"); } catch (e) {} }
     }
     function guestSend(g, dt) {
-      if (g.lastShot) { const s = g.lastShot; g.lastShot = null; send({ t: "shot", s: s.s, o: s.o, d: s.d }); }
+      if (g.shotQ && g.shotQ.length) { for (const s of g.shotQ) send({ t: "shot", s: s.s, o: s.o, d: s.d }); g.shotQ.length = 0; }
       for (const e of g.events) if (e[0] === "melee_swing") send({ t: "melee" });
       if (g.revPending) { send({ t: "rev", x: g.revPending[0], y: g.revPending[1] }); g.revPending = null; }
       acc += dt; if (acc >= 0.05) { acc = 0; send({ t: "s", x: +g.px.toFixed(2), y: +g.py.toFixed(2), z: +(g.gz || 0).toFixed(2), yaw: +g.yaw.toFixed(3), pitch: +g.pitch.toFixed(3), cr: g.crouchT > 0.5 ? 1 : 0, w: g.w().cfg.id }); }
@@ -13285,7 +13505,8 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       for (let i = 0, n = Math.round(10 * fxK()) + 4; i < n; i++) fxSpark.emit(x, z + 0.2, -y, (Math.random() - 0.5) * 5, 1 + Math.random() * 3, (Math.random() - 0.5) * 5, 0.35 + Math.random() * 0.4, 1);
     }
     function clear() { for (const v of potV.values()) scene.remove(v); potV.clear(); for (const v of areaV.values()) scene.remove(v.root); areaV.clear(); for (const q of LT) { q.used = false; q.l.intensity = 0; } }
-    return { sync, burst, clear, gsGeom, flameTex, worldModels, vmShade, warm, ensureLights };
+    function lightsOn(v) { for (const q of LT) q.l.visible = v; }   // fora da Infecção as 2 luzes ficam desligadas (cada luz pesa em todo vértice/pixel)
+    return { sync, burst, clear, gsGeom, flameTex, worldModels, vmShade, warm, ensureLights, lightsOn };
   })();
   // ---------- primeira pessoa: mãos acendendo e arremessando (molotov ou garrafa de cura) ----------
   const PotVM = (() => {
@@ -13407,7 +13628,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
   // (sem isso, a 1ª vez que puxa a faca, a cura ou o fogo trava a tela por alguns segundos em PC fraco e celular)
   const upTex = new WeakSet();
   function warmVM(gm) {
-    try { PotFX.ensureLights(); KnifeVM.prebuild(); PotVM.prebuild(); if (gm === "infect") PotFX.warm(); } catch (e) {}
+    try { PotFX.ensureLights(); PotFX.lightsOn(gm === "infect"); KnifeVM.prebuild(); PotVM.prebuild(); if (gm === "infect") PotFX.warm(); } catch (e) {}
     const tv = torch.visible, gv = gunRoot.visible;
     try { gunRoot.visible = true; for (const on of [false, true]) { torch.visible = on; renderer.compile(scene, camera); } } catch (e) {}
     torch.visible = tv; gunRoot.visible = gv;
@@ -13623,6 +13844,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       let v = zviews.get(z.id);
       if (!v) { v = z.lumber ? new LumberView(z) : z.tank ? new TankView(z) : z.samurai ? new SamuraiView(z) : z.wraith ? new WraithView(z) : new ZombieView(z); if (z.puppet) redSkin(v); zviews.set(z.id, v); }
       v.update(z);
+      if (v.pickLod) v.pickLod();                                    // nível de detalhe pela distância (zumbis e chefes)
       if (DevMode.ON) DevMode.pose(v, z);
       if (z.gz && v.root) { v.root.position.y += z.gz; if (v.shadow) v.shadow.position.y += z.gz; }   // morros e escadas (vila da Infecção)
     }
@@ -13689,6 +13911,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     $("hud").querySelector(".radar-box").hidden = !S.radar || twMode;          // prédio: sem radar (o susto é parte do jogo)
     applyCrosshair();
     state = "run"; applyEnv();
+    cullLamps(game.px, -game.py);                                  // luzes dos postes já no número final antes de compilar
     warmVM(game.gm);                                                // faca/poções prontas: não trava na 1ª vez que puxa
     last = performance.now(); mouseDown = false; adsHeld = false;
     resetTouch(); applyTouchUI();
@@ -14547,12 +14770,16 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     updateWeather(dt);
   }
   let lastDraw = 0, fpsN = 0, fpsT = 0;
+  // o mundo anda em passos de no máximo 0,05 s: com o jogo pesado (celular) o tempo não desacelera e a física continua estável
+  function stepGame(dt, inp) { const n = Math.max(1, Math.ceil(dt / 0.05 - 1e-6)); for (let i = 0; i < n; i++) game.update(dt / n, inp); }
   function frame(now) {
     requestAnimationFrame(frame);
     const cap = Number(S.fpsCap) || 0;
     if (cap && now - lastDraw < 1000 / cap - 2) return;
     lastDraw = now;
-    const dt = Math.min((now - last) / 1000, 0.05);
+    if (state === "run") AutoRes.feed(now - last);
+    cullLamps(camera.position.x, camera.position.z);
+    const dt = Math.min((now - last) / 1000, 0.1);                 // até 10 quadros/s o jogo segue em tempo real (antes, abaixo de 20 quadros/s tudo ficava em câmera lenta)
     last = now;
     if (S.showFps) { fpsN++; fpsT += dt; if (fpsT >= 0.5) { $("fps").textContent = Math.round(fpsN / fpsT) + " FPS"; fpsN = 0; fpsT = 0; } }
     if (state === "run") {
@@ -14580,16 +14807,16 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       const waitRev = game.reviveWait && !Gore.busy();              // Segunda chance: mapa aberto (sozinho, o mundo para)
       if (waitRev && !Rev.open()) Rev.show(); else if (!waitRev && Rev.open()) Rev.hide();
       if (waitRev && !Coop.active()) { Rev.draw(); syncGame(0); }
-      else { game.update(dt, lastInp); Coop.afterUpdate(game, dt); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt); if (Rev.open()) Rev.draw(); }
+      else { stepGame(dt, lastInp); Coop.afterUpdate(game, dt); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt); if (Rev.open()) Rev.draw(); }
       if (Gore.busy() || game.reviveWait) { /* finalização ou escolha no mapa: a tela de morte espera */ }
       else if (!game.alive && Coop.ended()) onDeath();
       else if (game.gm === "predio" && game.over) onDeath();
       else if (Coop.active() && Coop.ended()) onDeath();
     } else if (state === "pause" && Coop.active()) {
-      game.update(dt, {}); Coop.afterUpdate(game, dt); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt);
+      stepGame(dt, {}); Coop.afterUpdate(game, dt); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt);
       if (Coop.ended()) onDeath();
     } else if (state === "dead") {
-      game.update(dt, {}); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt);
+      stepGame(dt, {}); processEvents(); syncGame(dt); updateHud(dt); updateWeather(dt);
     } else if (state === "menu") menuTick(dt);
     {                                                            // braços/arma iguais aos de FOV 90 em 16:9 (0,5625 = tan(45°)/(16/9))
       const th = Math.tan((S.fov * Math.PI) / 360), T = th / camera.aspect;
@@ -14613,7 +14840,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
   function bgTick() {
     const now = performance.now(), dt = Math.min((now - bgLast) / 1000, 0.1); bgLast = now;
     if (!document.hidden || !Coop.active() || (state !== "run" && state !== "pause")) return;
-    last = now; game.update(dt, {}); Coop.afterUpdate(game, dt); processEvents();
+    last = now; stepGame(dt, {}); Coop.afterUpdate(game, dt); processEvents();
     if (Coop.ended()) onDeath();
   }
   try {
@@ -14675,7 +14902,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       ["Preparando as armas", () => { for (const id of WEAPON_ORDER) viewGun(L.buildSlot({ id, a: Object.assign({}, attOf(id)) }).cfg); setViewGun(L.buildSlot(loadoutSel()[0])); }],
       ["Preparando a faca e as poções", () => { PotFX.ensureLights(); KnifeVM.prebuild(); PotVM.prebuild(); }],
       ["Montando a vila italiana", () => { ensureItalia(); }],
-      ["Compilando os gráficos", () => { useMap("italia"); warmVM("infect"); renderer.render(scene, camera); }],
+      ["Compilando os gráficos", () => { useMap("italia"); warmVM("arena"); renderer.render(scene, camera); }],   // sem as luzes das poções: elas só acendem (e compilam) ao entrar na Infecção
       ["Montando o mapa grande", () => { useMap("grande"); renderer.render(scene, camera); }],
       ["Compilando os gráficos", () => { useMap("arena"); warmVM("arena"); renderer.render(scene, camera); }],
     ];

@@ -1,5 +1,14 @@
 # Novidades — Arena Zumbi
 
+## Jogo bem mais leve no celular (03/12/2026)
+- Zumbis, arma e mãos são desenhados em poucas peças: o celular faz metade do trabalho (ou menos) em todos os modos.
+- Zumbis e chefes longe usam um modelo mais simples, que de longe parece igual: cerca de 1/3 dos triângulos de antes. Na qualidade Baixa isso começa mais perto, mas o rosto e o cabelo continuam completos de perto.
+- Resolução automática no celular: se o jogo fica lento, a imagem diminui um pouco e volta ao normal quando sobra folga.
+- Qualidade Baixa: só os 3 postes mais próximos iluminam de verdade.
+- O jogo não fica mais em câmera lenta quando os quadros por segundo caem.
+- Mapa grande: os zumbis que contornam obstáculos calculam o caminho muito mais rápido.
+- Online: o boneco dos outros jogadores ficou bem mais leve, e nenhum tiro de quem entra na sala se perde.
+
 ## Morte dos zumbis e agachar no online (30/11/2026)
 - Os zumbis caem no chão em menos de um segundo, sem ficar cambaleando parados antes e sem tremer depois de cair.
 - No online, o boneco dos outros jogadores agacha de verdade: parado, fica ajoelhado num joelho com o outro pé na frente; andando agachado, vai com os joelhos dobrados. O corpo não fica mais achatado.

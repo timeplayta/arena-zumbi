@@ -1,5 +1,14 @@
 # What's new — Arena Zumbi
 
+## Much lighter game on phones (12/03/2026)
+- Zombies, the gun and the hands are drawn in just a few pieces: the phone does half the work (or less) in every mode.
+- Distant zombies and bosses use a simpler model that looks the same from afar: about 1/3 of the triangles they had before. On Low quality this starts closer, but faces and hair stay complete up close.
+- Automatic resolution on phones: if the game slows down, the image gets slightly smaller and goes back to normal when there is room.
+- Low quality: only the 3 nearest street lamps really cast light.
+- The game no longer goes into slow motion when the frame rate drops.
+- Big map: zombies that go around obstacles work out their path much faster.
+- Online: other players' characters are much lighter, and no shots from players who join the room get lost.
+
 ## Zombie deaths and crouching online (11/30/2026)
 - Zombies hit the ground in under a second, without staggering in place first or shaking after they fall.
 - Online, other players' characters really crouch: standing still they kneel on one knee with the other foot forward; moving crouched they walk with bent knees. The body no longer looks squashed.

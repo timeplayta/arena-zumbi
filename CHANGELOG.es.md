@@ -1,5 +1,14 @@
 # Novedades — Arena Zumbi
 
+## Juego mucho más ligero en el celular (03/12/2026)
+- Los zombis, el arma y las manos se dibujan en pocas piezas: el celular hace la mitad del trabajo (o menos) en todos los modos.
+- Los zombis y jefes lejanos usan un modelo más simple que de lejos se ve igual: cerca de 1/3 de los triángulos de antes. En calidad Baja esto empieza más cerca, pero la cara y el pelo siguen completos de cerca.
+- Resolución automática en el celular: si el juego va lento, la imagen se achica un poco y vuelve a la normal cuando sobra margen.
+- Calidad Baja: solo las 3 farolas más cercanas iluminan de verdad.
+- El juego ya no queda en cámara lenta cuando bajan los cuadros por segundo.
+- Mapa grande: los zombis que rodean obstáculos calculan el camino mucho más rápido.
+- En línea: el personaje de los otros jugadores es mucho más ligero y ningún disparo de quien entra en la sala se pierde.
+
 ## Muerte de los zombis y agacharse en línea (30/11/2026)
 - Los zombis caen al suelo en menos de un segundo, sin tambalearse quietos antes ni temblar después de caer.
 - En línea, el personaje de los otros jugadores se agacha de verdad: quieto, queda arrodillado sobre una rodilla con el otro pie adelante; moviéndose agachado, camina con las rodillas dobladas. El cuerpo ya no se ve aplastado.
