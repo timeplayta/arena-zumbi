@@ -55,7 +55,7 @@
 .pr-specs{margin-top:auto;padding-top:8px}
 .pr-spechd{display:flex;align-items:center;gap:8px;background:#2b2d31;border:1px solid #3a3d43;padding:5px 10px;width:max-content;cursor:pointer;font-family:var(--font-display);font-size:19px;letter-spacing:.05em}
 .pr-speclist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pr-speclist span{background:#2b2d31;padding:3px 9px;font-family:var(--font-display);font-size:18px}
+.pr-speclist span{background:#2b2d31;padding:3px 9px;font-family:var(--font-display);font-size:18px}.pr-speclist span.me{box-shadow:inset 3px 0 0 #ffb800;background:#545049}.pr-spechd:hover{background:#3a3d43}
 .pr-foot{display:flex;align-items:flex-end;gap:12px;padding:0 14px 14px;flex-wrap:wrap}
 .pr-foot .sb{background:#e9e6df;color:#222;border:0;padding:8px 14px;font-family:var(--font-display);font-size:19px;letter-spacing:.05em;cursor:pointer}
 .pr-foot .sb.dark{background:#2b2d31;color:#eee;border:1px solid #444}
@@ -91,7 +91,7 @@
 `;
     let built = false, open = false, specIdx = 0, cfgEdit = null, mapImg = "";
     const MODES = { solo: [2, 4, 6, 8], duo: [4, 6, 8], squad: [8] };
-    const def = () => ({ name: "Sala de " + ((typeof session !== "undefined" && session && session.name) || "dev1"), pw: "", mode: "squad", max: 8, spec: 0, day: true, rounds: 4, hp: 100, ammo: true, spd: 1, time: 90 });   // sempre squad 4x4 e de dia
+    const def = () => ({ name: "Sala de " + ((typeof session !== "undefined" && session && session.name) || "dev1"), pw: "", mode: "squad", max: 8, spec: 2, day: true, rounds: 4, hp: 100, ammo: true, spd: 1, time: 90 });   // sempre squad 4x4 e de dia
     function build() {
       if (built) return; built = true;
       const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
@@ -179,7 +179,7 @@
         '<dl class="pr-info"><dt>Modo da sala:</dt><dd>PERSONALIZADA</dd><dt>Tipo de sala:</dt><dd>' + c.mode.toUpperCase() + " (" + seated.length + "/" + c.max + ")</dd><dt>Modo de jogo:</dt><dd>" + modeText(c).toUpperCase() + "</dd></dl>" +
         '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas para vencer</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>1:30</b><span>Zumbis</span><b>NÃO</b></div></div></div>" +
         '<div class="pr-right"><div class="pr-teams">' + teams + '</div><div class="pr-specs"><div class="pr-spechd" data-a="spec">▲ <span>ASSISTIR (' + specs.length + "/" + c.spec + ")</span></div>" +
-        (specs.length ? '<div class="pr-speclist">' + specs.map((p) => '<span translate="no">' + esc(p.name) + "</span>").join("") + "</div>" : "") + "</div></div></div>" +
+        (specs.length ? '<div class="pr-speclist">' + specs.map((p) => '<span translate="no"' + (p.id === meId ? ' class="me"' : "") + ">" + esc(p.name) + "</span>").join("") + "</div>" : "") + "</div></div></div>" +
         '<div class="pr-foot"><button type="button" class="sb" data-a="share">CONVIDAR AMIGOS</button><button type="button" class="sb dark" data-a="leave">SAIR DA SALA</button><div class="pr-msg" id="prMsg">' +
         esc(st.started ? "Partida em andamento: quem entrar agora assiste." : st.host ? (canGo ? "Quando todos estiverem nos times, toque em Começar." : "Precisa de jogadores em pelo menos 2 times para começar.") : "Aguardando o dono da sala começar.") + "</div>" +
         (st.host ? '<button type="button" class="pr-go" data-a="go"' + (canGo ? "" : " disabled") + ">COMEÇAR</button>" : "") + "</div>";
@@ -189,7 +189,14 @@
       const st = Coop.st, a = b.getAttribute("data-a");
       if (b.hasAttribute("data-t")) { Coop.pvpSeat(Number(b.getAttribute("data-t")), Number(b.getAttribute("data-s"))); return; }
       if (a === "cfg") showCreate(st.pvp);
-      else if (a === "spec") { if (!st.host) Coop.pvpSpec(); }
+      else if (a === "spec") {                                            // ASSISTIR: sai do time e vai para a torcida
+        const c = st.pvp || {}, specs = (st.players || []).filter((p) => p.spec), me = (st.players || []).find((p) => p.id === st.id);
+        const m = $("prMsg");
+        if (st.started) { if (m) m.textContent = "A partida já começou."; return; }
+        if (me && me.spec) return;
+        if (!(c.spec > 0) || specs.length >= c.spec) { if (m) m.textContent = !(c.spec > 0) ? "Esta sala não tem vagas para assistir." : "As vagas para assistir estão cheias."; return; }
+        Coop.pvpSpec();
+      }
       else if (a === "leave") { Coop.onToMenu(); Coop.leave(); }
       else if (a === "go") { if (Coop.pvpCanStart()) startGame(); }
       else if (a === "share") {

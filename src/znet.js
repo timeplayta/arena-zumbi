@@ -257,11 +257,11 @@
       for (let j = 1; j <= size; j++) for (let t = 1; t <= nt; t++) if (!used.has(t + ":" + j)) return { team: t, slot: j };
       return null;
     }
-    function pvSpecN() { let n = 0; for (const id in lobby) if (lobby[id].spec) n++; return n; }
+    function pvSpecN() { let n = st.me && st.me.spec ? 1 : 0; for (const id in lobby) if (lobby[id].spec) n++; return n; }   // o dono também pode assistir
     function pvPlace(id, want) {                                           // anfitrião: põe alguém num lugar (ou na torcida)
       const L = id === "p1" ? st.me : lobby[id]; if (!L) return;
       const [nt, size] = pvTeams();
-      if (want === "spec") { if (id !== "p1" && pvSpecN() < st.pvp.spec) { L.spec = true; L.team = 0; L.slot = 0; } return; }
+      if (want === "spec") { if (L.spec || pvSpecN() < st.pvp.spec) { L.spec = true; L.team = 0; L.slot = 0; } return; }
       if (want && want.team >= 1 && want.team <= nt && want.slot >= 1 && want.slot <= size && !pvSeats().some((q) => q.id !== id && q.team === want.team && q.slot === want.slot)) { L.spec = false; L.team = want.team; L.slot = want.slot; return; }
       if (!want) { const f = pvFree(); if (f) { L.spec = false; L.team = f.team; L.slot = f.slot; } else if (id !== "p1" && pvSpecN() < st.pvp.spec) { L.spec = true; L.team = 0; L.slot = 0; } else L.full = false; }
     }
@@ -293,7 +293,7 @@
     function lobbyList() { return Object.keys(lobby).map((id) => ({ id, name: lobby[id].name, team: lobby[id].team || 0, slot: lobby[id].slot || 0, spec: lobby[id].spec ? 1 : 0 })); }
     function pvPublic() { if (!st.pvp) return null; const c = Object.assign({}, st.pvp); c.pw = c.pw ? 1 : 0; return c; }
     function hostLobby() {
-      st.players = [{ id: "p1", name: st.name || "Anfitrião", team: st.me ? st.me.team : 0, slot: st.me ? st.me.slot : 0, spec: 0 }].concat(lobbyList());
+      st.players = [{ id: "p1", name: st.name || "Anfitrião", team: st.me ? st.me.team : 0, slot: st.me ? st.me.slot : 0, spec: st.me && st.me.spec ? 1 : 0 }].concat(lobbyList());
       send({ t: "lobby", players: st.players, started: st.started, diff: st.diff, stamp: st.stamp, gm: st.gm, pvp: st.gm === "pvp" ? pvPublic() : null }); renderLobby();
     }
     // versão do app: "web" (site), "apk"/"exe" (apps atuais) ou "old" (apps de antes da mudança de serviço: sem online)
@@ -396,7 +396,7 @@
     function startMsg() { return st.gm === "pvp" ? { t: "start", diff: st.diff, gm: st.gm, pvp: pvPublic(), teams: st.teams || {} } : { t: "start", diff: st.diff, gm: st.gm }; }
     function hostStartBroadcast() {
       st.started = true; st.over = false; st.diff = S.diff;
-      if (st.gm === "pvp") { st.teams = {}; for (const q of pvSeats()) st.teams[q.id] = String(q.team); st.spec = false; }
+      if (st.gm === "pvp") { st.teams = {}; for (const q of pvSeats()) st.teams[q.id] = String(q.team); st.spec = !!(st.me && st.me.spec); }
       send(startMsg()); hostLobby();
     }
     function attach(g) {
@@ -405,7 +405,7 @@
       if (st.host && st.gm === "infect") g.infectStart(); else if (!st.host) g.gm = st.gm === "infect" ? "infect" : st.gm === "pvp" ? "pvp" : "";
       if (st.host) { for (const id in lobby) if (lobby[id].info) hostAddRemote(id); }
       if (st.gm === "pvp") {                                               // sala personalizada: sem zumbis, times e rodadas
-        g.spec = !st.host && st.spec; if (g.spec) g.alive = false;
+        g.spec = !!st.spec; if (g.spec) g.alive = false;          // dono ou convidado que escolheu assistir
         g.between = false; g.bannerT = 0; g.banner = ""; g.bannerSub = "";      // sem o aviso de ondas
         if (st.host) g.pvpStart(st.pvp, st.teams || {});
         if (typeof pvpEnv !== "undefined") pvpEnv = "tarde";                    // sala personalizada: sempre de dia
@@ -563,7 +563,7 @@
       return open("host", id, cfg.pw || "");
     }
     function pvpSeat(team, slot) { if (st.started) return; if (st.host) { pvPlace("p1", { team, slot }); hostLobby(); } else send({ t: "pslot", team, slot }); }
-    function pvpSpec() { if (st.started || st.host) return; send({ t: "pslot", spec: 1 }); }
+    function pvpSpec() { if (st.started) return; if (st.host) { pvPlace("p1", "spec"); hostLobby(); } else send({ t: "pslot", spec: 1 }); }
     function pvpConfig(cfg) { if (!st.host || st.started) return; const pw = st.pvp.pw; st.pvp = Object.assign(st.pvp, cfg, { pw }); pvReseat(); hostLobby(); }
     function pvpCanStart() { const t = new Set(pvSeats().map((q) => q.team)); return t.size >= 2; }
     return { st, active, ended, attach, afterUpdate, hostStartBroadcast, sendInfo, hud, onToMenu, bindUI, nameOf, slotOf, shirtOf, claw, throwPot, connected, leave, isHost: () => st.host, inRoom: () => connected(), toast: (m) => setMsg(m, "err"), lobby,

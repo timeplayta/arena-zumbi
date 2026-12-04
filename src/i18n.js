@@ -284,7 +284,7 @@
       "MODO COMPETITIVO": ["COMPETITIVE MODE", "MODO COMPETITIVO"], "SIM": ["YES", "SÍ"], "NÃO": ["NO", "NO"], "Zumbis": ["Zombies", "Zombis"],
       "X1": ["1V1", "1V1"], "Todos contra todos": ["Free for all", "Todos contra todos"], "Contra dupla": ["Duo vs duo", "Dúo contra dúo"], "Contra squad": ["Squad vs squad", "Escuadra contra escuadra"],
       "PORTO · DIA": ["PORT · DAY", "PUERTO · DÍA"], "PORTO · NOITE": ["PORT · NIGHT", "PUERTO · NOCHE"],
-      "CONVIDAR AMIGOS": ["INVITE FRIENDS", "INVITAR AMIGOS"], "SAIR DA SALA": ["LEAVE ROOM", "SALIR DE LA SALA"], "Voltar à sala": ["Back to room", "Volver a la sala"], "COMEÇAR": ["START", "EMPEZAR"],
+      "CONVIDAR AMIGOS": ["INVITE FRIENDS", "INVITAR AMIGOS"], "SAIR DA SALA": ["LEAVE ROOM", "SALIR DE LA SALA"], "A partida já começou.": ["The match has already started.", "La partida ya empezó."], "Esta sala não tem vagas para assistir.": ["This room has no spectator spots.", "Esta sala no tiene lugares para mirar."], "As vagas para assistir estão cheias.": ["The spectator spots are full.", "Los lugares para mirar están llenos."], "Voltar à sala": ["Back to room", "Volver a la sala"], "COMEÇAR": ["START", "EMPEZAR"],
       "Partida em andamento: quem entrar agora assiste.": ["Match in progress: anyone joining now will spectate.", "Partida en curso: quien entre ahora mira."],
       "Quando todos estiverem nos times, toque em Começar.": ["When everyone is on a team, tap Start.", "Cuando todos estén en los equipos, toca Empezar."],
       "Precisa de jogadores em pelo menos 2 times para começar.": ["You need players on at least 2 teams to start.", "Se necesitan jugadores en al menos 2 equipos para empezar."],
