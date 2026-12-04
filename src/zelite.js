@@ -909,6 +909,7 @@
     }
     destroy() {
       scene.remove(this.root);
+      if (this.lods) for (const e of this.lods) { e.o.geometry = e.g[0]; if (e.own) for (let i = 1; i < e.g.length; i++) if (e.g[i] && e.g[i] !== e.g[0]) e.g[i].dispose(); }   // volta a malha original antes de liberar
       this.root.traverse((o) => { if (o.isMesh && o.geometry && (o.userData.ownGeo || o.userData.merged)) o.geometry.dispose(); });
       for (const m of this.mats) m.dispose();
       if (this.rtex) this.rtex.dispose();

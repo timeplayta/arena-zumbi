@@ -82,5 +82,39 @@
       for (const mesh of made) mesh.bind(sk, mesh.matrixWorld);
       return { meshes: made, mats, bones };
     }
-    return { bake, set: (v) => { on = !!v; }, get on() { return on; } };
+    // versão simplificada de uma malha (junta os vértices numa grade de `cell` metros, sem misturar ossos): para zumbis longe.
+    // Mesmos atributos e material da original; o resultado fica guardado por malha (malhas compartilhadas simplificam uma vez só).
+    const simp = new WeakMap();
+    function simplify(g, cell) {
+      let c = simp.get(g); if (!c) { c = {}; simp.set(g, c); }
+      if (c[cell] !== undefined) return c[cell];
+      const A = g.attributes, P = A.position, n = P ? P.count : 0, SI = A.skinIndex;
+      let ok2 = n >= 300 && !(g.groups && g.groups.length) && !g.morphAttributes.position;
+      for (const k in A) if (A[k].isInterleavedBufferAttribute) ok2 = false;
+      if (!ok2) return (c[cell] = null);
+      const map = new Map(), rep = new Int32Array(n), keep = [], iv = 1 / cell;
+      for (let i = 0; i < n; i++) {
+        let key = ((Math.floor(P.getX(i) * iv) + 512) * 1024 + (Math.floor(P.getY(i) * iv) + 512)) * 1024 + (Math.floor(P.getZ(i) * iv) + 512);
+        if (SI) key = key * 64 + SI.getX(i);
+        let r = map.get(key); if (r === undefined) { r = keep.length; map.set(key, r); keep.push(i); }
+        rep[i] = r;
+      }
+      if (keep.length > n * 0.8) return (c[cell] = null);           // quase nada a ganhar
+      const out = new THREE.BufferGeometry();
+      for (const k in A) {
+        const a = A[k], sz = a.itemSize, arr = new a.array.constructor(keep.length * sz);
+        for (let j = 0; j < keep.length; j++) { const o = keep[j] * sz; for (let q = 0; q < sz; q++) arr[j * sz + q] = a.array[o + q]; }
+        out.setAttribute(k, new THREE.BufferAttribute(arr, sz, a.normalized));
+      }
+      const ix = g.index, cnt = ix ? ix.count : n, I = [];
+      for (let t = 0; t < cnt; t += 3) {
+        const a = rep[ix ? ix.getX(t) : t], b = rep[ix ? ix.getX(t + 1) : t + 1], d = rep[ix ? ix.getX(t + 2) : t + 2];
+        if (a !== b && b !== d && a !== d) I.push(a, b, d);
+      }
+      out.setIndex(I);
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      out.boundingSphere = g.boundingSphere.clone();
+      return (c[cell] = out);
+    }
+    return { bake, simplify, set: (v) => { on = !!v; }, get on() { return on; } };
   })();

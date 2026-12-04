@@ -346,7 +346,8 @@ const Logic = (function () {
         }
       }
       g.fields.set(tc, { d, t: now });
-      if (g.fields.size > (MAP === "predio" ? 24 : 10)) { let ok = -1, ot = 1e18; for (const [k, v] of g.fields) if (v.t < ot) { ot = v.t; ok = k; } g.fields.delete(ok); }
+      // guarda mais campos: recalcular era o que mais pesava no mapa grande
+      if (g.fields.size > 24) { let ok = -1, ot = 1e18; for (const [k, v] of g.fields) if (v.t < ot) { ot = v.t; ok = k; } g.fields.delete(ok); }
       return d;
     }
     function los(g, x0, y0, x1, y1) {
@@ -359,7 +360,7 @@ const Logic = (function () {
       const g = grid(r);
       if (los(g, x, y, tx, ty)) return null;
       let tc = cell(g, tx, ty);
-      if (MAP === "predio") { const rx = Math.round(tx / 2) * 2, ry = Math.round(ty / 2) * 2; if (los(g, tx, ty, rx, ry)) tc = cell(g, rx, ry); }   // prédio: alvo arredondado a 2 m (reaproveita o campo), se não passar parede
+      { const rx = Math.round(tx / 2) * 2, ry = Math.round(ty / 2) * 2; if (los(g, tx, ty, rx, ry)) tc = cell(g, rx, ry); }   // alvo arredondado a 2 m (vários zumbis reaproveitam o mesmo campo), se não passar parede
       const d = field(g, tc, now), N = g.N;
       let c = nearestFree(g, cell(g, x, y)), aim = -1;
       for (let step = 0; step < 6; step++) {

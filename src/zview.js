@@ -55,6 +55,7 @@
     return P;
   }
 
+  let lodLast = 0;
   class ZombieView {
     constructor(z) {
       const r = zrng(z.id * 7919 + 13), G = ZG;
@@ -434,6 +435,35 @@
       ZB.consolidate(jr, (side) => { const key = "jb" + side; if (!this[key]) { this[key] = new THREE.MeshLambertMaterial({ vertexColors: true, side }); this[key].userData.own = true; this.mats.push(this[key]); } return this[key]; });
     }
 
+    lodGeo(e, L) {                                                // monta o nível só quando for usado pela 1ª vez
+      if (e.g[L] === undefined) {
+        const base = e.g[L - 1] || e.g[0];
+        e.g[L] = L === 1 && !e.o.isSkinnedMesh ? e.g[0] : SkinBake.simplify(e.g[0], L === 1 ? 0.024 : 0.05) || base;   // de perto, rosto e cabelo ficam inteiros
+      }
+      return e.g[L];
+    }
+    // níveis de detalhe: um zumbi inteiro tinha ~23 mil triângulos; longe (ou na qualidade baixa) usa versões simplificadas.
+    // A lista é montada no 1º quadro (depois que os chefes terminam de montar as peças deles).
+    initLods() {
+      this.lods = []; this.lodL = 0;
+      this.root.traverse((o) => {
+        const g = o.isMesh && !o.isInstancedMesh && o.geometry, P = g && g.attributes.position;
+        if (P && P.count >= 300 && P.usage !== THREE.DynamicDrawUsage) this.lods.push({ o, g: [g], own: !!(o.userData.merged || o.userData.ownGeo) });
+      });
+    }
+    pickLod() {
+      if (!this.lods) this.initLods();
+      if (!this.lods.length) return;
+      const p = this.root.position, d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), low = S.quality === "low";
+      const c = this.lodL, h = (x) => (c > 0 && d > x - 1) || d > x + 1;   // margem de 1 m para não ficar trocando
+      const L = low ? (h(7) ? 2 : 1) : h(18) ? 2 : h(9) ? 1 : 0;
+      if (L === c) return;
+      if (L && !(this.lodOk || (this.lodOk = {}))[L]) {                // montar a versão simples custa alguns ms: no máximo um zumbi a cada 40 ms
+        const t = performance.now(); if (t - lodLast < 40) return; lodLast = t; this.lodOk[L] = true;
+      }
+      this.lodL = L;
+      for (const e of this.lods) e.o.geometry = L ? this.lodGeo(e, L) : e.g[0];
+    }
     setJaw(a) {
       if (a === this.jawAng) return;
       this.jawAng = a;
@@ -478,6 +508,7 @@
     }
     destroy() {
       scene.remove(this.root, this.shadow);
+      if (this.lods) for (const e of this.lods) { e.o.geometry = e.g[0]; if (e.own) for (let i = 1; i < e.g.length; i++) if (e.g[i] && e.g[i] !== e.g[0] && e.g[i] !== e.g[i - 1]) e.g[i].dispose(); }
       this.root.traverse((o) => { if (o.isMesh && o.geometry && (o.userData.merged || o.userData.ownGeo)) o.geometry.dispose(); });
       for (const m of this.mats) m.dispose();
       if (this.tex) this.tex.dispose();

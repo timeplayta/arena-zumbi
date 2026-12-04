@@ -154,7 +154,8 @@
       for (let i = 0, n = Math.round(10 * fxK()) + 4; i < n; i++) fxSpark.emit(x, z + 0.2, -y, (Math.random() - 0.5) * 5, 1 + Math.random() * 3, (Math.random() - 0.5) * 5, 0.35 + Math.random() * 0.4, 1);
     }
     function clear() { for (const v of potV.values()) scene.remove(v); potV.clear(); for (const v of areaV.values()) scene.remove(v.root); areaV.clear(); for (const q of LT) { q.used = false; q.l.intensity = 0; } }
-    return { sync, burst, clear, gsGeom, flameTex, worldModels, vmShade, warm, ensureLights };
+    function lightsOn(v) { for (const q of LT) q.l.visible = v; }   // fora da Infecção as 2 luzes ficam desligadas (cada luz pesa em todo vértice/pixel)
+    return { sync, burst, clear, gsGeom, flameTex, worldModels, vmShade, warm, ensureLights, lightsOn };
   })();
   // ---------- primeira pessoa: mãos acendendo e arremessando (molotov ou garrafa de cura) ----------
   const PotVM = (() => {
@@ -276,7 +277,7 @@
   // (sem isso, a 1ª vez que puxa a faca, a cura ou o fogo trava a tela por alguns segundos em PC fraco e celular)
   const upTex = new WeakSet();
   function warmVM(gm) {
-    try { PotFX.ensureLights(); KnifeVM.prebuild(); PotVM.prebuild(); if (gm === "infect") PotFX.warm(); } catch (e) {}
+    try { PotFX.ensureLights(); PotFX.lightsOn(gm === "infect"); KnifeVM.prebuild(); PotVM.prebuild(); if (gm === "infect") PotFX.warm(); } catch (e) {}
     const tv = torch.visible, gv = gunRoot.visible;
     try { gunRoot.visible = true; for (const on of [false, true]) { torch.visible = on; renderer.compile(scene, camera); } } catch (e) {}
     torch.visible = tv; gunRoot.visible = gv;

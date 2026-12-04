@@ -204,6 +204,7 @@
       let v = zviews.get(z.id);
       if (!v) { v = z.lumber ? new LumberView(z) : z.tank ? new TankView(z) : z.samurai ? new SamuraiView(z) : z.wraith ? new WraithView(z) : new ZombieView(z); if (z.puppet) redSkin(v); zviews.set(z.id, v); }
       v.update(z);
+      if (v.pickLod) v.pickLod();                                    // nível de detalhe pela distância (zumbis e chefes)
       if (DevMode.ON) DevMode.pose(v, z);
       if (z.gz && v.root) { v.root.position.y += z.gz; if (v.shadow) v.shadow.position.y += z.gz; }   // morros e escadas (vila da Infecção)
     }
@@ -1261,7 +1262,7 @@
       ["Preparando as armas", () => { for (const id of WEAPON_ORDER) viewGun(L.buildSlot({ id, a: Object.assign({}, attOf(id)) }).cfg); setViewGun(L.buildSlot(loadoutSel()[0])); }],
       ["Preparando a faca e as poções", () => { PotFX.ensureLights(); KnifeVM.prebuild(); PotVM.prebuild(); }],
       ["Montando a vila italiana", () => { ensureItalia(); }],
-      ["Compilando os gráficos", () => { useMap("italia"); warmVM("infect"); renderer.render(scene, camera); }],
+      ["Compilando os gráficos", () => { useMap("italia"); warmVM("arena"); renderer.render(scene, camera); }],   // sem as luzes das poções: elas só acendem (e compilam) ao entrar na Infecção
       ["Montando o mapa grande", () => { useMap("grande"); renderer.render(scene, camera); }],
       ["Compilando os gráficos", () => { useMap("arena"); warmVM("arena"); renderer.render(scene, camera); }],
     ];
