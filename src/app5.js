@@ -1089,9 +1089,11 @@
         }
         case "wraith_vanish": spatial("whisper", ev[1], ev[2], 0.7, 1.3, 0.5, 40); break;
         case "dead": Snd.play("die", 1, 0.7); if (game.gm === "pvp") break; if (Coop.active() && !Coop.ended()) feedLine("VOCÊ CAIU - RENASCE NA PRÓXIMA ONDA", true); break;
-        case "pkill": { const me = game.coop && game.coop.id, a = ev[1] === me ? "VOCÊ" : (Coop.nameOf(ev[1]) || "").toUpperCase(), b = ev[2] === me ? "VOCÊ" : (Coop.nameOf(ev[2]) || "").toUpperCase();
+        case "pkill": { const me = game.coop && game.coop.id, a = ev[1] === "giant" ? "O GIGANTE" : ev[1] === me ? "VOCÊ" : (Coop.nameOf(ev[1]) || "").toUpperCase(), b = ev[2] === me ? "VOCÊ" : (Coop.nameOf(ev[2]) || "").toUpperCase();
           feedLine(a + " ELIMINOU " + b + (ev[3] ? " ⦿" : ""), ev[1] === me || ev[2] === me, ev[2] === me ? "hp" : ""); if (ev[1] === me) { Snd.play("kill", 0.8, 1.1); buzz(25); } break; }
         case "pv_go": Snd.play("pickup", 0.9, 0.8); break;
+        case "pv_giants": Snd.play("giantroar", 1, 0.85); game.shake = Math.max(game.shake, 0.6); buzz([80, 40, 80]); break;   // 3:00: gigantes soltos
+        case "giant_die": spatial("giantroar", ev[1], ev[2], 0.9, 0.7, 0.3, 60); break;
         case "pv_end": Snd.play("pickup", 0.9, 0.6); break;
       }
     }
@@ -1171,7 +1173,7 @@
     el.hint.style.opacity = S.hints && g.time < 14 ? String(Math.min(1, (14 - g.time) / 3)) : "0";
     let bz = null, bp = 0;
     for (const z of g.zombies) {
-      if (z.state === "dead") continue;
+      if (z.state === "dead" || g.gm === "pvp") continue;            // PvP: gigante de vida infinita não tem barra de chefe
       const pr = z.lumber ? 4 : z.wraith ? 3 : z.tank ? 2 : z.giant ? 1 : 0;
       if (pr && (pr > bp || (pr === bp && z.hp > bz.hp))) { bz = z; bp = pr; }
     }

@@ -76,6 +76,7 @@
 #pvpTop .sc{min-width:26px;height:26px;padding:0 4px;display:flex;align-items:center;justify-content:center;background:var(--tc);color:#fff;font-size:21px;line-height:1}
 #pvpTop .mid{min-width:62px;text-align:center;background:rgba(0,0,0,.5);padding:1px 8px 2px;line-height:1}
 #pvpTop .mid b{display:block;font-size:17px;color:#fff;font-weight:500;letter-spacing:.04em}
+#pvpTop .mid.ot b{color:#ff5a3c;font-size:15px;animation:pvGi 0.8s ease-in-out infinite alternate}@keyframes pvGi{to{opacity:.55}}#pvpMid .a.gi{color:#ff5a3c}
 #pvpTop .mid small{display:block;font-family:var(--font-ui,inherit);font-size:10px;color:#ffd27a;margin-top:1px;white-space:nowrap}
 #pvpMid{position:absolute;left:0;right:0;top:30%;text-align:center;z-index:6;pointer-events:none;font-family:var(--font-display);text-shadow:0 3px 10px rgba(0,0,0,.8)}
 #pvpMid .a{font-size:min(9vw,64px);letter-spacing:.06em;color:#fff;line-height:1}
@@ -177,7 +178,7 @@
         '<div class="pr-name" translate="no">' + esc(c.name || "") + "</div>" +
         '<div class="pr-map" style="background-image:url(' + img + ')"><i>☀</i><span>PORTO · DIA</span></div>' +
         '<dl class="pr-info"><dt>Modo da sala:</dt><dd>PERSONALIZADA</dd><dt>Tipo de sala:</dt><dd>' + c.mode.toUpperCase() + " (" + seated.length + "/" + c.max + ")</dd><dt>Modo de jogo:</dt><dd>" + modeText(c).toUpperCase() + "</dd></dl>" +
-        '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas para vencer</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>1:30</b><span>Zumbis</span><b>NÃO</b></div></div></div>" +
+        '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas para vencer</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>3:00</b><span>Gigantes</span><b>APÓS 3:00</b></div></div></div>" +
         '<div class="pr-right"><div class="pr-teams">' + teams + '</div><div class="pr-specs"><div class="pr-spechd" data-a="spec">▲ <span>ASSISTIR (' + specs.length + "/" + c.spec + ")</span></div>" +
         (specs.length ? '<div class="pr-speclist">' + specs.map((p) => '<span translate="no"' + (p.id === meId ? ' class="me"' : "") + ">" + esc(p.name) + "</span>").join("") + "</div>" : "") + "</div></div></div>" +
         '<div class="pr-foot"><button type="button" class="sb" data-a="share">CONVIDAR AMIGOS</button><button type="button" class="sb dark" data-a="leave">SAIR DA SALA</button><div class="pr-msg" id="prMsg">' +
@@ -229,7 +230,7 @@
       };
       const A = teams[0] || "1", B = teams[1] || "2";
       const html = bars(A, "l") + '<span class="sc" style="--tc:' + Coop.teamColor(A) + '">' + (P.sc[A] || 0) + "</span>" +
-        '<div class="mid"><b>' + clock + "</b><small>Objetivo: " + P.need + "</small></div>" +
+        '<div class="mid' + (P.ot && P.ph === "play" ? " ot" : "") + '"><b>' + (P.ot && P.ph === "play" ? "GIGANTES" : clock) + "</b><small>Objetivo: " + P.need + "</small></div>" +
         '<span class="sc" style="--tc:' + Coop.teamColor(B) + '">' + (P.sc[B] || 0) + "</span>" + bars(B, "r");
       if (html !== topKey) { topKey = html; T.innerHTML = html; }
       T.hidden = false;
@@ -237,6 +238,7 @@
       let m = "";
       if (P.ph === "prep") m = list.length && new Set(list.map((q) => q.team)).size < 2 ? '<div class="c">Aguardando os outros jogadores...</div>' : '<div class="a">RODADA ' + P.r + '</div><div class="b">' + Math.max(1, Math.ceil(P.t)) + "</div>";
       else if (P.ph === "play" && P.t > P.rt - 1.2 && P.rt) m = '<div class="b">VAI!</div>';
+      else if (P.ph === "play" && P.ot && P.t > -3.5) m = '<div class="a gi">GIGANTES SOLTOS!</div><div class="c">Cada time tem um gigante atrás dele. Fuja e elimine o outro time.</div>';
       else if (P.ph === "end" || P.ph === "over") {
         const w = P.w && P.w !== "-" ? P.w : "";
         m = (P.to ? '<div class="c">TEMPO ESGOTADO</div>' : "") + '<div class="a">' + (w ? (w === g.team ? "VOCÊ VENCEU A RODADA" : esc(teamName(w)).toUpperCase() + " VENCEU A RODADA") : "EMPATE") + '</div><div class="c">' + teams.map((tm) => esc(teamName(tm)) + " " + (P.sc[tm] || 0)).join("  ·  ") + "</div>";

@@ -1054,6 +1054,7 @@ const Logic = (function () {
       if (this.hp <= 0) {
         if (this.gm === "infect" && this.team === "h") { this.hp = 1; this.becomeZombie(this.coop.id); return; }
         this.hp = 0; this.alive = false;
+        if (this.gm === "pvp" && z && z.hunt) this.events.push(["pkill", "giant", this.coop ? this.coop.id : "p1", 0]);
         if (this.revives > 0 && this.gm !== "infect" && this.gm !== "pvp") { this.reviveWait = true; this.events.push(["revive_wait"]); return; }   // "Segunda chance": o jogador escolhe no mapa onde voltar
         this.events.push(["dead"]);
       }
@@ -1539,6 +1540,15 @@ const Logic = (function () {
           const rx = Math.cos(this.yaw), ry = Math.sin(this.yaw);
           this.events.push(["groan", hd, z.kind, clamp(((z.x - this.px) * rx + (z.y - this.py) * ry) / hd, -1, 1)]);
         }
+        if (z.hunt) {                                               // sala personalizada: o gigante só caça o time dele
+          if (this.gm === "pvp") { z.hp = z.maxHp; z.stagger = 0; }    // vida infinita (só morre quando a rodada é decidida)
+          const q = this.huntTarget(z);
+          if (!q) { z.state = "walk"; continue; }
+          if (z.rest > 0) { z.rest -= dt; z.attackCd -= dt; z.state = "walk"; continue; }   // descansando depois do golpe: fica parado
+          if (q.me) this.zombieAI(z, dt, base);
+          else { const sx = this.px, sy = this.py, sw = this.yaw; this._hp = [sx, sy]; this._tgt = q.p; this.px = q.x; this.py = q.y; this.yaw = q.p.yaw; this.zombieAI(z, dt, base); this.px = sx; this.py = sy; this.yaw = sw; this._tgt = null; }
+          continue;
+        }
         const tg = this.others.length ? this.nearestTarget(z.x, z.y) : null;
         if (tg) {                                                    // co-op: o zumbi persegue o jogador mais perto
           const sx = this.px, sy = this.py, sw = this.yaw;
@@ -1578,10 +1588,10 @@ const Logic = (function () {
       z.yaw = wrapAngle(z.yaw + clamp(diff, -7 * dt, 7 * dt));
       if (dist < ATTACK_RANGE * z.s * (z.brute ? 1.1 : 1)) {
         z.state = "attack"; z.attackT += dt; z.attackCd -= dt;
-        if (z.attackCd <= 0) { z.attackCd = z.giant ? 1.9 : z.brute ? 1.4 : 1; this.hurt(base * this.diff.dmg * z.dmgMul, z); if (z.giant) this.shake = Math.max(this.shake, 0.9); }
+        if (z.attackCd <= 0) { z.attackCd = z.pvDmg ? 3.5 : z.giant ? 1.9 : z.brute ? 1.4 : 1; if (z.pvDmg) z.rest = 2.2; this.hurt(z.pvDmg || base * this.diff.dmg * z.dmgMul, z, z.pvDmg ? { pierce: true } : undefined); if (z.giant) this.shake = Math.max(this.shake, 0.9); }   // gigante do PvP: golpe lento e descanso depois
         return;
       }
-      z.state = "walk"; z.attackCd = Math.max(z.attackCd, 0.3);
+      z.state = "walk"; z.attackCd = Math.max(z.attackCd, z.pvDmg ? 0.8 : 0.3);   // gigante do PvP: demora para armar o golpe (dá para desviar)
       const spd = z.speed * (z.stagger > 0 ? 0.25 : 1) * (z.slowT > 0 ? (z.giant ? 0.85 : 0.55) : 1) * (z.limp ? 0.8 : 1);
       this.walkToward(z, dt, dx, dy, dist, spd);
     }
@@ -1686,7 +1696,7 @@ const Logic = (function () {
       else if (this.gm === "explore") { this.updateBoosts(dt); }
       else if (this.gm === "predio") { this.updateTower(dt); this.updateZombies(dt); this.updatePickups(dt); }
       else if (this.gm === "dev") { this.updateZombies(dt * (this.zts === undefined ? 1 : this.zts)); this.updatePickups(dt); }   // Zumbi Developer: sem ondas
-      else if (this.gm === "pvp") { this.updatePvp(dt); this.updatePots(dt); return; }   // + granadas de fumaça     // sala personalizada: sem zumbis, rodadas entre jogadores
+      else if (this.gm === "pvp") { this.updatePvp(dt); if (this.zombies.length) this.updateZombies(dt); this.updatePots(dt); return; }   // + granadas de fumaça     // sala personalizada: sem zumbis, rodadas entre jogadores
       else { this.updateWaves(dt); this.updateZombies(dt); this.updatePickups(dt); this.updateCracks(dt); }
       if (this.coop && !this.alive && !this.reviveWait && !this.over && !this.others.some((o) => o.alive)) this.over = true;   // (a sala personalizada sai antes, em updatePvp)
     }
@@ -1775,7 +1785,7 @@ const Logic = (function () {
       const rel = z ? wrapAngle(Math.atan2(-(z.x - t.x), z.y - t.y) - t.yaw) : (o.rel || 0);
       if (!o.soft) this.fx(t.id, ["hurt", rel]);
       if (t.hp <= 0 && this.gm === "infect" && (t.team || "h") === "h") { t.hp = 1; this.becomeZombie(t.id); return; }
-      if (t.hp <= 0) { t.hp = 0; t.alive = false; this.fx(t.id, ["down"]); this.events.push(["ally_down", t.id]); }
+      if (t.hp <= 0) { t.hp = 0; t.alive = false; this.fx(t.id, ["down"]); this.events.push(["ally_down", t.id]); if (this.gm === "pvp" && z && z.hunt) this.events.push(["pkill", "giant", t.id, 0]); }
     }
     takeRemote(a, p) {
       if (p.kind === "health") { const gain = Math.min(30, a.maxHp - a.hp); a.hp = Math.min(a.maxHp, a.hp + 30); this.fx(a.id, ["pickup", "health", Math.round(gain)]); }
@@ -2414,7 +2424,7 @@ const Logic = (function () {
   GP.pvpStart = function (cfg, teams) {
     this.gm = "pvp"; this.zombies = []; this.pickups = []; this.toSpawn = 0; this.wave = 0; this.between = false; this.bannerT = 0; this.banner = ""; this.bannerSub = "";
     const need = Math.max(1, Math.min(9, cfg.rounds | 0 || 4)), n = 40;   // vence quem fizer "need" rodadas primeiro (empate não conta; 40 é só uma trava de segurança)
-    this.pv = { ph: "prep", t: 5, r: 0, n, need, sc: {}, w: "", m: "", hp: cfg.hp || 100, ammo: cfg.ammo !== false, spd: cfg.spd || 1, rt: 90, mode: cfg.mode || "solo", k: {} };
+    this.pv = { ph: "prep", t: 5, r: 0, n, need, sc: {}, w: "", m: "", hp: cfg.hp || 100, ammo: cfg.ammo !== false, spd: cfg.spd || 1, rt: 180, mode: cfg.mode || "solo", k: {} };
     this.team = String(teams[this.coop ? this.coop.id : "p1"] || "1");
     for (const o of this.others) o.team = String(teams[o.id] || "2");
     this.pvRound();
@@ -2447,7 +2457,7 @@ const Logic = (function () {
       this.events.push(["pkill", sid, q.id, head ? 1 : 0]);
     }
   };
-  GP.pvState = function () { const P = this.pv; return { ph: P.ph, t: Math.max(0, Math.ceil(P.t)), r: P.r, n: P.n, need: P.need, sc: P.sc, w: P.w, m: P.m, to: P.to || 0, rt: P.rt, ammo: P.ammo, spd: P.spd, mode: P.mode }; };
+  GP.pvState = function () { const P = this.pv; return { ph: P.ph, t: Math.max(0, Math.ceil(P.t)), r: P.r, n: P.n, need: P.need, sc: P.sc, w: P.w, m: P.m, to: P.to || 0, ot: P.ot || 0, rt: P.rt, ammo: P.ammo, spd: P.spd, mode: P.mode }; };
   GP.pvSpawn = function (team, j, teams) {                        // ponto de nascimento: área do time + lado a lado
     const ti = teams.indexOf(team), nt = teams.length;
     const order = nt <= 2 ? [0, 1] : nt <= 4 ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 6, 7];
@@ -2471,7 +2481,7 @@ const Logic = (function () {
     this.fx(o.id, ["pv_round", sp[0], sp[1], sp[2], P.hp]);
   };
   GP.pvRound = function () {
-    const P = this.pv; P.r++; P.ph = "prep"; P.t = 5; P.w = ""; P.to = 0; P.k = {}; P.sm = {}; this.pots = []; this.areas = [];   // fumaças somem a cada rodada
+    const P = this.pv; P.r++; P.ph = "prep"; P.t = 5; P.w = ""; P.to = 0; P.ot = 0; P.k = {}; P.sm = {}; this.pots = []; this.areas = []; this.zombies = [];   // fumaças somem a cada rodada
     const ps = this.pvList(), teams = [...new Set(ps.map((q) => q.team))].sort((a, b) => a - b), cnt = {};
     for (const q of ps) {
       const j = cnt[q.team] = (cnt[q.team] || 0) + 1, sp = this.pvSpawn(q.team, j - 1, teams);
@@ -2480,6 +2490,26 @@ const Logic = (function () {
     }
     for (const t of teams) if (P.sc[t] === undefined) P.sc[t] = 0;
     this.events.push(["pv_prep", P.r]);
+  };
+  GP.huntTarget = function (z) {                                      // o jogador vivo do time caçado mais perto do gigante
+    let best = null, bd = 1e9;
+    for (const q of this.pvList()) if (q.alive && q.team === z.hunt) { const d = Math.hypot(q.x - z.x, q.y - z.y); if (d < bd) { bd = d; best = q; } }
+    return best;
+  };
+  GP.pvGiants = function (teams) {                                    // um gigante por time, nascendo longe dos jogadores
+    const ps = this.pvList().filter((q) => q.alive), used = [];
+    for (const t of teams) {
+      let best = null, bs = -1;
+      for (const zn of PVP.zones) {
+        if (used.some((u) => Math.hypot(u[0] - zn[0], u[1] - zn[1]) < 6)) continue;
+        const md = Math.min(...ps.map((q) => Math.hypot(q.x - zn[0], q.y - zn[1])));
+        if (md > bs) { bs = md; best = zn; }
+      }
+      best = best || PVP.zones[0]; used.push(best);
+      const z = new Zombie(best[0], best[1], 1e6, PLAYER_SPEED * 1.12, "giant", this.randint(3), this, 1);
+      z.hunt = t; z.pvDmg = 50; z.smart = true; z.flankA = this.rnd() * 6.283; z.flowT = 0; z.attackCd = 0.6;
+      this.zombies.push(z);
+    }
   };
   GP.updatePvp = function (dt) {
     const P = this.pv; if (!P) return;
@@ -2492,10 +2522,13 @@ const Logic = (function () {
     }
     if (P.ph === "play") {
       const ps = this.pvList(), teams = [...new Set(ps.map((q) => q.team))], live = teams.filter((t) => ps.some((q) => q.team === t && q.alive));
-      if (live.length <= 1 || P.t <= 0) {
-        let w = live.length === 1 ? live[0] : "";
-        P.to = !w && live.length > 1 ? 1 : 0;
-        if (P.to) w = live.indexOf("2") >= 0 ? "2" : "";               // tempo esgotado (1:30): vence o lado laranja (time 2)
+      if (P.t <= 0 && !P.ot && live.length > 1) {                    // 3:00 sem vencedor: solta um gigante para cada time
+        P.ot = 1; this.pvGiants(teams); this.events.push(["pv_giants"]);
+      }
+      if (live.length <= 1) {
+        const w = live.length === 1 ? live[0] : "";
+        P.to = 0;
+        for (const z of this.zombies) if (z.hunt && z.state !== "dead") { z.state = "dead"; z.hp = 0; z.deadT = 0; z.fall = 0; this.events.push(["giant_die", z.x, z.y]); }   // rodada decidida: os gigantes caem
         if (w) P.sc[w] = (P.sc[w] || 0) + 1;
         P.w = w || "-"; P.ph = "end"; P.t = 4;
         const top = Math.max(0, ...Object.values(P.sc));
