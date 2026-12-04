@@ -1,5 +1,13 @@
 # Novedades — Arena Zumbi
 
+## Salas de torneo por invitación (04/12/2026)
+- ¿Recibiste el ID de una sala de torneo? Ve a Online, escribe el ID como nombre de la sala (y la contraseña, si la hay) y toca Entrar en la sala.
+- Partidas 4 contra 4 solo entre jugadores, sin zombis, en un mapa nuevo: el Puerto.
+- Rondas de 1:30; gana la partida el primer equipo que llegue al número de rondas acordado. Si se acaba el tiempo, el equipo naranja se lleva la ronda.
+- Marcador arriba con la vida de cada jugador, los puntos de los dos equipos, el reloj y el objetivo.
+- Cada jugador tiene 1 granada de humo y 1 granada explosiva por ronda. Los disparos abren un túnel en el humo y las explosiones abren un gran agujero.
+- Quien es eliminado o entra a mirar ve el juego con los ojos de otro jugador.
+
 ## Juego mucho más ligero en el celular (03/12/2026)
 - Los zombis, el arma y las manos se dibujan en pocas piezas: el celular hace la mitad del trabajo (o menos) en todos los modos.
 - Los zombis y jefes lejanos usan un modelo más simple que de lejos se ve igual: cerca de 1/3 de los triángulos de antes. En calidad Baja esto empieza más cerca, pero la cara y el pelo siguen completos de cerca.

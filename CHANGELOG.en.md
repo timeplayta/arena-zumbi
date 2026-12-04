@@ -1,5 +1,13 @@
 # What's new — Arena Zumbi
 
+## Invite-only tournament rooms (12/04/2026)
+- Got a tournament room ID? Go to Online, type the ID as the room name (and the password, if there is one) and tap Join room.
+- 4v4 matches between players only, no zombies, on a new map: the Port.
+- Rounds last 1:30; the first team to win the agreed number of rounds wins the match. If time runs out, the orange team takes the round.
+- Scoreboard at the top with each player's health, both teams' points, the clock and the goal.
+- Each player gets 1 smoke grenade and 1 frag grenade per round. Shots punch a tunnel through the smoke and explosions blow a big hole in it.
+- Eliminated players and spectators watch the game through another player's eyes.
+
 ## Much lighter game on phones (12/03/2026)
 - Zombies, the gun and the hands are drawn in just a few pieces: the phone does half the work (or less) in every mode.
 - Distant zombies and bosses use a simpler model that looks the same from afar: about 1/3 of the triangles they had before. On Low quality this starts closer, but faces and hair stay complete up close.

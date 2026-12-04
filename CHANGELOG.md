@@ -1,5 +1,13 @@
 # Novidades — Arena Zumbi
 
+## Salas de campeonato por convite (04/12/2026)
+- Recebeu o ID de uma sala de campeonato? Vá em Online, digite o ID no nome da sala (e a senha, se tiver) e toque em Entrar na sala.
+- Partidas 4x4 só entre jogadores, sem zumbis, num mapa novo: o Porto.
+- Rodadas de 1:30; vence a partida quem fizer primeiro o número de rodadas combinado. Se o tempo acabar, o time laranja leva a rodada.
+- Placar no alto com a vida de cada jogador, os pontos dos dois times, o relógio e o objetivo.
+- Cada jogador tem 1 granada de fumaça e 1 granada explosiva por rodada. Tiros abrem um túnel na fumaça e explosões abrem um buraco grande.
+- Quem é eliminado ou entra para assistir vê o jogo pelos olhos de outro jogador.
+
 ## Jogo bem mais leve no celular (03/12/2026)
 - Zumbis, arma e mãos são desenhados em poucas peças: o celular faz metade do trabalho (ou menos) em todos os modos.
 - Zumbis e chefes longe usam um modelo mais simples, que de longe parece igual: cerca de 1/3 dos triângulos de antes. Na qualidade Baixa isso começa mais perto, mas o rosto e o cabelo continuam completos de perto.
