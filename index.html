@@ -926,7 +926,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202612041121, GAME_NOTES = {"t": "Salas de campeonato: gigantes e tiros mais justos (04/12/2026)", "b": ["Cada rodada dura 3:00 e acabar o tempo não dá ponto para ninguém: se ninguém vencer até lá, nasce um gigante para cada time. Ele corre atrás só do seu time e cada golpe tira 50 de vida.", "Os gigantes têm vida infinita e só caem quando a rodada é decidida. Entre um golpe e outro eles descansam, então dá para fugir e continuar trocando tiro.", "Tiros mais justos no online: o acerto é conferido onde o inimigo estava na sua tela no momento do tiro, mesmo com a internet um pouco atrasada.", "Corrigido: tiros e granadas de quem não era dono da sala acertavam o dono mesmo errando a mira.", "O botão Assistir da sala leva você para a lista de quem assiste (o dono também pode só assistir)."], "en": {"t": "Tournament rooms: giants and fairer shots (12/04/2026)", "b": ["Each round lasts 3:00 and running out of time gives no point: if nobody has won by then, a giant spawns for each team. It chases only your team and every hit takes 50 health.", "The giants have infinite health and only fall when the round is decided. They rest between hits, so you can run and keep trading shots.", "Fairer online shooting: hits are checked where the enemy was on your screen when you fired, even if your connection lags a little.", "Fixed: shots and grenades from players who weren't the room owner hit the owner even when they missed.", "The room's Spectate button moves you to the spectator list (the owner can also just watch)."]}, "es": {"t": "Salas de torneo: gigantes y disparos más justos (04/12/2026)", "b": ["Cada ronda dura 3:00 y que se acabe el tiempo no da punto a nadie: si nadie ganó hasta entonces, aparece un gigante para cada equipo. Persigue solo a tu equipo y cada golpe quita 50 de vida.", "Los gigantes tienen vida infinita y solo caen cuando se decide la ronda. Descansan entre golpes, así que puedes huir y seguir intercambiando disparos.", "Disparos más justos en línea: el impacto se comprueba donde estaba el enemigo en tu pantalla al disparar, aunque tu conexión vaya un poco atrasada.", "Corregido: los disparos y granadas de quien no era el dueño de la sala le daban al dueño aunque fallaran.", "El botón Mirar de la sala te lleva a la lista de espectadores (el dueño también puede solo mirar)."]}};
+const GAME_VERSION = 202612102218, GAME_NOTES = {"t": "Presentes de armas (10/12/2026)", "b": ["Armas enviadas pela equipe do jogo chegam direto na sua conta, com o aviso \"PRESENTE\" na tela. Com o jogo aberto, chegam em até 1 minuto."], "en": {"t": "Weapon gifts (12/10/2026)", "b": ["Weapons sent by the game team go straight to your account, with a \"GIFT\" notice on screen. With the game open, they arrive within 1 minute."]}, "es": {"t": "Regalos de armas (10/12/2026)", "b": ["Las armas enviadas por el equipo del juego llegan directo a tu cuenta, con el aviso \"REGALO\" en la pantalla. Con el juego abierto, llegan en menos de 1 minuto."]}};
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
   // REGRA: todo texto novo do jogo precisa de uma entrada aqui (D = frase exata, P = frase com números/nomes). Veja I18N.md.
@@ -1268,7 +1268,7 @@ const GAME_VERSION = 202612041121, GAME_NOTES = {"t": "Salas de campeonato: giga
       [/^MODO: (.+)$/, (m, t) => "MODE: " + t(m[1]), (m, t) => "MODO: " + t(m[1])],
       [/^CORRE MAIS RÁPIDO · (.+) GUARDA$/, "RUN FASTER · $1 PUTS AWAY", "CORRES MÁS RÁPIDO · $1 GUARDA"],
       [/^SEM POÇÃO DE (FOGO|CURA) · ACABOU NESTA PARTIDA$/, (m) => "NO " + (m[1] === "FOGO" ? "FIRE" : "HEALING") + " POTION · USED UP THIS MATCH", (m) => "SIN POCIÓN DE " + (m[1] === "FOGO" ? "FUEGO" : "CURACIÓN") + " · SE ACABÓ EN ESTA PARTIDA"],
-      [/^(\S+) ALTERNA$/, "$1 CYCLE", "$1 ALTERNA"], [/^(\S+) FOGO ×(\d+)$/, "$1 FIRE ×$2", "$1 FUEGO ×$2"], [/^(\S+) FUMAÇA ×(\d+)$/, "$1 SMOKE ×$2", "$1 HUMO ×$2"], [/^(\S+) GRANADA ×(\d+)$/, "$1 GRENADE ×$2", "$1 GRANADA ×$2"], [/^(\S+) CURA ×(\d+)$/, "$1 HEAL ×$2", "$1 CURA ×$2"],
+      [/^(\S+) ALTERNA$/, "$1 CYCLE", "$1 ALTERNA"], [/^(\S+) FOGO ×(\d+)$/, "$1 FIRE ×$2", "$1 FUEGO ×$2"], [/^PRESENTE: (.+) NA SUA CONTA$/, "GIFT: $1 IN YOUR ACCOUNT", "REGALO: $1 EN TU CUENTA"], [/^(\S+) FUMAÇA ×(\d+)$/, "$1 SMOKE ×$2", "$1 HUMO ×$2"], [/^(\S+) GRANADA ×(\d+)$/, "$1 GRENADE ×$2", "$1 GRANADA ×$2"], [/^(\S+) CURA ×(\d+)$/, "$1 HEAL ×$2", "$1 CURA ×$2"],
       [/^Completar com bots: (ativado|desativado)$/, (m) => "Fill with bots: " + (m[1] === "ativado" ? "on" : "off"), (m) => "Completar con bots: " + (m[1] === "ativado" ? "activado" : "desactivado")],
       [/^Você ganhou (\d+) moedas\. Na carteira: (\d+|∞)\. Gaste na Loja do menu\.$/, "You earned $1 coins. In your wallet: $2. Spend them in the menu Store.", "Ganaste $1 monedas. En la cartera: $2. Gástalas en la Tienda del menú."],
       [/^Entrando como (.+)\.\.\.$/, "Signing in as $1...", "Entrando como $1..."],
@@ -12684,7 +12684,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     dirty = true; clearTimeout(pushT);
     pushT = setTimeout(async () => {
       if (pushing || !session) return; pushing = true; dirty = false;
-      try { const j = await api("save", { wallet: JSON.stringify(wallet) }); if (j && j.credit) gotCredit(j.credit); }
+      try { const j = await api("save", { wallet: JSON.stringify(wallet) }); if (j && j.credit) gotCredit(j.credit); if (j) gotGrant(j.grant); }
       catch (e) { dirty = true; if (e.status === 401) logout(true); else pushT = setTimeout(pushWallet, 15000); }   // sem internet: tenta de novo depois
       pushing = false;
     }, 1200);
@@ -12697,9 +12697,21 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     saveWalletLocal(); try { updateWho(); renderStore(); } catch (e) {}
     setTimeout(() => { try { feedLine((c > 0 ? "+" : "") + c.toLocaleString("pt-BR") + " MOEDAS NA SUA CONTA", c > 0); } catch (e) {} }, 300);
   }
+  // armas enviadas pelo administrador: entram na hora (o servidor também já as guarda na conta)
+  function gotGrant(list) {
+    if (!Array.isArray(list)) return;
+    const got = [];
+    for (const k of list) if (/^[wm]_[a-z0-9]{2,12}$/.test(k) && wallet.own[k] !== true) { wallet.own[k] = true; got.push(k); }
+    if (!got.length) return;
+    saveWalletLocal(); try { sanitizeOwned(); updateWho(); renderStore(); } catch (e) {}
+    got.forEach((k, i) => setTimeout(() => {
+      const id = k.slice(2), nm = k[0] === "w" ? (W[id] && W[id].name) : (MELEE[id] && MELEE[id].n);
+      try { feedLine("PRESENTE: " + String(nm || id).toUpperCase() + " NA SUA CONTA", true); Snd.play("pickup", 0.9, 1.1); } catch (e) {}
+    }, 300 + i * 900));
+  }
   setInterval(() => {
     if (!session || pushing || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
-    api("sync", {}).then((j) => { if (j && j.credit) gotCredit(j.credit); }).catch((e) => { if (e.status === 401) logout(true); });
+    api("sync", {}).then((j) => { if (j && j.credit) gotCredit(j.credit); if (j) gotGrant(j.grant); }).catch((e) => { if (e.status === 401) logout(true); });
   }, 60000);
   loadWallet();
   sanitizeOwned();

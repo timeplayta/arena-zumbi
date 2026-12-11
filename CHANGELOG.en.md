@@ -1,5 +1,8 @@
 # What's new — Arena Zumbi
 
+## Weapon gifts (12/10/2026)
+- Weapons sent by the game team go straight to your account, with a "GIFT" notice on screen. With the game open, they arrive within 1 minute.
+
 ## Tournament rooms: giants and fairer shots (12/04/2026)
 - Each round lasts 3:00 and running out of time gives no point: if nobody has won by then, a giant spawns for each team. It chases only your team and every hit takes 50 health.
 - The giants have infinite health and only fall when the round is decided. They rest between hits, so you can run and keep trading shots.

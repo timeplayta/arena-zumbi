@@ -1,5 +1,8 @@
 # Novedades — Arena Zumbi
 
+## Regalos de armas (10/12/2026)
+- Las armas enviadas por el equipo del juego llegan directo a tu cuenta, con el aviso "REGALO" en la pantalla. Con el juego abierto, llegan en menos de 1 minuto.
+
 ## Salas de torneo: gigantes y disparos más justos (04/12/2026)
 - Cada ronda dura 3:00 y que se acabe el tiempo no da punto a nadie: si nadie ganó hasta entonces, aparece un gigante para cada equipo. Persigue solo a tu equipo y cada golpe quita 50 de vida.
 - Los gigantes tienen vida infinita y solo caen cuando se decide la ronda. Descansan entre golpes, así que puedes huir y seguir intercambiando disparos.

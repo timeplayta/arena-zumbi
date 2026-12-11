@@ -33,8 +33,15 @@ tr.pick { cursor: pointer; } tr.pick:hover td { background: #241c15; }
 td.age { font-weight: 600; white-space: nowrap; } td.age.maior { color: #4ddc84; } td.age.menor { color: #ff6b5b; } td.age.none { color: var(--muted); font-weight: 400; }
 [hidden] { display: none !important; }
 .top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin: 12px 0 4px; }
+.items h3 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #120e0b; cursor: pointer; font-size: 15px; margin: 0; color: var(--text); }
+.item input { width: 18px; height: 18px; margin: 0; accent-color: var(--amber); flex: none; }
+.item small { display: block; color: var(--muted); font-size: 12px; }
+.item.has { opacity: 0.55; cursor: default; }
+.item.has small { color: var(--ok); }
 </style></head><body><main>
-<div class="top"><div><h1>Painel do administrador</h1><p class="sub">Arena Zumbi · enviar moedas para as contas</p></div>
+<div class="top"><div><h1>Painel do administrador</h1><p class="sub">Arena Zumbi · enviar moedas e armas para as contas</p></div>
 <button class="ghost" id="out" hidden>Sair</button></div>
 
 <section class="card" id="login">
@@ -56,6 +63,20 @@ td.age { font-weight: 600; white-space: nowrap; } td.age.maior { color: #4ddc84;
       <p class="small">Número negativo tira moedas. O jogador recebe em até 1 minuto se estiver jogando, ou ao abrir o jogo.</p>
     </form>
     <p class="msg" id="mGive" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Enviar armas</h2>
+    <form id="fItems">
+      <div class="row">
+        <div><label for="nameW">Nome ou id da conta</label><input id="nameW" autocomplete="off" required maxlength="14"></div>
+        <button type="button" class="ghost" id="allW">Marcar todas</button>
+        <button type="submit">Enviar armas</button>
+      </div>
+      <div class="items" id="items"></div>
+      <p class="small">A arma fica na conta para sempre. O jogador recebe em até 1 minuto se estiver jogando, ou ao abrir o jogo. As armas que a conta já tem aparecem apagadas.</p>
+    </form>
+    <p class="msg" id="mItems" role="status"></p>
   </section>
 
   <section class="card">
@@ -90,6 +111,25 @@ const fmt = (n) => Number(n || 0).toLocaleString("pt-BR");
 const day = (t) => t ? new Date(t).toLocaleDateString("pt-BR") : "—";
 let KEY = ""; try { KEY = sessionStorage.getItem("az-admin") || ""; } catch (e) {}
 let ACC = [];
+// armas do jogo (preenchido pelo build.sh a partir do código do jogo)
+const ITEMS = [{"k": "w_g18", "n": "Ferrão G-18", "c": "Pistola automática"}, {"k": "w_deagle", "n": "Águia .50", "c": "Pistola pesada"}, {"k": "w_smg", "n": "Vespa SMG-9", "c": "Submetralhadora"}, {"k": "w_pdw", "n": "Mosca PDW-7", "c": "Submetralhadora compacta"}, {"k": "w_k74", "n": "Kalash Curta K-74U", "c": "Carabina compacta"}, {"k": "w_ak47", "n": "Kalash K-47", "c": "Fuzil de assalto"}, {"k": "w_bull", "n": "Corvo B-24", "c": "Fuzil bullpup"}, {"k": "w_brutus", "n": "Brutus 12", "c": "Escopeta"}, {"k": "w_falcao", "n": "Falcão .308", "c": "Rifle de precisão"}, {"k": "w_revolver", "n": "Revólver Trovão .50", "c": "Revólver"}, {"k": "w_titan", "n": "Titã M-60", "c": "Metralhadora leve"}, {"k": "m_machete", "n": "Facão", "c": "Arma branca"}, {"k": "m_katana", "n": "Katana", "c": "Arma branca"}, {"k": "m_axe", "n": "Machado de bombeiro", "c": "Arma branca"}];
+const itemName = (k) => (ITEMS.find((i) => i.k === k) || { n: k }).n;
+function ownedOf(name) { const q = name.trim().toLowerCase().replace(/^#/, ""); const a = ACC.find((x) => x.name.toLowerCase() === q || String(x.id || "") === q); return a ? a.own || [] : null; }
+function renderItems() {
+  const own = ownedOf($("nameW").value) || [], box = $("items"), keep = new Set([...box.querySelectorAll("input:checked")].map((i) => i.value));
+  box.innerHTML = "";
+  for (const [grp, title] of [["w", "Armas de fogo"], ["m", "Armas brancas"]]) {
+    const list = ITEMS.filter((i) => i.k[0] === grp); if (!list.length) continue;
+    const h = document.createElement("h3"); h.textContent = title; box.appendChild(h);
+    for (const it of list) {
+      const has = own.indexOf(it.k) >= 0, l = document.createElement("label"); l.className = "item" + (has ? " has" : "");
+      const c = document.createElement("input"); c.type = "checkbox"; c.value = it.k; c.disabled = has; c.checked = has || keep.has(it.k);
+      const t = document.createElement("span"); t.textContent = it.n; const sm = document.createElement("small"); sm.textContent = has ? "já tem" : it.c || ""; t.appendChild(sm);
+      l.appendChild(c); l.appendChild(t); box.appendChild(l);
+    }
+  }
+  if (!ITEMS.length) box.innerHTML = "<p class='small'>Lista de armas indisponível nesta versão do painel.</p>";
+}
 async function call(cmd, extra) {
   const r = await fetch("/api/admin/" + cmd, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ key: KEY }, extra || {})) });
   let j = {}; try { j = await r.json(); } catch (e) {}
@@ -108,16 +148,16 @@ function renderList() {
     td(a.age === "maior" ? "Maior de 18" : a.age === "menor" ? "Menor de 18" : "Não respondeu", "age " + (a.age || "none"));
     if (a.age) { const s = document.createElement("div"); s.className = "small"; s.textContent = (a.ageMix ? "Já respondeu diferente · " : "") + "em " + day(a.ageAt); tr.lastChild.appendChild(s); }
     td(day(a.created));
-    tr.addEventListener("click", () => { $("name").value = a.name; $("coins").focus(); });
+    tr.addEventListener("click", () => { $("name").value = a.name; $("nameW").value = a.name; renderItems(); $("coins").focus(); });
     $("list").appendChild(tr);
   }
   $("count").textContent = ACC.length + (ACC.length === 1 ? " conta" : " contas");
 }
 async function refresh() {
-  try { ACC = (await call("list")).accounts || []; renderList(); } catch (e) { msg($("mGive"), e.message, false); }
+  try { ACC = (await call("list")).accounts || []; renderList(); renderItems(); } catch (e) { msg($("mGive"), e.message, false); }
   try {
     const L = (await call("log")).log || []; $("log").innerHTML = "";
-    for (const l of L.slice(0, 15)) { const tr = document.createElement("tr"); tr.innerHTML = "<td></td><td class='n'></td><td class='small'></td>"; tr.children[0].textContent = l.name; tr.children[1].textContent = (l.coins > 0 ? "+" : "") + fmt(l.coins); tr.children[2].textContent = new Date(l.at).toLocaleString("pt-BR"); $("log").appendChild(tr); }
+    for (const l of L.slice(0, 15)) { const tr = document.createElement("tr"); tr.innerHTML = "<td></td><td class='n'></td><td class='small'></td>"; tr.children[0].textContent = l.name; tr.children[1].textContent = l.items ? "Armas: " + l.items.map(itemName).join(", ") : (l.coins > 0 ? "+" : "") + fmt(l.coins); tr.children[2].textContent = new Date(l.at).toLocaleString("pt-BR"); $("log").appendChild(tr); }
     if (!L.length) $("log").innerHTML = "<tr><td class='small'>Nenhum envio ainda.</td></tr>";
   } catch (e) {}
   try {
@@ -148,6 +188,21 @@ $("fGive").addEventListener("submit", async (e) => {
   const btn = e.submitter || $("fGive").querySelector("button[type=submit]"); btn.disabled = true;
   try { const j = await call("give", { name, coins }); msg($("mGive"), (coins > 0 ? "Enviado: +" : "Retirado: ") + fmt(Math.abs(coins)) + " moedas para " + j.name + ". Saldo: " + fmt(j.coins) + ".", true); $("coins").value = ""; refresh(); }
   catch (err) { msg($("mGive"), err.message, false); }
+  btn.disabled = false;
+});
+$("nameW").addEventListener("input", renderItems);
+$("allW").addEventListener("click", () => { const cs = [...$("items").querySelectorAll("input:not(:disabled)")], on = cs.some((c) => !c.checked); cs.forEach((c) => { c.checked = on; }); });
+$("fItems").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("nameW").value.trim(), items = [...$("items").querySelectorAll("input:checked:not(:disabled)")].map((c) => c.value);
+  if (!name) return msg($("mItems"), "Preencha o nome da conta.", false);
+  if (!items.length) return msg($("mItems"), "Marque pelo menos uma arma que a conta ainda não tem.", false);
+  const btn = e.submitter || $("fItems").querySelector("button[type=submit]"); btn.disabled = true;
+  try {
+    const j = await call("giveitem", { name, items });
+    msg($("mItems"), "Enviado para " + j.name + ": " + j.items.map(itemName).join(", ") + ".", true);
+    const a = ACC.find((x) => x.name === j.name); if (a) a.own = j.own || a.own; renderItems(); refresh();
+  } catch (err) { msg($("mItems"), err.message, false); }
   btn.disabled = false;
 });
 $("fPass").addEventListener("submit", async (e) => {
