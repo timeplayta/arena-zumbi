@@ -261,6 +261,18 @@ export class Accounts {
   async fetch(request) {
     const url = new URL(request.url), path = url.pathname.replace(/^\/api\//, "");
     await this.migrateIds();
+    const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || "local";
+    if (!this.rl) this.rl = new Map();
+    const limit = (kind, max, ms) => {                                 // true = passou do limite (por IP)
+      const k = kind + "|" + ip, now = Date.now(); let e = this.rl.get(k);
+      if (!e || now > e.reset) { e = { n: 0, reset: now + ms }; this.rl.set(k, e); }
+      e.n++; if (this.rl.size > 20000) for (const [kk, v] of this.rl) if (now > v.reset) this.rl.delete(kk);
+      return e.n > max;
+    };
+    if ((path === "exists" || path === "zintent") && limit("look", 60, 60000)) return J({ error: "Muitos pedidos. Espere um pouco." }, 429);
+    if (path === "register" && limit("reg", 5, 3600000)) return J({ error: "Muitas contas criadas daqui. Tente de novo mais tarde." }, 429);
+    if (path === "login" && limit("login", 20, 600000)) return J({ error: "Muitas tentativas daqui. Espere alguns minutos." }, 429);
+    if ((path === "save" || path === "sync") && limit("save", 120, 60000)) return J({ error: "Muitos pedidos. Espere um pouco." }, 429);
     if (path === "exists" && request.method === "GET") {              // loja ZPAY: confere a conta por imagem (2px de largura = existe, 1px = não)
       const ok = !!(await this.findAcc(url.searchParams.get("n") || ""));
       const gif = ok ? "R0lGODdhAgABAIEAAAAAAAAAAAAAAAAAACwAAAAAAgABAAAIBQABAAgIADs=" : "R0lGODdhAQABAIEAAAAAAAAAAAAAAAAAACwAAAAAAQABAAAIBAABBAQAOw==";
@@ -280,18 +292,6 @@ export class Accounts {
     if (hook && request.method === "POST") { const t = await request.text(); if (t.length > 100000) return J({ error: "Dados grandes demais." }, 413); return this.zpay(t, hook[1]); }
     let body = {};
     if (request.method === "POST") { try { const t = await request.text(); if (t.length > 40000) return J({ error: "Dados grandes demais." }, 413); body = t ? JSON.parse(t) : {}; } catch (e) { return J({ error: "Pedido inválido." }, 400); } }
-    const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || "local";
-    if (!this.rl) this.rl = new Map();
-    const limit = (kind, max, ms) => {                                 // true = passou do limite (por IP)
-      const k = kind + "|" + ip, now = Date.now(); let e = this.rl.get(k);
-      if (!e || now > e.reset) { e = { n: 0, reset: now + ms }; this.rl.set(k, e); }
-      e.n++; if (this.rl.size > 20000) for (const [kk, v] of this.rl) if (now > v.reset) this.rl.delete(kk);
-      return e.n > max;
-    };
-    if ((path === "exists" || path === "zintent") && limit("look", 60, 60000)) return J({ error: "Muitos pedidos. Espere um pouco." }, 429);
-    if (path === "register" && limit("reg", 5, 3600000)) return J({ error: "Muitas contas criadas daqui. Tente de novo mais tarde." }, 429);
-    if (path === "login" && limit("login", 20, 600000)) return J({ error: "Muitas tentativas daqui. Espere alguns minutos." }, 429);
-    if ((path === "save" || path === "sync") && limit("save", 120, 60000)) return J({ error: "Muitos pedidos. Espere um pouco." }, 429);
     const auth = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
     const who = async () => {                                         // sessão: expira depois de 180 dias sem uso
       if (!/^[0-9a-f]{64}$/.test(auth)) return null; const t = await this.st.get("t:" + auth); if (!t) return null;
