@@ -45,6 +45,24 @@ open('build/dev-offline.html','w',encoding='utf8').write(dev)
 notes=json.loads(h.split('GAME_NOTES = ',1)[1].split(';\n',1)[0])
 json.dump({'v':int(sys.argv[1]),'notes':notes},open('game/public/version.json','w',encoding='utf8'),ensure_ascii=False)
 PY
+python3 - <<'PY'                                                  # tabela de preços para o anti-trapaça do servidor (online/worker.js)
+import re, json
+a1 = open('src/app1.js', encoding='utf8').read(); ab = open('src/app4b.js', encoding='utf8').read(); lg = open('src/logic.js', encoding='utf8').read()
+upg = re.search(r'const UPG = \[(.*?)\n  \];', ab, re.S).group(1); cons = re.search(r'const CONS = \[(.*?)\n  \];', ab, re.S).group(1)
+mel = re.search(r'const MELEE = \{(.*?)\n  \};', ab, re.S).group(1); cam = re.search(r'const CAMOS = \{(.*?)\n  \};', a1, re.S).group(1)
+P = {'perks': {m.group(1): json.loads(m.group(2)) for m in re.finditer(r'\{ k: "(\w+)".*?p: (\[[0-9, ]*\])', upg)},
+     'cons': {m.group(1): int(m.group(2)) for m in re.finditer(r'\{ k: "(\w+)".*?p: (\d+)', cons)},
+     'melee': {m.group(1): int(m.group(2)) for m in re.finditer(r'^    (\w+): \{ n: "[^"]+", d: "[^"]*", price: (\d+)', mel, re.M) if m.group(1) != 'knife'},
+     'camo': {m.group(1): (int(m.group(3)) if m.group(3) else None) for m in re.finditer(r'(\w+): \{ n: "[^"]+"[^}]*?prem: 1(?:[^}]*?price: (?P<p>\d+))?()', cam)},
+     'guns': json.loads(re.search(r'const WEAPON_ORDER = (\[[^\]]*\])', lg).group(1)),
+     'free': ['w_' + w for w in json.loads(re.search(r'const STARTER = (\[[^\]]*\])', ab).group(1)) + ['smg', 'brutus', 'falcao']],
+     'ficha': int(re.search(r'FICHA_PRICE = (\d+)', ab).group(1)), 'fichaPts': int(re.search(r'FICHA_PTS = (\d+)', ab).group(1))}
+P['camo'] = {m.group(1): (int(m.group('p')) if m.group('p') else None) for m in re.finditer(r'(\w+): \{ n: "[^"]+"[^}]*?prem: 1(?:[^}]*?price: (?P<p>\d+))?', cam)}
+assert len(P['perks']) >= 6 and len(P['cons']) >= 3 and len(P['melee']) >= 3 and len(P['camo']) >= 4 and len(P['guns']) >= 10, P
+w = open('online/worker.js', encoding='utf8').read()
+w2 = re.sub(r'/\*PRICES\*/.*?/\*PRICES\*/', lambda _: '/*PRICES*/' + json.dumps(P, separators=(',', ':')) + '/*PRICES*/', w, count=1, flags=re.S)
+if w2 != w: open('online/worker.js', 'w', encoding='utf8').write(w2)
+PY
 python3 - <<'PY'                                                  # painel do administrador (enviar moedas e armas): lista de armas tirada do código do jogo
 import re, json
 lg = open('src/logic.js', encoding='utf8').read(); ab = open('src/app4b.js', encoding='utf8').read()

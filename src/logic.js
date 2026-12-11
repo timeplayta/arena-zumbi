@@ -1725,11 +1725,18 @@ const Logic = (function () {
     remote(id) { return this.others.find((o) => o.id === id) || null; }
     setRemote(id, m) {
       const a = this.remote(id); if (!a) return;
+      const gz = clamp(Number(m.z) || 0, 0, 20);
       if (a.alive) {
-        const nx = clamp(Number(m.x) || 0, -ARENA, ARENA), ny = clamp(Number(m.y) || 0, -ARENA, ARENA);
+        let nx = clamp(Number(m.x) || 0, -ARENA, ARENA), ny = clamp(Number(m.y) || 0, -ARENA, ARENA);
+        if (this.gm === "pvp" && !(a.tpUntil > this.time)) {            // anti-trapaça (sala personalizada): sem teleporte, velocidade impossível ou atravessar contêiner
+          const dt = Math.max(0, this.time - (a.lastS || this.time)), max = PLAYER_SPEED * 1.65 * ((this.pv && this.pv.spd) || 1) * 1.3 * dt + 1.2, d = Math.hypot(nx - a.x, ny - a.y);
+          if (d > max) { const k = max / d; nx = a.x + (nx - a.x) * k; ny = a.y + (ny - a.y) * k; a.flags = (a.flags || 0) + 1; }
+          for (const b of BOXES) if (nx > b[0] + 0.05 && nx < b[1] - 0.05 && ny > b[2] + 0.05 && ny < b[3] - 0.05 && gz < b[4] - 0.3 && gz + 1.6 > (b[5] || 0)) { nx = a.x; ny = a.y; a.flags = (a.flags || 0) + 1; break; }
+        }
+        a.lastS = this.time;
         a.mv = Math.hypot(nx - a.x, ny - a.y) > 0.02 ? 1 : 0; a.x = nx; a.y = ny;
       }
-      a.yaw = Number(m.yaw) || 0; a.pitch = clamp(Number(m.pitch) || 0, -1.6, 1.6); a.cr = m.cr ? 1 : 0; a.gz = clamp(Number(m.z) || 0, 0, 20);
+      a.yaw = Number(m.yaw) || 0; a.pitch = clamp(Number(m.pitch) || 0, -1.6, 1.6); a.cr = m.cr ? 1 : 0; a.gz = gz;
       if (typeof m.w === "string") a.wi = m.w.slice(0, 12);
     }
     asShooter(a, fn) {
@@ -1745,6 +1752,10 @@ const Logic = (function () {
     remoteShot(id, m) {
       const a = this.remote(id); if (!a || !a.alive || !m || !Array.isArray(m.d) || a.team === "z") return;
       const c = a.cfgs[m.s | 0]; if (!c) return;
+      const iv = Math.max(0.04, c.delay || 0.1), now = this.time;       // anti-trapaça: no máximo a cadência da arma (com folga para a internet juntar tiros)
+      a.fb = Math.min(3, (a.fb === undefined ? 3 : a.fb) + (now - (a.ft || now)) / (iv * 0.85)); a.ft = now;
+      if (a.fb < 1) { a.flags = (a.flags || 0) + 1; return; }
+      a.fb -= 1;
       const o = Array.isArray(m.o) ? m.o : [a.x, a.y, 1.6];
       if (Math.hypot(o[0] - a.x, o[1] - a.y) > 3) return;
       const ds = m.d.slice(0, Math.min(14, c.pellets + 1));
@@ -1763,6 +1774,8 @@ const Logic = (function () {
     }
     remoteMelee(id) {
       const a = this.remote(id); if (!a || !a.alive || a.team === "z") return;
+      if (this.time - (a.mT || -9) < ((a.mel && a.mel.cd) || MELEE_CD) * 0.7) { a.flags = (a.flags || 0) + 1; return; }   // anti-trapaça: golpe antes do tempo
+      a.mT = this.time;
       this.asShooter(a, () => this.doMelee());
       for (const e of this.events) if (e.src === a.id && (e[0] === "melee_hit" || e[0] === "melee_miss")) e.drop = true;
     }
@@ -2366,7 +2379,9 @@ const Logic = (function () {
         }
         seenO.add(a[0]);
         let o = this.others.find((q) => q.id === a[0]);
-        if (!o) { o = { id: a[0], name: "", x: a[1], y: a[2], yaw: a[3], pitch: 0, hp: 100, maxHp: 100, alive: true, wi: "ax4", cr: 0, mv: 0, flash: 0, tx: a[1], ty: a[2], tyaw: a[3] }; this.others.push(o); }
+        if (!o) { o = { id: a[0], name: "", x: a[1], y: a[2], yaw: a[3], pitch: 0, hp: 100, maxHp: 100, alive: true, wi: "ax4", cr: 0, mv: 0, flash: 0, tx: a[1], ty: a[2], tyaw: a[3], hid: !!a[19] }; this.others.push(o); }
+        if (a[19]) { o.hid = true; o.hp = a[5]; o.maxHp = a[6]; o.alive = !!a[7]; o.team = a[15] || "h"; continue; }   // anti-wallhack: inimigo fora da vista (sem posição)
+        if (o.hid) { o.hid = false; o.x = a[1]; o.y = a[2]; o.yaw = a[3]; }   // voltou a aparecer: no lugar certo, sem deslizar
         o.tx = a[1]; o.ty = a[2]; o.tyaw = a[3]; o.pitch = a[4]; o.hp = a[5]; o.maxHp = a[6]; o.alive = !!a[7]; o.wi = a[8]; o.cr = a[9]; o.mv = a[10]; o.team = a[15] || "h"; o.gz = a[17] || 0; if (a[18]) o.name = a[18];
       }
       this.pots = s.po ? s.po.map((a) => ({ id: a[0], k: a[1], x: a[2], y: a[3], z: a[4], vx: a[5], vy: a[6], vz: a[7], t: 0 })) : [];
@@ -2442,7 +2457,7 @@ const Logic = (function () {
   GP.pvTargets = function () {                                    // quem o tiro pode acertar: vivos, de outro time, menos quem atirou
     const sid = this._shooter ? this._shooter.id : this.coop ? this.coop.id : "p1";
     const st = this._shooter ? this._shooter.team : this.team;
-    const list = this.pvList().filter((q) => q.alive && q.id !== sid && q.team !== st);
+    const list = this.pvList().filter((q) => q.alive && q.id !== sid && q.team !== st && !(q.p && q.p.hid));
     if (this._rewindT == null || !this._hist || !this._hist.length) return list;
     const at = this.pvAt(this._rewindT);                               // compensação de atraso: onde cada um estava naquele momento
     for (const q of list) { const r = at[q.id]; if (r) { q.x = r[0]; q.y = r[1]; q.gz = r[2]; q.cr = r[3]; } }
@@ -2503,7 +2518,7 @@ const Logic = (function () {
     const P = this.pv; if (!P || P.ph !== "prep") { o.alive = false; return; }
     const ps = this.pvList(), teams = [...new Set(ps.map((q) => q.team))].sort((a, b) => a - b), j = ps.filter((q) => q.team === o.team && q.p !== o).length;
     const sp = this.pvSpawn(o.team, j, teams);
-    o.x = o.tx = sp[0]; o.y = o.ty = sp[1]; o.yaw = sp[2]; o.alive = true; o.hp = o.maxHp = P.hp; o.armor = 0; o.armorMax = 0; o.invulnT = 0;
+    o.x = o.tx = sp[0]; o.y = o.ty = sp[1]; o.yaw = sp[2]; o.alive = true; o.hp = o.maxHp = P.hp; o.armor = 0; o.armorMax = 0; o.invulnT = 0; o.tpUntil = this.time + 2;
     if (P.sc[o.team] === undefined) P.sc[o.team] = 0;
     this.fx(o.id, ["pv_round", sp[0], sp[1], sp[2], P.hp]);
   };
@@ -2513,10 +2528,42 @@ const Logic = (function () {
     for (const q of ps) {
       const j = cnt[q.team] = (cnt[q.team] || 0) + 1, sp = this.pvSpawn(q.team, j - 1, teams);
       if (q.me) this.pvReset(sp[0], sp[1], sp[2], P.hp);
-      else { const o = q.p; o.x = o.tx = sp[0]; o.y = o.ty = sp[1]; o.yaw = sp[2]; o.alive = true; o.hp = o.maxHp = P.hp; o.armor = 0; o.armorMax = 0; o.invulnT = 0; this.fx(o.id, ["pv_round", sp[0], sp[1], sp[2], P.hp]); }
+      else { const o = q.p; o.x = o.tx = sp[0]; o.y = o.ty = sp[1]; o.yaw = sp[2]; o.alive = true; o.hp = o.maxHp = P.hp; o.armor = 0; o.armorMax = 0; o.invulnT = 0; o.tpUntil = this.time + 2; this.fx(o.id, ["pv_round", sp[0], sp[1], sp[2], P.hp]); }
     }
     for (const t of teams) if (P.sc[t] === undefined) P.sc[t] = 0;
     this.events.push(["pv_prep", P.r]);
+  };
+  // ---------- anti-wallhack (sala personalizada): cada um só recebe a posição do inimigo que dá para ver ----------
+  function rayBlocked(x1, y1, z1, x2, y2, z2) {
+    const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1, L = Math.hypot(dx, dy, dz) || 1, ux = dx / L, uy = dy / L, uz = dz / L;
+    for (const b of BOXES) { const t = rayAabb(x1, y1, z1, ux, uy, uz, b[0], b[1], b[2], b[3], b[5] || 0, b[4]); if (t !== null && t > 0.05 && t < L - 0.05) return true; }
+    return false;
+  }
+  function canSee(v, e) {                                             // v enxerga e? (olho + espiadas para os lados; cabeça, peito, laterais e pés)
+    const dx = e.x - v.x, dy = e.y - v.y, d = Math.hypot(dx, dy) || 1;
+    if (d < 3) return true;
+    const px = -dy / d, py = dx / d, ez = (v.gz || 0) + (v.cr ? 1.15 : 1.6), tz = e.gz || 0, th = e.cr ? 1.1 : 1.6;
+    const eyes = [0, 0.6, -0.6], pts = [[0, th], [0, 1.0], [0.35, 1.0], [-0.35, 1.0], [0, 0.3]];
+    for (const o of eyes) { const ex = v.x + px * o, ey = v.y + py * o;
+      for (const t of pts) if (!rayBlocked(ex, ey, ez, e.x + px * t[0], e.y + py * t[0], tz + t[1])) return true; }
+    return false;
+  }
+  GP.pvVisMap = function () {                                         // quem (vivo) enxerga quem do outro time
+    const ps = this.pvList(), vis = {};
+    for (const v of ps) { if (!v.alive) continue; const set = (vis[v.id] = new Set());
+      for (const e of ps) if (e.team !== v.team && e.alive && canSee(v, e)) set.add(e.id); }
+    return { ps, vis };
+  };
+  GP.pvFilterPl = function (pl, rid, VM, spec) {                      // pacote do convidado rid: inimigo que ele (ou, morto, o time dele) não vê vai sem posição
+    if (spec) return pl;
+    const me = VM.ps.find((q) => q.id === rid); if (!me) return pl;
+    const viewers = me.alive ? [rid] : VM.ps.filter((q) => q.alive && q.team === me.team).map((q) => q.id);
+    const teamOf = {}; for (const q of VM.ps) teamOf[q.id] = q.team;
+    return pl.map((a) => {
+      if (a[0] === rid || !(a[0] in teamOf) || teamOf[a[0]] === me.team || !a[7]) return a;
+      if (viewers.some((v) => VM.vis[v] && VM.vis[v].has(a[0]))) return a;
+      const h = a.slice(); h[1] = 0; h[2] = 0; h[3] = 0; h[4] = 0; h[8] = ""; h[9] = 0; h[10] = 0; h[17] = 0; h[19] = 1; return h;   // só vida/vivo (placar)
+    });
   };
   GP.huntTarget = function (z) {                                      // o jogador vivo do time caçado mais perto do gigante
     let best = null, bd = 1e9;

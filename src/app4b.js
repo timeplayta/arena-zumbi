@@ -107,7 +107,11 @@
     dirty = true; clearTimeout(pushT);
     pushT = setTimeout(async () => {
       if (pushing || !session) return; pushing = true; dirty = false;
-      try { const j = await api("save", { wallet: JSON.stringify(wallet) }); if (j && j.credit) gotCredit(j.credit); if (j) gotGrant(j.grant); }
+      try {
+        const j = await api("save", { wallet: JSON.stringify(wallet) });
+        if (j && j.fixed && typeof j.wallet === "string") { applyServerWallet(j.wallet); try { updateWho(); renderStore(); } catch (e) {} }   // o servidor corrigiu a carteira (trapaça ou erro)
+        else { if (j && j.credit) gotCredit(j.credit); if (j) gotGrant(j.grant); }
+      }
       catch (e) { dirty = true; if (e.status === 401) logout(true); else pushT = setTimeout(pushWallet, 15000); }   // sem internet: tenta de novo depois
       pushing = false;
     }, 1200);
@@ -554,18 +558,6 @@
       return;
     }
     tryFicha(adult); renderStore();
-  });
-
-  // código secreto do dono do jogo: digite "moedas50k" fora das partidas para ganhar 50.000 moedas
-  let secretBuf = "";
-  window.addEventListener("keydown", (e) => {
-    if (gateLocked || !e.key || e.key.length !== 1) return;
-    secretBuf = (secretBuf + e.key.toLowerCase()).slice(-9);
-    if (secretBuf === "moedas50k") {
-      secretBuf = "";
-      wallet.coins = Math.min(9999999, wallet.coins + 50000); wallet.earned = Math.min(wallet.coins, wallet.earned + 50000); saveWallet(); updateWho(); renderStore(); renderCustom();
-      Snd.init(); Snd.play("buy", 0.8);
-    }
   });
 
   // ---------------- opções de cada partida ----------------

@@ -22,7 +22,7 @@ const server = http.createServer((req, res) => {
     let body = ""; req.on("data", (d) => (body += d));
     req.on("end", async () => {
       if (!ACC) { res.writeHead(503, cors); return res.end("{}"); }
-      const r = await ACC.fetch(new Request("http://x" + req.url, { method: req.method, body: req.method === "POST" ? body : undefined, headers: { authorization: req.headers.authorization || "" } }));
+      const r = await ACC.fetch(new Request("http://x" + req.url, { method: req.method, body: req.method === "POST" ? body : undefined, headers: { authorization: req.headers.authorization || "", "x-real-ip": req.headers["x-real-ip"] || req.socket.remoteAddress || "local" } }));
       res.writeHead(r.status, { "content-type": "application/json", ...cors }); res.end(await r.text());
     });
     return;

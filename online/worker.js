@@ -109,6 +109,57 @@ function mergeGrant(u) {
 }
 const grantList = (u) => Object.keys(u.grant || {});
 
+// ---------------- anti-trapaça da carteira ----------------
+// Preços do jogo (gerado pelo build.sh a partir do código do jogo; não edite à mão)
+const PRICES = /*PRICES*/{"perks":{"hp":[1000,1200,1400,1600,1800],"armor":[1000,1200,1400,1600],"dmg":[1000,1200,1400,1600,1800],"reload":[1000,1200,1400,1600,1800],"ammo":[1000,1200,1400,1600,1800],"magnet":[1000,1200,1400],"stam":[1000,1200,1400,1600],"pots":[1000,1200,1400]},"cons":{"vest":120,"ammoPack":150,"revive":700},"melee":{"machete":300,"katana":800,"axe":650},"camo":{"gold":700,"chrome":550,"neon":600,"blood":400,"ghost":900,"lava":null,"galaxy":null,"golddig":null},"guns":["p45","g18","deagle","smg","pdw","ax4","k74","ak47","bull","brutus","falcao","revolver","titan"],"free":["w_ax4","w_p45","w_smg","w_brutus","w_falcao"],"ficha":5000,"fichaPts":100000}/*PRICES*/;
+const EARN_PER_MIN = 5000, PTS_PER_MIN = 300000, MAX_MIN = 240, BOX_MAX = 5000;
+const int = (v, lo, hi) => { v = Math.trunc(Number(v)); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo; };
+// Confere a carteira que o jogo mandou contra a guardada: moedas só sobem o que dá para ganhar no tempo passado;
+// armas, skins, melhorias, consumíveis e fichas novas têm de ser pagos. O que passar disso é corrigido.
+function checkWallet(u, N, now) {
+  const P = walletOf(u), why = [];
+  if (!N || typeof N !== "object" || Array.isArray(N)) return { w: P, why: ["carteira inválida"] };
+  const first = !u.saved, mins = Math.min(MAX_MIN, Math.max(0, (now - (u.saved || u.created || now)) / 60000));
+  const earn = 2000 + EARN_PER_MIN * mins + (first ? 10000 : 0), ptsAllow = 50000 + PTS_PER_MIN * mins;
+  const pOwn = P.own && typeof P.own === "object" ? P.own : {}, grant = u.grant || {}, free = new Set(PRICES.free);
+  const own = {}; let cost = 0, boxItems = 0;
+  for (const k of Object.keys(N.own && typeof N.own === "object" ? N.own : {})) {
+    if (N.own[k] !== true || !/^[wmc]_[a-z0-9]{2,12}$/.test(k)) continue;
+    if (pOwn[k] === true || grant[k] || free.has(k)) { own[k] = true; continue; }
+    const id = k.slice(2);
+    if (k[0] === "w") { if (PRICES.guns.indexOf(id) >= 0) { own[k] = true; boxItems++; } }                 // arma nova: só pela caixa
+    else if (k[0] === "m") { if (id in PRICES.melee) { own[k] = true; cost += PRICES.melee[id]; } }
+    else if (id in PRICES.camo) { own[k] = true; if (PRICES.camo[id] == null) boxItems++; else cost += PRICES.camo[id]; }
+  }
+  for (const k of Object.keys(pOwn)) if (pOwn[k] === true) own[k] = true;                                // nada some da conta
+  for (const k of Object.keys(grant)) own[k] = true;
+  const perks = {}, pP = P.perks || {}, nP = N.perks || {};
+  for (const k of Object.keys(PRICES.perks)) {
+    const tab = PRICES.perks[k], a = int(pP[k], 0, tab.length), b = int(nP[k], 0, tab.length);
+    perks[k] = Math.max(a, b); for (let i = a; i < b; i++) cost += tab[i];
+  }
+  const stock = {}, pS = P.stock || {}, nS = N.stock || {};
+  for (const k of Object.keys(PRICES.cons)) { const a = int(pS[k], 0, 99), b = int(nS[k], 0, 5); stock[k] = b; if (b > a) cost += (b - a) * PRICES.cons[k]; }
+  const pF = int(P.fichas, 0, 9999), nF = int(N.fichas, 0, 9999), dF = nF - pF;
+  const pPts = int(P.pts, 0, 999999999); let nPts = int(N.pts, 0, 999999999);
+  if (nPts > pPts + ptsAllow) { why.push("pontos acima do possível"); nPts = Math.round(pPts + ptsAllow); }
+  const bought = Math.max(0, dF + boxItems - (first ? 1 : 0)), byPts = Math.floor(Math.max(0, pPts + ptsAllow - nPts) / PRICES.fichaPts);   // fichas pagas com pontos (menor de 18)
+  cost += Math.max(0, bought - byPts) * PRICES.ficha;
+  const boxCoins = BOX_MAX * Math.max(0, -dF - boxItems);
+  const pC = int(P.coins, 0, 9999999); let nC = int(N.coins, 0, 9999999);
+  let max = Math.floor(pC + earn + boxCoins - cost);
+  const out = Object.assign({}, N, { own, perks, stock, fichas: nF, pts: nPts });
+  if (max < 0) {                                                       // comprou o que não podia pagar: desfaz as compras
+    why.push("compras sem moedas suficientes");
+    out.own = Object.assign({}, pOwn, grant); for (const k of free) out.own[k] = true;
+    out.perks = Object.assign({}, pP); out.stock = {}; for (const k of Object.keys(PRICES.cons)) out.stock[k] = Math.min(int(nS[k], 0, 5), int(pS[k], 0, 99));
+    out.fichas = Math.min(nF, pF); max = Math.floor(pC + earn);
+  }
+  if (nC > max) { why.push("moedas acima do possível (+" + (nC - pC) + ", máximo +" + Math.max(0, max - pC) + ")"); nC = Math.max(0, max); }
+  out.coins = nC; out.earned = Math.min(int(N.earned, 0, 9999999), nC);
+  return { w: out, why };
+}
+
 // ---------------- vendas da loja ZPAY (URL de notificação POST) ----------------
 // a URL secreta fica só no painel da ZPAY; aqui guardamos só o resumo SHA-256 do segredo
 const ZPAY_HOOK_SHA = "220414200927108c6b8ce9f74124a860ae2283aab4ab09235b5fa90beffd1c8f";
@@ -229,10 +280,27 @@ export class Accounts {
     if (hook && request.method === "POST") { const t = await request.text(); if (t.length > 100000) return J({ error: "Dados grandes demais." }, 413); return this.zpay(t, hook[1]); }
     let body = {};
     if (request.method === "POST") { try { const t = await request.text(); if (t.length > 40000) return J({ error: "Dados grandes demais." }, 413); body = t ? JSON.parse(t) : {}; } catch (e) { return J({ error: "Pedido inválido." }, 400); } }
+    const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || "local";
+    if (!this.rl) this.rl = new Map();
+    const limit = (kind, max, ms) => {                                 // true = passou do limite (por IP)
+      const k = kind + "|" + ip, now = Date.now(); let e = this.rl.get(k);
+      if (!e || now > e.reset) { e = { n: 0, reset: now + ms }; this.rl.set(k, e); }
+      e.n++; if (this.rl.size > 20000) for (const [kk, v] of this.rl) if (now > v.reset) this.rl.delete(kk);
+      return e.n > max;
+    };
+    if ((path === "exists" || path === "zintent") && limit("look", 60, 60000)) return J({ error: "Muitos pedidos. Espere um pouco." }, 429);
+    if (path === "register" && limit("reg", 5, 3600000)) return J({ error: "Muitas contas criadas daqui. Tente de novo mais tarde." }, 429);
+    if (path === "login" && limit("login", 20, 600000)) return J({ error: "Muitas tentativas daqui. Espere alguns minutos." }, 429);
+    if ((path === "save" || path === "sync") && limit("save", 120, 60000)) return J({ error: "Muitos pedidos. Espere um pouco." }, 429);
     const auth = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
-    const who = async () => { if (!/^[0-9a-f]{64}$/.test(auth)) return null; const t = await this.st.get("t:" + auth); return t ? await this.st.get("u:" + t.u) : null; };
+    const who = async () => {                                         // sessão: expira depois de 180 dias sem uso
+      if (!/^[0-9a-f]{64}$/.test(auth)) return null; const t = await this.st.get("t:" + auth); if (!t) return null;
+      const now = Date.now(); if (now - (t.at || 0) > 180 * 86400000) { await this.st.delete("t:" + auth); return null; }
+      if (now - (t.at || 0) > 86400000) { t.at = now; await this.st.put("t:" + auth, t); }
+      return await this.st.get("u:" + t.u);
+    };
     const session = async (u) => { const tok = rand(32); await this.st.put("t:" + tok, { u: u.key, at: Date.now() }); return tok; };
-    if (path.startsWith("admin/") && request.method === "POST") return this.admin(path.slice(6), body, request);
+    if (path.startsWith("admin/") && request.method === "POST") return this.admin(path.slice(6), body, request, ip);
     if (path === "sync" && request.method === "POST") {                // jogo aberto pergunta se chegou moeda
       const u = await who(); if (!u) return J({ error: "Sessão expirada. Entre de novo." }, 401);
       const c = deliver(u), gch = mergeGrant(u); if (c || gch) await this.st.put("u:" + u.key, u);
@@ -270,20 +338,25 @@ export class Accounts {
     if (path === "save" && request.method === "POST") {
       const u = await who(); if (!u) return J({ error: "Sessão expirada. Entre de novo." }, 401);
       const w = typeof body.wallet === "string" ? body.wallet : ""; if (w.length > 30000) return J({ error: "Dados grandes demais." }, 413);
-      try { JSON.parse(w || "{}"); } catch (e) { return J({ error: "Dados inválidos." }, 400); }
-      u.wallet = w; u.saved = Date.now(); const c = deliver(u); mergeGrant(u); await this.st.put("u:" + u.key, u);
-      return J({ ok: true, credit: c, grant: grantList(u) });
+      let N; try { N = JSON.parse(w || "{}"); } catch (e) { return J({ error: "Dados inválidos." }, 400); }
+      const now = Date.now(), chk = checkWallet(u, N, now);
+      u.wallet = JSON.stringify(chk.w); u.saved = now;
+      if (chk.why.length) {                                            // trapaça (ou erro): conta corrigida e registrada para o administrador
+        const cl = (await this.st.get("cheatlog")) || []; cl.unshift({ at: now, name: u.name, why: chk.why.join("; ") }); await this.st.put("cheatlog", cl.slice(0, 100));
+      }
+      const c = deliver(u); mergeGrant(u); await this.st.put("u:" + u.key, u);
+      return chk.why.length ? J({ ok: true, fixed: true, wallet: u.wallet, grant: grantList(u) }) : J({ ok: true, credit: c, grant: grantList(u) });
     }
     if (path === "logout" && request.method === "POST") { if (/^[0-9a-f]{64}$/.test(auth)) await this.st.delete("t:" + auth); return J({ ok: true }); }
     return J({ error: "Não encontrado." }, 404);
   }
-  async admin(cmd, body, request) {
-    const lock = (await this.st.get("adminlock")) || { n: 0, until: 0 };
-    if (lock.until > Date.now()) return J({ error: "Muitas tentativas erradas. Espere 10 minutos." }, 429);
+  async admin(cmd, body, request, ip) {
+    const lk = "adminlock:" + (ip || "local"), lock = (await this.st.get(lk)) || { n: 0, until: 0 };   // trava só o IP que errou (antes travava todo mundo)
+    if (lock.until > Date.now()) return J({ error: "Muitas tentativas erradas deste aparelho. Espere 30 minutos." }, 429);
     const key = String(body.key || ""), saved = await this.st.get("adminpass");
     const ok = saved ? same(await hashPass(key, saved.salt), saved.hash) : same(await sha256(key), ADMIN_SHA);
-    if (!ok) { lock.n += 1; if (lock.n >= 8) { lock.n = 0; lock.until = Date.now() + 600000; } await this.st.put("adminlock", lock); return J({ error: "Senha de administrador incorreta." }, 401); }
-    if (lock.n) await this.st.delete("adminlock");
+    if (!ok) { lock.n += 1; if (lock.n >= 8) { lock.n = 0; lock.until = Date.now() + 1800000; } await this.st.put(lk, lock); return J({ error: "Senha de administrador incorreta." }, 401); }
+    if (lock.n) await this.st.delete(lk);
     if (cmd === "check") return J({ ok: true });
     if (cmd === "list") {
       const all = await this.st.list({ prefix: "u:" }), out = [];
@@ -313,6 +386,7 @@ export class Accounts {
     }
     if (cmd === "log") return J({ log: (await this.st.get("adminlog")) || [] });
     if (cmd === "zpay") return J({ sales: (await this.st.get("zpaylog")) || [] });
+    if (cmd === "cheats") return J({ log: (await this.st.get("cheatlog")) || [] });
     if (cmd === "setpass") {
       const np = String(body.newpass || ""); if (np.length < 8) return J({ error: "A senha nova precisa ter pelo menos 8 caracteres." }, 400);
       const salt = rand(16); await this.st.put("adminpass", { salt, hash: await hashPass(np, salt) });

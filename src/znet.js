@@ -146,7 +146,7 @@
       v.body.scale.y = 1;
       if (!down) { v.aim.rotation.x -= lean; v.head.rotation.x = -lean * 0.8; }   // arma e olhar continuam na mira
       v.flash.visible = (o.flash || 0) > 0;
-      const watched = PvpUI.watchedId(g) === o.id; v.root.visible = !watched;       // assistindo pelos olhos dele: o boneco some (a câmera fica dentro da cabeça)
+      const watched = PvpUI.watchedId(g) === o.id; v.root.visible = !watched && !o.hid;   // o.hid: inimigo fora da vista (anti-wallhack)       // assistindo pelos olhos dele: o boneco some (a câmera fica dentro da cabeça)
       v.tag.visible = (g.gm !== "pvp" || o.team === g.team || !!g.spec) && !watched;   // PvP: nome só dos colegas (o nome atravessa parede)
       v.tag.material.opacity = down ? 0.5 : 1;
     });
@@ -461,10 +461,15 @@
       const snap = g.makeSnapshot(nz, np); snap.t = "snap";
       // itens pessoais (Infecção): cada jogador só recebe os seus
       const own = g.pickups.map((k) => k.own || ""), pessoal = own.some((o) => o);
-      const forId = (S, id) => (pessoal ? Object.assign({}, S, { p: S.p.filter((_, i) => !own[i] || own[i] === id), pn: S.pn && S.pn.filter((r) => !r.ow || r.ow === id) }) : S);
+      const VM = g.gm === "pvp" ? g.pvVisMap() : null;                  // anti-wallhack: cada convidado só recebe os inimigos que enxerga
+      const forId = (S, id) => {
+        let R = pessoal ? Object.assign({}, S, { p: S.p.filter((_, i) => !own[i] || own[i] === id), pn: S.pn && S.pn.filter((r) => !r.ow || r.ow === id) }) : S;
+        if (VM) R = Object.assign({}, R, { pl: g.pvFilterPl(R.pl, id, VM, !!(lobby[id] && lobby[id].spec)) });
+        return R;
+      };
       const fullIds = ids.filter((id) => lobby[id].needFull), rest = ids.filter((id) => !lobby[id].needFull);
       if (rest.length) {
-        const s0 = pessoal ? "" : JSON.stringify(snap);
+        const s0 = pessoal || VM ? "" : JSON.stringify(snap);
         for (const id of rest) { const s = s0 || JSON.stringify(forId(snap, id)); try { st.ws.send(JSON.stringify({ t: "snap", to: id }).slice(0, -1) + "," + s.slice(1)); } catch (e) {} }
       }
       for (const id of fullIds) {
