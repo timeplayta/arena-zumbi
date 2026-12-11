@@ -97,6 +97,18 @@ function deliver(u) {
   u.wallet = JSON.stringify(w); u.credit = 0; return c;
 }
 
+// armas enviadas pelo admin: ficam na lista "grant" da conta e o servidor sempre as põe de volta na carteira
+// (assim um jogo aberto, mesmo de versão antiga, não apaga o presente ao salvar)
+const ITEM_OK = /^[wm]_[a-z0-9]{2,12}$/;
+function mergeGrant(u) {
+  const g = u.grant || {}, ks = Object.keys(g); if (!ks.length) return false;
+  const w = walletOf(u); w.own = w.own && typeof w.own === "object" ? w.own : {};
+  let ch = false; for (const k of ks) if (w.own[k] !== true) { w.own[k] = true; ch = true; }
+  if (ch) u.wallet = JSON.stringify(w);
+  return ch;
+}
+const grantList = (u) => Object.keys(u.grant || {});
+
 // ---------------- vendas da loja ZPAY (URL de notificação POST) ----------------
 // a URL secreta fica só no painel da ZPAY; aqui guardamos só o resumo SHA-256 do segredo
 const ZPAY_HOOK_SHA = "220414200927108c6b8ce9f74124a860ae2283aab4ab09235b5fa90beffd1c8f";
@@ -223,8 +235,8 @@ export class Accounts {
     if (path.startsWith("admin/") && request.method === "POST") return this.admin(path.slice(6), body, request);
     if (path === "sync" && request.method === "POST") {                // jogo aberto pergunta se chegou moeda
       const u = await who(); if (!u) return J({ error: "Sessão expirada. Entre de novo." }, 401);
-      const c = deliver(u); if (c) await this.st.put("u:" + u.key, u);
-      return J({ credit: c });
+      const c = deliver(u), gch = mergeGrant(u); if (c || gch) await this.st.put("u:" + u.key, u);
+      return J({ credit: c, grant: grantList(u) });
     }
     if (path === "register" && request.method === "POST") {
       const name = cleanName(body.name), pass = String(body.pass || "");
@@ -250,17 +262,17 @@ export class Accounts {
       }
       await this.st.delete("f:" + key);
       await applyGifts(this.st, u);
-      if (deliver(u)) await this.st.put("u:" + u.key, u);
+      if (deliver(u) | mergeGrant(u)) await this.st.put("u:" + u.key, u);
       await this.ensureId(u);
-      return J({ token: await session(u), name: u.name, id: u.id || "", wallet: u.wallet || "" });
+      return J({ token: await session(u), name: u.name, id: u.id || "", wallet: u.wallet || "", grant: grantList(u) });
     }
-    if (path === "me") { const u = await who(); if (u) { await applyGifts(this.st, u); if (deliver(u)) await this.st.put("u:" + u.key, u); await this.ensureId(u); } return u ? J({ name: u.name, id: u.id || "", wallet: u.wallet || "" }) : J({ error: "Sessão expirada. Entre de novo." }, 401); }
+    if (path === "me") { const u = await who(); if (u) { await applyGifts(this.st, u); if (deliver(u) | mergeGrant(u)) await this.st.put("u:" + u.key, u); await this.ensureId(u); } return u ? J({ name: u.name, id: u.id || "", wallet: u.wallet || "", grant: grantList(u) }) : J({ error: "Sessão expirada. Entre de novo." }, 401); }
     if (path === "save" && request.method === "POST") {
       const u = await who(); if (!u) return J({ error: "Sessão expirada. Entre de novo." }, 401);
       const w = typeof body.wallet === "string" ? body.wallet : ""; if (w.length > 30000) return J({ error: "Dados grandes demais." }, 413);
       try { JSON.parse(w || "{}"); } catch (e) { return J({ error: "Dados inválidos." }, 400); }
-      u.wallet = w; u.saved = Date.now(); const c = deliver(u); await this.st.put("u:" + u.key, u);
-      return J({ ok: true, credit: c });
+      u.wallet = w; u.saved = Date.now(); const c = deliver(u); mergeGrant(u); await this.st.put("u:" + u.key, u);
+      return J({ ok: true, credit: c, grant: grantList(u) });
     }
     if (path === "logout" && request.method === "POST") { if (/^[0-9a-f]{64}$/.test(auth)) await this.st.delete("t:" + auth); return J({ ok: true }); }
     return J({ error: "Não encontrado." }, 404);
@@ -276,7 +288,8 @@ export class Accounts {
     if (cmd === "list") {
       const all = await this.st.list({ prefix: "u:" }), out = [];
       for (const [, u] of all) { const w = walletOf(u); out.push({ name: u.name, id: u.id || "", coins: (Number(w.coins) || 0) + (Number(u.credit) || 0), pending: Number(u.credit) || 0, created: u.created || 0, saved: u.saved || 0,
-        age: w.age === "maior" || w.age === "menor" ? w.age : "", ageAt: Number(w.ageAt) || 0, ageMix: w.ageMix === true }); }
+        age: w.age === "maior" || w.age === "menor" ? w.age : "", ageAt: Number(w.ageAt) || 0, ageMix: w.ageMix === true,
+        own: Object.keys(Object.assign({}, w.own && typeof w.own === "object" ? w.own : {}, u.grant || {})).filter((k) => ITEM_OK.test(k)) }); }
       out.sort((a, b) => b.created - a.created);
       return J({ accounts: out });
     }
@@ -287,6 +300,16 @@ export class Accounts {
       u.credit = (Number(u.credit) || 0) + n; await this.st.put("u:" + u.key, u);
       const log = (await this.st.get("adminlog")) || []; log.unshift({ at: Date.now(), name: u.name, coins: n }); await this.st.put("adminlog", log.slice(0, 50));
       return J({ ok: true, name: u.name, coins: (Number(walletOf(u).coins) || 0) + u.credit });
+    }
+    if (cmd === "giveitem") {                                         // enviar armas para a conta
+      const name = cleanName(body.name), items = Array.isArray(body.items) ? body.items.map(String).filter((k) => ITEM_OK.test(k)).slice(0, 40) : [];
+      if (!items.length) return J({ error: "Escolha pelo menos uma arma." }, 400);
+      const u = await this.findAcc(name); if (!u) return J({ error: "Conta \"" + name + "\" não encontrada." }, 404);
+      const had = walletOf(u).own || {}, fresh = items.filter((k) => !(u.grant || {})[k] && had[k] !== true);
+      u.grant = Object.assign({}, u.grant); for (const k of items) u.grant[k] = true;
+      mergeGrant(u); await this.st.put("u:" + u.key, u);
+      const log = (await this.st.get("adminlog")) || []; log.unshift({ at: Date.now(), name: u.name, items }); await this.st.put("adminlog", log.slice(0, 50));
+      return J({ ok: true, name: u.name, items, fresh, own: Object.keys(walletOf(u).own || {}).filter((k) => ITEM_OK.test(k)) });
     }
     if (cmd === "log") return J({ log: (await this.st.get("adminlog")) || [] });
     if (cmd === "zpay") return J({ sales: (await this.st.get("zpaylog")) || [] });

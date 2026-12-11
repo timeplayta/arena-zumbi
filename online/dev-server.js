@@ -13,6 +13,7 @@ let ACC = null;
 import(require("url").pathToFileURL(path.join(__dirname, "worker.js")).href).then((mod) => {
   const mem = new Map();
   ACC = new mod.Accounts({ storage: { get: async (k) => mem.get(k), put: async (k, v) => { mem.set(k, JSON.parse(JSON.stringify(v))); }, delete: async (k) => mem.delete(k), list: async ({ prefix }) => new Map([...mem].filter(([k]) => k.startsWith(prefix))) } });
+  if (process.env.AZ_ADMIN_TEST) { const salt = crypto.randomBytes(16).toString("hex"); mem.set("adminpass", { salt, hash: crypto.pbkdf2Sync(process.env.AZ_ADMIN_TEST, salt, 100000, 32, "sha256").toString("hex") }); }   // só para testes locais
 }).catch((e) => console.error("contas indisponíveis:", e.message));
 const server = http.createServer((req, res) => {
   if (req.url.startsWith("/api/")) {

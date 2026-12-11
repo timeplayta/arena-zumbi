@@ -107,7 +107,7 @@
     dirty = true; clearTimeout(pushT);
     pushT = setTimeout(async () => {
       if (pushing || !session) return; pushing = true; dirty = false;
-      try { const j = await api("save", { wallet: JSON.stringify(wallet) }); if (j && j.credit) gotCredit(j.credit); }
+      try { const j = await api("save", { wallet: JSON.stringify(wallet) }); if (j && j.credit) gotCredit(j.credit); if (j) gotGrant(j.grant); }
       catch (e) { dirty = true; if (e.status === 401) logout(true); else pushT = setTimeout(pushWallet, 15000); }   // sem internet: tenta de novo depois
       pushing = false;
     }, 1200);
@@ -120,9 +120,21 @@
     saveWalletLocal(); try { updateWho(); renderStore(); } catch (e) {}
     setTimeout(() => { try { feedLine((c > 0 ? "+" : "") + c.toLocaleString("pt-BR") + " MOEDAS NA SUA CONTA", c > 0); } catch (e) {} }, 300);
   }
+  // armas enviadas pelo administrador: entram na hora (o servidor também já as guarda na conta)
+  function gotGrant(list) {
+    if (!Array.isArray(list)) return;
+    const got = [];
+    for (const k of list) if (/^[wm]_[a-z0-9]{2,12}$/.test(k) && wallet.own[k] !== true) { wallet.own[k] = true; got.push(k); }
+    if (!got.length) return;
+    saveWalletLocal(); try { sanitizeOwned(); updateWho(); renderStore(); } catch (e) {}
+    got.forEach((k, i) => setTimeout(() => {
+      const id = k.slice(2), nm = k[0] === "w" ? (W[id] && W[id].name) : (MELEE[id] && MELEE[id].n);
+      try { feedLine("PRESENTE: " + String(nm || id).toUpperCase() + " NA SUA CONTA", true); Snd.play("pickup", 0.9, 1.1); } catch (e) {}
+    }, 300 + i * 900));
+  }
   setInterval(() => {
     if (!session || pushing || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
-    api("sync", {}).then((j) => { if (j && j.credit) gotCredit(j.credit); }).catch((e) => { if (e.status === 401) logout(true); });
+    api("sync", {}).then((j) => { if (j && j.credit) gotCredit(j.credit); if (j) gotGrant(j.grant); }).catch((e) => { if (e.status === 401) logout(true); });
   }, 60000);
   loadWallet();
   sanitizeOwned();

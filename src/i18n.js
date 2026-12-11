@@ -339,7 +339,7 @@
       [/^MODO: (.+)$/, (m, t) => "MODE: " + t(m[1]), (m, t) => "MODO: " + t(m[1])],
       [/^CORRE MAIS RÁPIDO · (.+) GUARDA$/, "RUN FASTER · $1 PUTS AWAY", "CORRES MÁS RÁPIDO · $1 GUARDA"],
       [/^SEM POÇÃO DE (FOGO|CURA) · ACABOU NESTA PARTIDA$/, (m) => "NO " + (m[1] === "FOGO" ? "FIRE" : "HEALING") + " POTION · USED UP THIS MATCH", (m) => "SIN POCIÓN DE " + (m[1] === "FOGO" ? "FUEGO" : "CURACIÓN") + " · SE ACABÓ EN ESTA PARTIDA"],
-      [/^(\S+) ALTERNA$/, "$1 CYCLE", "$1 ALTERNA"], [/^(\S+) FOGO ×(\d+)$/, "$1 FIRE ×$2", "$1 FUEGO ×$2"], [/^(\S+) FUMAÇA ×(\d+)$/, "$1 SMOKE ×$2", "$1 HUMO ×$2"], [/^(\S+) GRANADA ×(\d+)$/, "$1 GRENADE ×$2", "$1 GRANADA ×$2"], [/^(\S+) CURA ×(\d+)$/, "$1 HEAL ×$2", "$1 CURA ×$2"],
+      [/^(\S+) ALTERNA$/, "$1 CYCLE", "$1 ALTERNA"], [/^(\S+) FOGO ×(\d+)$/, "$1 FIRE ×$2", "$1 FUEGO ×$2"], [/^PRESENTE: (.+) NA SUA CONTA$/, "GIFT: $1 IN YOUR ACCOUNT", "REGALO: $1 EN TU CUENTA"], [/^(\S+) FUMAÇA ×(\d+)$/, "$1 SMOKE ×$2", "$1 HUMO ×$2"], [/^(\S+) GRANADA ×(\d+)$/, "$1 GRENADE ×$2", "$1 GRANADA ×$2"], [/^(\S+) CURA ×(\d+)$/, "$1 HEAL ×$2", "$1 CURA ×$2"],
       [/^Completar com bots: (ativado|desativado)$/, (m) => "Fill with bots: " + (m[1] === "ativado" ? "on" : "off"), (m) => "Completar con bots: " + (m[1] === "ativado" ? "activado" : "desactivado")],
       [/^Você ganhou (\d+) moedas\. Na carteira: (\d+|∞)\. Gaste na Loja do menu\.$/, "You earned $1 coins. In your wallet: $2. Spend them in the menu Store.", "Ganaste $1 monedas. En la cartera: $2. Gástalas en la Tienda del menú."],
       [/^Entrando como (.+)\.\.\.$/, "Signing in as $1...", "Entrando como $1..."],

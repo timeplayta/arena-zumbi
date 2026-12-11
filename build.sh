@@ -45,7 +45,20 @@ open('build/dev-offline.html','w',encoding='utf8').write(dev)
 notes=json.loads(h.split('GAME_NOTES = ',1)[1].split(';\n',1)[0])
 json.dump({'v':int(sys.argv[1]),'notes':notes},open('game/public/version.json','w',encoding='utf8'),ensure_ascii=False)
 PY
-cp src/admin.html game/public/admin.html                          # painel do administrador (enviar moedas)
+python3 - <<'PY'                                                  # painel do administrador (enviar moedas e armas): lista de armas tirada do código do jogo
+import re, json
+lg = open('src/logic.js', encoding='utf8').read(); ab = open('src/app4b.js', encoding='utf8').read()
+names = {m.group(1): (m.group(2), m.group(3)) for m in re.finditer(r'^    (\w+): \{ id: "\w+", name: "([^"]+)", cls: "([^"]+)"', lg, re.M)}
+order = json.loads(re.search(r'const WEAPON_ORDER = (\[[^\]]*\])', lg).group(1))
+starter = json.loads(re.search(r'const STARTER = (\[[^\]]*\])', ab).group(1))
+mel = re.search(r'const MELEE = \{(.*?)\n  \};', ab, re.S).group(1)
+items = [{'k': 'w_' + w, 'n': names[w][0], 'c': names[w][1]} for w in order if w in names and w not in starter]
+items += [{'k': 'm_' + m.group(1), 'n': m.group(2), 'c': 'Arma branca'} for m in re.finditer(r'^    (\w+): \{ n: "([^"]+)"', mel, re.M) if m.group(1) != 'knife']
+assert len(items) >= 10, items
+h = open('src/admin.html', encoding='utf8').read()
+h = re.sub(r'/\*ITEMS\*/.*?/\*ITEMS\*/', lambda _: json.dumps(items, ensure_ascii=False), h, count=1, flags=re.S)
+open('game/public/admin.html', 'w', encoding='utf8').write(h)
+PY
 cat > game/public/_headers <<'H'
 /version.json
   Access-Control-Allow-Origin: *
