@@ -1,5 +1,8 @@
 # Novidades — Arena Zumbi
 
+## Bots mais espertos na Infecção (10/12/2026)
+- Os bots humanos da Infecção foram treinados em milhares de partidas simuladas: andam em grupo, fogem mais cedo dos infectados e se escondem melhor. Vencem mais e abatem o dobro de infectados.
+
 ## Mais segurança contra trapaças (10/12/2026)
 - As contas agora são conferidas pelo servidor: moedas, fichas e compras que não dava para ter são corrigidas.
 - No online, tiros e golpes mais rápidos que a arma permite são ignorados; nas salas de campeonato, também teleporte e atravessar contêiner.

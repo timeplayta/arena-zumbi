@@ -1,5 +1,8 @@
 # What's new — Arena Zumbi
 
+## Smarter bots in Infection (12/10/2026)
+- The human bots in Infection were trained over thousands of simulated matches: they move in groups, run from the infected earlier and hide better. They win more and take down twice as many infected.
+
 ## Stronger protection against cheating (12/10/2026)
 - Accounts are now checked by the server: coins, tokens and purchases that weren't possible are corrected.
 - Online, shots and hits faster than the weapon allows are ignored; in tournament rooms, so are teleporting and walking through containers.
