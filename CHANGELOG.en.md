@@ -1,5 +1,11 @@
 # What's new — Arena Zumbi
 
+## Stronger protection against cheating (12/10/2026)
+- Accounts are now checked by the server: coins, tokens and purchases that weren't possible are corrected.
+- Online, shots and hits faster than the weapon allows are ignored; in tournament rooms, so are teleporting and walking through containers.
+- In tournament rooms, nobody receives the position of enemies hidden behind walls (against wallhacks).
+- The browser game no longer accepts commands typed into the console.
+
 ## Weapon gifts (12/10/2026)
 - Weapons sent by the game team go straight to your account, with a "GIFT" notice on screen. With the game open, they arrive within 1 minute.
 

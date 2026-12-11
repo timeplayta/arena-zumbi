@@ -1,5 +1,11 @@
 # Novedades — Arena Zumbi
 
+## Más protección contra trampas (10/12/2026)
+- Las cuentas ahora las revisa el servidor: monedas, fichas y compras que no eran posibles se corrigen.
+- En línea, los disparos y golpes más rápidos de lo que permite el arma se ignoran; en las salas de torneo, también teletransportarse y atravesar contenedores.
+- En las salas de torneo, nadie recibe la posición de enemigos escondidos detrás de paredes (contra wallhack).
+- El juego en el navegador ya no acepta comandos escritos en la consola.
+
 ## Regalos de armas (10/12/2026)
 - Las armas enviadas por el equipo del juego llegan directo a tu cuenta, con el aviso "REGALO" en la pantalla. Con el juego abierto, llegan en menos de 1 minuto.
 

@@ -1,5 +1,11 @@
 # Novidades — Arena Zumbi
 
+## Mais segurança contra trapaças (10/12/2026)
+- As contas agora são conferidas pelo servidor: moedas, fichas e compras que não dava para ter são corrigidas.
+- No online, tiros e golpes mais rápidos que a arma permite são ignorados; nas salas de campeonato, também teleporte e atravessar contêiner.
+- Nas salas de campeonato, ninguém recebe a posição de inimigos escondidos atrás de paredes (contra wallhack).
+- O jogo no navegador ficou fechado para comandos digitados no console.
+
 ## Presentes de armas (10/12/2026)
 - Armas enviadas pela equipe do jogo chegam direto na sua conta, com o aviso "PRESENTE" na tela. Com o jogo aberto, chegam em até 1 minuto.
 
