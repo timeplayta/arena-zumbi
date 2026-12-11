@@ -1313,7 +1313,8 @@
   })();
 
   // ---------------- início ----------------
-  window.__arena = { get game() { return game; }, get state() { return state; }, S, startGame, toMenu, TS, touchOn, get pvPivot() { return pvPivot; }, showTab, renderArsenal, ui };
+  if (window.AZ_DEV) window.__arena = {   // atalho de depuração: só no app de desenvolvedor (no jogo publicado deixava mexer na partida pelo console)
+    get game() { return game; }, get state() { return state; }, S, startGame, toMenu, TS, touchOn, get pvPivot() { return pvPivot; }, showTab, renderArsenal, ui };
   hfov = 70;
   Coop.bindUI(); renderBinds();
   menuGame = makeMenuGame();
