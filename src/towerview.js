@@ -400,8 +400,12 @@
     // menu: modo de jogo e nível do prédio
     function renderMenu() {
       const lv = Math.min(S.twLevel | 0, S.twUnlocked | 0);
-      $("optMode").innerHTML = optBtn("mode", "arena", "Arena", "Ondas de zumbis, chefes e recordes.", S.mode !== "predio") + optBtn("mode", "predio", "Prédio", "Suba andar por andar no escuro, só com a lanterna, até o helicóptero no terraço.", S.mode === "predio");
-      const box = $("optTw"); box.parentNode.hidden = S.mode !== "predio";
+      // Modo Prédio: só no app de desenvolvedor (Zumbi Developer), enquanto está sendo feito; no jogo normal o seletor some
+      const dev = typeof DevMode !== "undefined" && DevMode.ON, sec = $("optMode").closest(".sec");
+      if (sec) sec.hidden = !dev;
+      $("optMode").innerHTML = dev ? optBtn("mode", "arena", "Laboratório", "Mapa livre para invocar e testar zumbis.", S.mode !== "predio") + optBtn("mode", "predio", "Prédio", "Suba andar por andar no escuro, só com a lanterna, até o helicóptero no terraço.", S.mode === "predio") : "";
+      const box = $("optTw"); box.parentNode.hidden = !dev || S.mode !== "predio";
+      if (dev) { const pb = $("btnPlay"); if (pb) pb.textContent = S.mode === "predio" ? "Entrar no prédio" : "Entrar no laboratório"; }
       box.innerHTML = TOWER.LEVELS.map((L, i) => {
         const lock = i > (S.twUnlocked | 0), sub = lock ? "Bloqueado · vença o nível " + i : L.floors + " andares · " + TOWER.AI[L.ai].name;
         return lock ? '<button type="button" class="opt" disabled><b>' + L.name + "</b><span>" + sub + "</span></button>" : optBtn("twLevel", String(i), L.name, sub, lv === i);

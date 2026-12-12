@@ -260,10 +260,10 @@
     const ro = runOpts(); runUsed = ro.used; burnFlash = 0;
     game = new Game({ loadout: loadoutSel(), diff: Coop.inRoom() && !Coop.isHost() ? Coop.st.diff : S.diff, perks: ro.perks, melee: ro.melee });
     clearAllies(); Coop.attach(game); Coop.sendInfo(ro);
-    const twMode = !DevMode.ON && S.mode === "predio" && !Coop.inRoom() && game.gm !== "infect";
+    const twMode = DevMode.ON && S.mode === "predio" && !Coop.inRoom() && game.gm !== "infect";   // Modo Prédio só no app de desenvolvedor
     useMap(game.gm === "infect" ? "italia" : game.gm === "pvp" ? "porto" : twMode ? "predio" : game.diff.big ? "grande" : "arena");   // Infecção: vila italiana; Prédio: andares; Extremo/Apocalipse: mapa grande; resto: arena
     if (twMode) { game.towerStart(Math.min(S.twLevel | 0, S.twUnlocked | 0), 0); TowerUI.start(); } else TowerUI.off();
-    if (DevMode.ON) DevMode.start();
+    if (DevMode.ON && !twMode) DevMode.start();
     setMeleeModel(wallet.melee); updateWho();
     vmKey = ""; setViewGun(game.w());
     adsT = 0; sprintBlend = 0; hfov = S.fov; dmgT = 0; $("feed").innerHTML = "";
@@ -1320,7 +1320,7 @@
 
   // ---------------- início ----------------
   if (window.AZ_DEV) window.__arena = {   // atalho de depuração: só no app de desenvolvedor (no jogo publicado deixava mexer na partida pelo console)
-    get game() { return game; }, get state() { return state; }, S, startGame, toMenu, TS, touchOn, get pvPivot() { return pvPivot; }, showTab, renderArsenal, ui };
+    get game() { return game; }, get state() { return state; }, S, startGame, toMenu, TS, touchOn, get pvPivot() { return pvPivot; }, showTab, renderArsenal, ui, DevMode, camera };
   hfov = 70;
   Coop.bindUI(); renderBinds();
   menuGame = makeMenuGame();

@@ -27,7 +27,7 @@
          ": invisible e inmune hasta que se materializa para alzar una espada gigante y partir el suelo. Las grietas queman y te frenan durante 10 segundos. Gana monedas y gástalas en la Tienda."],
       "Jogar": ["Play", "Jugar"], "Jogar de novo": ["Play again", "Jugar de nuevo"],
       // ---------- Modo Prédio ----------
-      "Modo de jogo": ["Game mode", "Modo de juego"], "Arena": ["Arena", "Arena"], "Prédio": ["Building", "Edificio"],
+      "Modo de jogo": ["Game mode", "Modo de juego"], "Arena": ["Arena", "Arena"], "Prédio": ["Building", "Edificio"], "Laboratório": ["Lab", "Laboratorio"], "Mapa livre para invocar e testar zumbis.": ["Free map to summon and test zombies.", "Mapa libre para invocar y probar zombis."], "Entrar no laboratório": ["Enter the lab", "Entrar al laboratorio"], "Entrar no prédio": ["Enter the building", "Entrar al edificio"],
       "Ondas de zumbis, chefes e recordes.": ["Zombie waves, bosses and high scores.", "Oleadas de zombis, jefes y récords."],
       "Suba andar por andar no escuro, só com a lanterna, até o helicóptero no terraço.": ["Climb floor by floor in the dark, with only your flashlight, up to the helicopter on the roof.", "Sube piso a piso en la oscuridad, solo con la linterna, hasta el helicóptero de la azotea."],
       "Escuro total: só a lanterna (a bateria acaba). Ande agachado para não fazer barulho, se esconda nos armários grandes, jogue garrafas para distrair e ache a escada de cada andar. No terraço, corra até o helicóptero.":

@@ -56,6 +56,7 @@
   }
 
   let lodLast = 0;
+  const _dInv = new THREE.Matrix4(), _dA = new THREE.Vector3(), _dB = new THREE.Vector3(), _dC = new THREE.Vector3();
   class ZombieView {
     constructor(z) {
       const r = zrng(z.id * 7919 + 13), G = ZG;
@@ -194,8 +195,11 @@
         var decK = 1.046;
       }
       let coatM = null;
-      if (A.dress) { const sk = body(ZA.skirtGeo(), topRGB, clothO(11, { hemY: -0.22 }), "cloth", 0, 0, 0, spine, true, null, THREE.DoubleSide); }
-      if (A.gown) body(ZA.gownGeo(), topRGB, clothO(11, { hemY: -0.2 }), "cloth", 0, 0, 0, spine, true, null, THREE.DoubleSide);
+      // saia, vestido e camisola: ficam pendurados na cintura como pano. A cada quadro, onde a coxa ou a canela encosta,
+      // o tecido é empurrado para fora (para a frente, para trás ou para o lado) e cobre a perna, em vez de a perna atravessar.
+      const drape = (m) => { m.userData.keep = true; const P = m.geometry.attributes.position; P.setUsage(THREE.DynamicDrawUsage); this.drape = { m, base: Float32Array.from(P.array), lw: legW, rigid: true }; return m; };
+      if (A.dress) drape(body(ZA.skirtGeo(), topRGB, clothO(11, { hemY: -0.22 }), "cloth", 0, 0, 0, spine, true, null, THREE.DoubleSide));
+      if (A.gown) drape(body(ZA.gownGeo(), topRGB, clothO(11, { hemY: -0.2 }), "cloth", 0, 0, 0, spine, true, null, THREE.DoubleSide));
       if (!A.dress && !A.gown && !A.belt && !A.vestOnly && A.bot !== "same" && legCloth) body(ZA.hemGeo(fat), topRGB, clothO(12, { hemY: -0.08 }), "cloth", 0, 0, 0, spine, false, null, THREE.DoubleSide);
       if (A.coat) {
         const cc = rgbOf(dirty(vary(A.coat, 0.15))); coatM = cc;
@@ -313,7 +317,7 @@
       for (const b of bones) b.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.own && this.mats.indexOf(o.material) < 0) this.mats.push(o.material); });
       // zumbi comum: as peças de todos os ossos viram poucas malhas com pele (os chefes montam peças extras depois e ficam como estão)
       if (new.target === ZombieView) {
-        const sk = SkinBake.bake(root, { local: (m) => !!(m.userData && m.userData.own), drop: (m) => { if (m.userData.merged || m.userData.ownGeo) m.geometry.dispose(); } });
+        const sk = SkinBake.bake(root, { skip: this.drape ? [this.drape.m] : [], local: (m) => !!(m.userData && m.userData.own), drop: (m) => { if (m.userData.merged || m.userData.ownGeo) m.geometry.dispose(); } });
         if (sk) { this.skinned = true; for (const m of sk.mats) this.mats.push(m); }
       }
     }
@@ -484,6 +488,7 @@
         this.eL.rotation.x = this.eR.rotation.x = 0.3; this.hL.rotation.x = this.hR.rotation.x = 0.1 * f; this.kL.rotation.x = this.kR.rotation.x = -0.15;
         this.spine.rotation.set(0.15 * f, 0, 0); this.head.rotation.set(0.3 * f, 0.5 * f, 0); this.setJaw(0.4);
         if (window.ZMIX && this.constructor === ZombieView) ZMIX.drive(this, z);
+        this.drapeUpdate();
         return;
       }
       const ph = z.phase, sw = Math.sin(ph), cw = Math.cos(ph), t = ph + this.seed;
@@ -505,6 +510,48 @@
       this.setJaw(z.state === "attack" ? 0.5 : 0.06 + 0.26 * Math.max(0, Math.sin(t * 1.7)));
       if (window.ZMIX && this.constructor === ZombieView) ZMIX.drive(this, z);
       if (this.guts) { this.guts.rotation.x = Math.sin(t * 2.1) * 0.12; this.guts.rotation.z = Math.sin(t * 1.3) * 0.08; }
+      this.drapeUpdate();
+    }
+    // caimento da saia: cada vértice que ficou dentro da coxa ou da canela anda para fora na direção da própria saia
+    // (frente vai para a frente, lado para o lado), até sair da perna. Longe da câmera a saia fica parada (não dá para ver).
+    drapeUpdate() {
+      const D = this.drape; if (!D || !D.m.visible) return;
+      const rp = this.root.position, far = Math.hypot(camera.position.x - rp.x, camera.position.z - rp.z) > 20;
+      const P = D.m.geometry.attributes.position, A = P.array, B = D.base;
+      if (far) { if (!D.rigid) { A.set(B); P.needsUpdate = true; D.m.geometry.computeVertexNormals(); D.rigid = true; } return; }
+      D.rigid = false;
+      this.root.updateMatrixWorld(true);
+      _dInv.copy(this.spine.matrixWorld).invert();
+      const lw = D.lw, caps = D.caps || (D.caps = []);
+      let n = 0;
+      for (const [h, k] of [[this.hL, this.kL], [this.hR, this.kR]]) {
+        if (!h.visible) continue;
+        const H = _dA.set(0, -0.07, 0).applyMatrix4(h.matrixWorld).applyMatrix4(_dInv), K = _dB.set(0, 0, 0).applyMatrix4(k.matrixWorld).applyMatrix4(_dInv);
+        const F = _dC.set(0, -0.42, 0).applyMatrix4(k.matrixWorld).applyMatrix4(_dInv);
+        (caps[n] || (caps[n] = [0, 0, 0, 0, 0, 0, 0, 0])).splice(0, 8, H.x, H.y, H.z, K.x, K.y, K.z, 0.084 * lw + 0.012, 0.058 * lw + 0.012); n++;   // coxa
+        if (k.visible) { (caps[n] || (caps[n] = [0, 0, 0, 0, 0, 0, 0, 0])).splice(0, 8, K.x, K.y, K.z, F.x, F.y, F.z, 0.058 * lw + 0.012, 0.04 * lw + 0.01); n++; }   // canela
+      }
+      const inside = (x, y, z) => {                                       // dentro de alguma perna?
+        for (let c = 0; c < n; c++) {
+          const q = caps[c], ax = q[3] - q[0], ay = q[4] - q[1], az = q[5] - q[2], L2 = ax * ax + ay * ay + az * az || 1e-6;
+          let u = ((x - q[0]) * ax + (y - q[1]) * ay + (z - q[2]) * az) / L2; u = u < 0 ? 0 : u > 1 ? 1 : u;
+          const dx = x - q[0] - ax * u, dy = y - q[1] - ay * u, dz = z - q[2] - az * u, r = q[6] + (q[7] - q[6]) * u;
+          if (dx * dx + dy * dy + dz * dz < r * r) return true;
+        }
+        return false;
+      };
+      let moved = false;
+      for (let i = 0; i < A.length; i += 3) {
+        const x = B[i], y = B[i + 1], z = B[i + 2];
+        let px = x, pz = z;
+        if (inside(x, y, z)) {
+          const d = Math.hypot(x, z * 1.3) || 1e-6, ux = x / d, uz = z * 1.3 / d;   // para fora, na direção do próprio pano
+          for (let s = 0.012; s < 0.6; s += 0.012) { px = x + ux * s; pz = z + uz * s; if (!inside(px, y, pz)) break; }
+          px += ux * 0.006; pz += uz * 0.006;
+        }
+        if (px !== A[i] || pz !== A[i + 2] || y !== A[i + 1]) { A[i] = px; A[i + 1] = y; A[i + 2] = pz; moved = true; }
+      }
+      if (moved) { P.needsUpdate = true; D.m.geometry.computeVertexNormals(); D.m.geometry.computeBoundingSphere(); }
     }
     destroy() {
       scene.remove(this.root, this.shadow);
