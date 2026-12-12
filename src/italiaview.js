@@ -394,7 +394,7 @@
       });
       // faixas no chão marcando as áreas de nascimento (cor de cada time)
       const TC = [0x2f7bd8, 0xf07b1f, 0x39b35a, 0xe8b82a, 0x9b59d0, 0xf08a24, 0x1fb5a8, 0xe85a9c];
-      B.zones.forEach((z, i) => {
+      B.zones.slice(0, 2).forEach((z, i) => {                          // só as áreas dos dois times
         const m = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.25, 40), new THREE.MeshBasicMaterial({ color: TC[i], transparent: true, opacity: 0.55, depthWrite: false }));
         m.rotation.x = -Math.PI / 2; m.position.set(z[0], 0.03, -z[1]); m.renderOrder = 1; worldPorto.add(m);
       });

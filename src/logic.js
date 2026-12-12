@@ -226,19 +226,32 @@ const Logic = (function () {
 
   // ---------- mapa do Porto (salas personalizadas, só jogador contra jogador) ----------
   // 48 x 48 m, simétrico pelo centro: cada lado tem as mesmas coberturas. 8 áreas de nascimento (S, N, O, L e cantos).
-  const PVP = (function () {
-    const A = 24, half = [
-      [-8, 6, 6.1, 2.5, 2.6, "container"], [9, 9.5, 2.5, 6.1, 2.6, "container"], [-15, 3.5, 2.5, 6.1, 2.6, "container"],
-      [5, 13.5, 4.4, 1.9, 1.5, "car"], [-3, 9, 1.4, 1.4, 1.2, "crate"], [12.5, 2, 2, 2, 1.6, "crate"], [-18, 11.5, 2, 2, 1.6, "crate"],
-      [-4.5, 16.5, 3, 0.9, 1, "sandbag"], [4.5, 16.5, 3, 0.9, 1, "sandbag"], [0, 3.4, 3, 0.9, 1, "sandbag"],
-      [7, 1, 0.8, 0.8, 1, "barrel"], [-11, 14.5, 0.8, 0.8, 1, "barrel"], [19.5, 7, 1.2, 2, 1.4, "dumpster"], [-6, 20, 1.3, 1.3, 3.2, "pillar"],
-      [15.5, 15.5, 2.5, 2.5, 1.2, "crate"], [-13, -3.5, 0.9, 3, 1, "sandbag"],
+  const PVP = (function () {                                          // sala personalizada: 72 x 72 m, espelhado esquerda/direita, times nos cantos de baixo
+    const A = 36, center = [                                         // no eixo do meio (não espelham)
+      [0, -27, 8, 18, 6, "building"],                 // bloco entre os dois spawns (encosta na parede de baixo)
+      [0, 6, 7, 7, 5, "building"],                    // prédio do meio
+      [0, -12.5, 2, 2, 1.6, "crate"], [0, 13.5, 3, 0.9, 1, "sandbag"], [0, 28, 6.1, 2.5, 2.6, "container"],
+      [0, -4, 0.8, 0.8, 1, "barrel"], [0, 33, 2, 2, 1.6, "crate"],
+    ], half = [                                                      // lado esquerdo (x < 0); o direito é o espelho
+                                        // lado esquerdo (x < 0); o direito é o espelho
+      // perto do spawn (-29,-29)
+      [-21.5, -28.5, 2.5, 6.1, 2.6, "container"], [-26, -20.5, 2, 2, 1.6, "crate"], [-31.5, -20, 1.4, 1.4, 1.2, "crate"],
+      [-16.5, -33, 3, 0.9, 1, "sandbag"], [-33, -24.5, 0.8, 0.8, 1, "barrel"],
+      // corredor de baixo até o meio
+      [-11, -31, 4.4, 1.9, 1.5, "car"], [-8.5, -23.5, 0.8, 0.8, 1, "barrel"], [-14.5, -21, 1.2, 2, 1.4, "dumpster"], [-7, -17, 3, 0.9, 1, "sandbag"],
+      // meio-esquerda
+      [-25, -9, 8, 6, 5, "building"], [-12.5, -11.5, 6.1, 2.5, 2.6, "container"], [-6.5, -5, 3, 0.9, 1, "sandbag"],
+      [-31.5, 1.5, 0.9, 3, 1, "sandbag"], [-16.5, -3.5, 2, 2, 1.6, "crate"], [-8.5, 1.5, 1.4, 1.4, 1.2, "crate"], [-19.5, 3, 1.3, 1.3, 3.2, "pillar"],
+      [-32, -13, 2.5, 6.1, 2.6, "container"], [-12, 8, 4.4, 1.9, 1.5, "car"],
+      // cima-esquerda
+      [-24.5, 13, 2.5, 6.1, 2.6, "container"], [-13.5, 17.5, 6.1, 2.5, 2.6, "container"], [-27.5, 27, 9, 7, 6, "building"],
+      [-14.5, 28.5, 1.9, 4.4, 1.5, "car"], [-6.5, 12.5, 2, 2, 1.6, "crate"], [-20, 22.5, 1.4, 1.4, 1.2, "crate"], [-33, 15, 2, 2, 1.6, "crate"],
+      [-7, 23, 3, 0.9, 1, "sandbag"], [-18, 7.5, 0.9, 3, 1, "sandbag"], [-26, 4.5, 0.8, 0.8, 1, "barrel"], [-5, 31, 0.8, 0.8, 1, "barrel"],
+      [-32.5, 33, 1.2, 2, 1.4, "dumpster"], [-10, 3.5, 1.3, 1.3, 3.2, "pillar"], [-30, 7.5, 2, 2, 1.6, "crate"],
     ];
-    const obst = [[0, 0, 1.3, 1.3, 3.2, "pillar"]];
-    for (const o of half) { obst.push(o); obst.push([-o[0], -o[1], o[2], o[3], o[4], o[5]]); }
-    const lamps = [[-12, -12], [12, 12], [-12, 12], [12, -12], [0, -21.5], [0, 21.5]].map((q) => [q[0], q[1], 0.3, 0.3, 4.2, "lamp"]);
-    // áreas de nascimento (x, y) — 2 times: S e N; 4 times: + O e L; até 8: + cantos
-    const zones = [[0, -20.5], [0, 20.5], [-20.5, 0], [20.5, 0], [-18.5, -18.5], [18.5, 18.5], [-18.5, 18.5], [18.5, -18.5]];
+    const obst = center.slice(); for (const o of half) { obst.push(o); obst.push([-o[0], o[1], o[2], o[3], o[4], o[5]]); }
+    const lamps = [[-18, -18], [18, -18], [-18, 20], [18, 20], [-6, -26], [6, -26], [0, 20], [-33, -5], [33, -5]].map((q) => [q[0], q[1], 0.3, 0.3, 4.2, "lamp"]);
+    const zones = [[-29, -29], [29, -29], [-29, 33], [29, 33], [-9, 34], [-34, 22], [34, 22], [0, -16]];   // 0 e 1: nascimento dos times (cantos de baixo); o resto: onde os gigantes podem nascer
     return { A, obst, lamps, zones, boxes: mkBoxes(A, obst, lamps) };
   })();
 
@@ -2440,6 +2453,7 @@ const Logic = (function () {
   // =====================================================================================================
   const GP = Game.prototype;
   GP.pvpStart = function (cfg, teams) {
+    setMap("porto");                                                // o mapa tem de estar valendo antes de calcular os nascimentos (antes nascia preso nos limites do mapa anterior)
     this.gm = "pvp"; this.zombies = []; this.pickups = []; this.toSpawn = 0; this.wave = 0; this.between = false; this.bannerT = 0; this.banner = ""; this.bannerSub = "";
     const need = Math.max(1, Math.min(9, cfg.rounds | 0 || 4)), n = 40;   // vence quem fizer "need" rodadas primeiro (empate não conta; 40 é só uma trava de segurança)
     this.pv = { ph: "prep", t: 5, r: 0, n, need, sc: {}, w: "", m: "", hp: cfg.hp || 100, ammo: cfg.ammo !== false, spd: cfg.spd || 1, rt: 180, mode: cfg.mode || "solo", k: {} };
