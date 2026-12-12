@@ -228,16 +228,17 @@
     const st = { ws: null, id: null, host: false, code: "", status: "off", msg: "", players: [], stamp: "0", gm: "coop", gmSel: "coop", bots: false, local: false, started: false, diff: "normal", starting: false, over: false, name: "",
       pvp: null, spec: false, me: null, teams: null };              // sala personalizada (PvP): configuração, se eu assisto, meu lugar e os times da partida
     const lobby = {};                       // anfitrião: id -> { name, info, full }
-    let acc = 0, sAcc = 0, sentZ = new Set(), sentP = new Set(), pingT = 0, game0 = null;
+    let seqTx = 0, acc = 0, sAcc = 0, sentZ = new Set(), sentP = new Set(), pingT = 0, game0 = null;
     const WORLD = /^(wave|giant|elite|kill|clear|wall|hit|rshot|ally_down|infected|claw|inf_end|zrespawn|boost$|tank_|sam_|wraith_|lum_|pkill|pv_|frag_)/;
     // ---------- ping e perda de pacotes: aparece embaixo do radar só quando a conexão está ruim (como no CS) ----------
     // A conexão do online nunca perde pacote de verdade (TCP): quando a internet falha, eles chegam atrasados e todos de uma vez.
     // "Perda" = pacotes que chegaram mais de 150 ms atrasados (já não servem) nos últimos 3 s; "sem sinal" = nada chegando.
     const NS = { rtt: 0, pgAt: 0, pgSent: 0, g: {}, peers: {}, badUntil: 0, key: "", el: null };
     function nsReset() { NS.rtt = 0; NS.pgSent = 0; NS.g = {}; NS.peers = {}; NS.badUntil = 0; NS.key = ""; }
-    function nsArrive(b, sent) {                                      // chegou um pacote que saiu do outro lado em "sent" (ms no relógio de lá)
+    function nsArrive(b, sent, q) {                                   // chegou um pacote que saiu do outro lado em "sent" (ms no relógio de lá); q = número de sequência
       if (!Number.isFinite(sent)) return;
       const now = performance.now(), off = now - sent;
+      if (Number.isFinite(q)) { if (b.q && q > b.q + 1) { const n = Math.min(20, q - b.q - 1); (b.rx || (b.rx = [])); for (let i = 0; i < n; i++) b.rx.push([now, 1]); } if (!b.q || q > b.q) b.q = q; }   // buraco na sequência = pacote perdido
       (b.offs || (b.offs = [])).push([now, off]); while (b.offs[0][0] < now - 2000) b.offs.shift();   // referência dos últimos 2 s (um ping que sobe e fica alto deixa de contar como perda)
       let base = Infinity; for (const o of b.offs) if (o[1] < base) base = o[1];
       (b.rx || (b.rx = [])).push([now, off - base > 150 ? 1 : 0]); while (b.rx[0][0] < now - 3000) b.rx.shift();
@@ -266,7 +267,13 @@
     function nsTick(g) {                                              // a cada quadro, durante a partida online
       const now = performance.now();
       if (now - NS.pgAt > 1000) { NS.pgAt = now;                      // ping: anfitrião mede até o servidor; convidado, até o anfitrião
-        if (st.host) { if (st.ws) { NS.pgSent = now; try { st.ws.send("ping"); } catch (e) {} } }
+        if (st.host) {
+          const dir = Object.keys(lobby).filter((id) => lobby[id].full && P2P[id] && P2P[id].ok);
+          if (dir.length) for (const id of dir) send({ t: "pg", c: Math.round(now) }, id);
+          else if (st.ws) { NS.pgSent = now; try { st.ws.send("ping"); } catch (e) {} }
+          const r = dir.map((id) => NS.peers[id] && NS.peers[id].rtt).filter((v) => v > 0);
+          if (r.length) NS.rtt = r.reduce((a, v) => a + v, 0) / r.length;    // ping médio até os convidados (quem joga com o anfitrião sente isso)
+        }
         else send({ t: "pg", c: Math.round(now) });
       }
       let loss = 0, stall = 0;
@@ -290,7 +297,74 @@
       try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("arena-zumbi:" + pw)); return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32); }
       catch (e) { let h = 5381; for (const c of "arena-zumbi:" + pw) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return "x" + h.toString(16); }
     }
-    function send(o, to) { if (!st.ws || st.ws.readyState !== 1) return; if (to) o.to = to; try { st.ws.send(JSON.stringify(o)); } catch (e) {} }
+    function wsSend(o, to) { if (!st.ws || st.ws.readyState !== 1) return; if (to) o.to = to; try { st.ws.send(JSON.stringify(o)); } catch (e) {} }
+    // ---------- conexão direta entre os jogadores (WebRTC) ----------
+    // O servidor da sala fica nos EUA (a Cloudflare não cria salas na América do Sul): passando por ele, cada mensagem
+    // entre dois jogadores no Brasil cruza o continente duas vezes (~300 ms de ida e volta). O servidor agora só apresenta
+    // os dois (troca de "rtc") e, quando a ligação direta abre, tudo vai direto de um aparelho para o outro.
+    // Se a ligação direta não abrir (alguns 4G e redes de empresa bloqueiam), o jogo continua pelo servidor como antes.
+    const RTC_ICE = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+    const P2P = {};                                                      // id do outro lado -> { pc, u (rápido, sem reenvio), r (garantido), ok }
+    const FAST = { s: 1, snap: 1, pg: 1, po: 1 };                          // posição, estado do mundo e ping: se perder, o próximo substitui
+    const rtcOK = () => typeof RTCPeerConnection !== "undefined" && !window.AZ_NOP2P;
+    function p2pClose(id) { const P = P2P[id]; if (!P) return; delete P2P[id]; clearTimeout(P.timer); try { P.pc.close(); } catch (e) {} }
+    function p2pCloseAll() { for (const id in P2P) p2pClose(id); }
+    const sdp = (d) => ({ type: d.type, sdp: d.sdp });
+    function p2pNew(id, initiator) {
+      p2pClose(id);
+      let pc; try { pc = new RTCPeerConnection({ iceServers: RTC_ICE }); } catch (e) { return null; }
+      const P = (P2P[id] = { pc, u: null, r: null, ok: false, q: [] });
+      const to = st.host ? id : null;
+      const upd = () => { const was = P.ok; P.ok = P2P[id] === P && !!(P.u && P.r && P.u.readyState === "open" && P.r.readyState === "open"); if (P.ok && !was) clearTimeout(P.timer); };
+      const bind = (ch) => { if (ch.label === "u") P.u = ch; else P.r = ch; ch.onopen = upd; ch.onclose = upd; ch.onerror = upd; ch.onmessage = (ev) => p2pRx(id, ev.data); };
+      pc.onicecandidate = (e) => { if (e.candidate) wsSend({ t: "rtc", k: "ice", d: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }, to); };
+      pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" || pc.connectionState === "closed") { P.ok = false; if (P2P[id] === P) p2pClose(id); } };
+      if (initiator) {
+        bind(pc.createDataChannel("u", { ordered: true, maxRetransmits: 0 }));
+        bind(pc.createDataChannel("r", { ordered: true }));
+        pc.createOffer().then((o) => pc.setLocalDescription(o)).then(() => wsSend({ t: "rtc", k: "offer", d: sdp(pc.localDescription) }, to)).catch(() => p2pClose(id));
+      } else pc.ondatachannel = (e) => bind(e.channel);
+      P.timer = setTimeout(() => { if (!P.ok && P2P[id] === P) p2pClose(id); }, 12000);   // não abriu: segue pelo servidor
+      return P;
+    }
+    function p2pRemote(P, d) { return P.pc.setRemoteDescription(d).then(() => { for (const c of P.q) P.pc.addIceCandidate(c).catch(() => {}); P.q.length = 0; }); }
+    function onRtc(m) {
+      if (!rtcOK()) return;
+      const id = st.host ? m.from : "p1"; if (!id) return;
+      let P = P2P[id];
+      if (m.k === "offer" && !st.host) {
+        P = p2pNew(id, false); if (!P) return;
+        p2pRemote(P, m.d).then(() => P.pc.createAnswer()).then((a) => P.pc.setLocalDescription(a)).then(() => wsSend({ t: "rtc", k: "answer", d: sdp(P.pc.localDescription) })).catch(() => p2pClose(id));
+      } else if (m.k === "answer" && st.host && P) p2pRemote(P, m.d).catch(() => p2pClose(id));
+      else if (m.k === "ice" && P && m.d) { if (P.pc.remoteDescription) P.pc.addIceCandidate(m.d).catch(() => {}); else P.q.push(m.d); }
+    }
+    const SERVER_ONLY = { welcome: 1, error: 1, closed: 1, join: 1, leave: 1, rtc: 1 };
+    function p2pRx(id, data) {
+      if (typeof data !== "string" || data.length > 262144) return;
+      let m; try { m = JSON.parse(data); } catch (e) { return; }
+      if (!m || typeof m !== "object" || SERVER_ONLY[m.t]) return;           // essas só valem vindas do servidor
+      if (st.host) { m.from = id; delete m.to; }                              // quem mandou é quem está do outro lado da ligação (não dá para fingir ser outro)
+      onMsg(m);
+    }
+    function dcSendStr(id, t, str) {                                          // true = foi pela conexão direta
+      const P = P2P[id]; if (!P || !P.ok) return false;
+      const ch = FAST[t] && str.length < 16000 ? P.u : P.r;
+      try {
+        if (ch === P.u && ch.bufferedAmount > 65536) return true;              // rede engasgada: esse pacote rápido já ficaria velho, o próximo vai
+        if (ch === P.r && ch.bufferedAmount > 4194304) return false;
+        ch.send(str); return true;
+      } catch (e) { return false; }
+    }
+    function send(o, to) {
+      if (st.host) {
+        if (to) { if (!dcSendStr(to, o.t, JSON.stringify(o))) wsSend(o, to); return; }
+        const ids = Object.keys(lobby);                                     // para todos: direto só se todos estão ligados direto
+        if (ids.length && ids.every((id) => P2P[id] && P2P[id].ok)) { const str = JSON.stringify(o); if (ids.every((id) => dcSendStr(id, o.t, str))) return; }
+        wsSend(o); return;
+      }
+      if (!dcSendStr("p1", o.t, JSON.stringify(o))) wsSend(o);
+    }
+    const p2pState = () => { const ids = st.host ? Object.keys(lobby) : ["p1"]; const n = ids.filter((id) => P2P[id] && P2P[id].ok).length; return { direct: n, total: ids.length }; };
     const connected = () => !!(st.ws || st.local) && st.status === "on";
     function nameOf(id) { const p = st.players.find((q) => q.id === id); return p ? p.name : id === "p1" ? "Anfitrião" : "Jogador"; }
     // ---------- sala personalizada: times e lugares ----------
@@ -375,7 +449,7 @@
       ws.onerror = () => {};
     }
     function leave(silent) {
-      nsReset(); if (NS.el) NS.el.hidden = true;
+      p2pCloseAll(); nsReset(); if (NS.el) NS.el.hidden = true;
       if (st.host && st.gm === "pvp") st.gm = "coop";
       st.pvp = st.host ? st.pvp : null; st.me = null; st.spec = false; st.teams = null;
       const ws = st.ws; st.ws = null; st.local = false; st.status = "off"; st.started = false; st.players = []; st.over = false; for (const k in lobby) delete lobby[k];
@@ -397,15 +471,17 @@
         case "hello": if (!st.host) break; lobby[m.from] = Object.assign(lobby[m.from] || {}, { name: String(m.name || "Jogador").slice(0, 14) });
           if (st.gm === "pvp") { if (st.started) { lobby[m.from].spec = true; lobby[m.from].team = 0; } else pvPlace(m.from, null); }   // partida rolando: entra assistindo
           hostLobby();
+          if (rtcOK() && (!P2P[m.from] || !P2P[m.from].ok)) p2pNew(m.from, true);   // tenta a ligação direta com quem acabou de entrar
           if (st.started) send(startMsg(m.from), m.from); break;
         case "pslot": if (!st.host || st.gm !== "pvp" || st.started || !lobby[m.from]) break; pvPlace(m.from, m.spec ? "spec" : { team: m.team | 0, slot: m.slot | 0 }); hostLobby(); break;
         case "info": if (!st.host || !lobby[m.from]) break; lobby[m.from].info = m.info; lobby[m.from].full = true; if (game && game.coop) hostAddRemote(m.from); break;
-        case "leave": if (!st.host) break; delete lobby[m.id]; if (game && game.coop) game.removeRemote(m.id); hostLobby();
+        case "leave": if (!st.host) break; p2pClose(m.id); delete lobby[m.id]; if (game && game.coop) game.removeRemote(m.id); hostLobby();
           if (game && game.coop) feedLine("JOGADOR SAIU", false, "dim"); break;
         case "gone": if (st.host) { if (lobby[m.from]) lobby[m.from].full = false; if (game && game.coop) game.removeRemote(m.from); } break;
-        case "s": if (st.host && game && game.coop) { game.setRemote(m.from, m); nsArrive(NS.peers[m.from] || (NS.peers[m.from] = {}), Number(m.c)); } break;
-        case "pg": if (st.host) send({ t: "po", c: m.c }, m.from); break;          // ping do convidado: devolve na hora
-        case "po": if (!st.host) nsPing(performance.now() - Number(m.c)); break;
+        case "s": if (st.host && game && game.coop) { game.setRemote(m.from, m); nsArrive(NS.peers[m.from] || (NS.peers[m.from] = {}), Number(m.c), Number(m.nq)); } break;
+        case "rtc": onRtc(m); break;
+        case "pg": if (st.host) send({ t: "po", c: m.c }, m.from); else send({ t: "po", c: m.c }); break;   // ping do outro lado: devolve na hora
+        case "po": if (!st.host) nsPing(performance.now() - Number(m.c)); else if (m.from) { const b = NS.peers[m.from] || (NS.peers[m.from] = {}), ms = performance.now() - Number(m.c); if (ms >= 0 && ms < 10000) b.rtt = b.rtt ? b.rtt * 0.5 + ms * 0.5 : ms; } break;
         case "shot": if (st.host && game && game.coop) game.remoteShot(m.from, m); break;
         case "melee": if (st.host && game && game.coop) game.remoteMelee(m.from); break;
         case "rev": if (st.host && game && game.coop) game.reviveRemote(m.from, m.x, m.y); break;
@@ -419,7 +495,7 @@
           if (m.pvp) { st.pvp = m.pvp; st.teams = m.teams || {}; st.spec = !st.teams[st.id]; }
           if (state === "menu" || state === "dead") { st.starting = true; try { startGame(); } finally { st.starting = false; } }
           renderLobby(); break;
-        case "snap": if (game && game.coop && game.coop.role === "guest") { game.applySnapshot(m, 0); nsArrive(NS.g, Number(m.ns)); } break;
+        case "snap": if (game && game.coop && game.coop.role === "guest") { if (Number.isFinite(m.nq) && NS.g.q && m.nq < NS.g.q) break; game.applySnapshot(m, 0); nsArrive(NS.g, Number(m.ns), Number(m.nq)); } break;
         case "ev": if (game && game.coop && game.coop.role === "guest") for (const e of m.e) game.events.push(e); break;
         case "fx": if (game && game.coop && game.coop.role === "guest") for (const e of m.e) game.applyFx(e); break;
         case "over": st.over = true; break;
@@ -482,7 +558,7 @@
       if (g.shotQ && g.shotQ.length) { for (const s of g.shotQ) send({ t: "shot", s: s.s, o: s.o, d: s.d, vt: s.vt }); g.shotQ.length = 0; }
       for (const e of g.events) if (e[0] === "melee_swing") send({ t: "melee" });
       if (g.revPending) { send({ t: "rev", x: g.revPending[0], y: g.revPending[1] }); g.revPending = null; }
-      acc += dt; if (acc >= 0.05) { acc = 0; send({ t: "s", c: Math.round(performance.now()), x: +g.px.toFixed(2), y: +g.py.toFixed(2), z: +(g.gz || 0).toFixed(2), yaw: +g.yaw.toFixed(3), pitch: +g.pitch.toFixed(3), cr: g.crouchT > 0.5 ? 1 : 0, w: g.w().cfg.id }); }
+      acc += dt; if (acc >= 0.05) { acc = 0; send({ t: "s", c: Math.round(performance.now()), nq: ++seqTx, x: +g.px.toFixed(2), y: +g.py.toFixed(2), z: +(g.gz || 0).toFixed(2), yaw: +g.yaw.toFixed(3), pitch: +g.pitch.toFixed(3), cr: g.crouchT > 0.5 ? 1 : 0, w: g.w().cfg.id }); }
     }
     function hostRelay(g, dt) {
       const ids = Object.keys(lobby).filter((id) => lobby[id].full);
@@ -511,7 +587,7 @@
       for (const p of g.pickups) if (!sentP.has(p.id)) { sentP.add(p.id); np.push(g.staticPickup(p)); }
       if (sentZ.size > 400) { const live = new Set(g.zombies.map((q) => q.id)); sentZ = new Set([...sentZ].filter((i) => live.has(i))); }
       if (sentP.size > 400) { const live = new Set(g.pickups.map((q) => q.id)); sentP = new Set([...sentP].filter((i) => live.has(i))); }
-      const snap = g.makeSnapshot(nz, np); snap.t = "snap"; snap.ns = Math.round(performance.now());   // ns: hora da saída (para medir atraso); "w" já é a onda
+      const snap = g.makeSnapshot(nz, np); snap.t = "snap"; snap.ns = Math.round(performance.now()); snap.nq = ++seqTx;   // ns: hora da saída (para medir atraso); "w" já é a onda
       // itens pessoais (Infecção): cada jogador só recebe os seus
       const own = g.pickups.map((k) => k.own || ""), pessoal = own.some((o) => o);
       const VM = g.gm === "pvp" ? g.pvVisMap() : null;                  // anti-wallhack: cada convidado só recebe os inimigos que enxerga
@@ -523,10 +599,10 @@
       const fullIds = ids.filter((id) => lobby[id].needFull), rest = ids.filter((id) => !lobby[id].needFull);
       if (rest.length) {
         const s0 = pessoal || VM ? "" : JSON.stringify(snap);
-        for (const id of rest) { const s = s0 || JSON.stringify(forId(snap, id)); try { st.ws.send(JSON.stringify({ t: "snap", to: id }).slice(0, -1) + "," + s.slice(1)); } catch (e) {} }
+        for (const id of rest) { const s = s0 || JSON.stringify(forId(snap, id)); if (!dcSendStr(id, "snap", s)) try { st.ws.send(JSON.stringify({ t: "snap", to: id }).slice(0, -1) + "," + s.slice(1)); } catch (e) {} }
       }
       for (const id of fullIds) {
-        const full = g.makeSnapshot(g.zombies.map((q) => g.staticZombie(q)), g.pickups.map((p) => g.staticPickup(p))); full.t = "snap"; full.ns = Math.round(performance.now()); send(forId(full, id), id); lobby[id].needFull = false;
+        const full = g.makeSnapshot(g.zombies.map((q) => g.staticZombie(q)), g.pickups.map((p) => g.staticPickup(p))); full.t = "snap"; full.ns = Math.round(performance.now()); full.nq = seqTx; send(forId(full, id), id); lobby[id].needFull = false;
       }
     }
     let clawCd = 0;
@@ -624,6 +700,6 @@
     function pvpSpec() { if (st.started) return; if (st.host) { pvPlace("p1", "spec"); hostLobby(); } else send({ t: "pslot", spec: 1 }); }
     function pvpConfig(cfg) { if (!st.host || st.started) return; const pw = st.pvp.pw; st.pvp = Object.assign(st.pvp, cfg, { pw }); pvReseat(); hostLobby(); }
     function pvpCanStart() { const t = new Set(pvSeats().map((q) => q.team)); return t.size >= 2; }
-    return { st, active, ended, attach, afterUpdate, hostStartBroadcast, sendInfo, hud, onToMenu, bindUI, nameOf, slotOf, shirtOf, claw, throwPot, connected, leave, isHost: () => st.host, inRoom: () => connected(), toast: (m) => setMsg(m, "err"), lobby,
+    return { st, active, ended, attach, afterUpdate, hostStartBroadcast, sendInfo, hud, onToMenu, bindUI, p2pState, netStat: () => Object.assign({ rtt: Math.round(NS.rtt) }, p2pState()), nameOf, slotOf, shirtOf, claw, throwPot, connected, leave, isHost: () => st.host, inRoom: () => connected(), toast: (m) => setMsg(m, "err"), lobby,
       pvpCreate, pvpSeat, pvpSpec, pvpConfig, pvpCanStart, pvTeams, teamColor: (t) => colorHex(TEAMC[((Number(t) || 1) - 1) % 8]), setMsg };
   })();

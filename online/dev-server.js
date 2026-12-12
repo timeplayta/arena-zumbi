@@ -67,12 +67,20 @@ server.on("upgrade", (req, sock) => {
       if (op === 8) { drop(); return closeC(c); }
       if (op === 9) { sock.write(Buffer.concat([Buffer.from([0x8a, p.length]), p])); continue; }
       if (op !== 1 || !c.info) continue;
-      const s = p.toString("utf8"); if (s === "ping") { send(c, "pong"); continue; }
-      let o; try { o = JSON.parse(s); } catch (e) { continue; } if (!o || typeof o !== "object") continue;
+      const s = p.toString("utf8");
+      const LAG = Number(process.env.AZ_RELAY_LAG) || 0;           // só para testes: imita a sala longe dos jogadores (ms de ida e volta até o servidor)
+      if (LAG) { setTimeout(() => relay(c, s), LAG); continue; }
+      relay(c, s);
+    }
+  });
+  function relay(c, s) {
+    {
+      if (s === "ping") { send(c, "pong"); return; }
+      let o; try { o = JSON.parse(s); } catch (e) { return; } if (!o || typeof o !== "object") return;
       if (c.info.host) { const to = o.to; delete o.to; const out = JSON.stringify(o); for (const q of room) if (!q.info.host && (!to || q.info.id === to)) send(q, out); }
       else { o.from = c.info.id; delete o.to; const h = [...room].find((q) => q.info.host); if (h) send(h, o); }
     }
-  });
+  }
   sock.on("close", drop); sock.on("error", drop);
 });
 server.listen(PORT, () => console.log("Arena Zumbi (dev) em http://localhost:" + PORT + "  pasta: " + DIR));
