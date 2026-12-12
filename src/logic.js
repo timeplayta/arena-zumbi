@@ -226,32 +226,30 @@ const Logic = (function () {
 
   // ---------- mapa do Porto (salas personalizadas, só jogador contra jogador) ----------
   // 48 x 48 m, simétrico pelo centro: cada lado tem as mesmas coberturas. 8 áreas de nascimento (S, N, O, L e cantos).
-  const PVP = (function () {                                          // sala personalizada: 72 x 72 m, espelhado esquerda/direita, times nos cantos de baixo
-    const A = 36, center = [                                         // no eixo do meio (não espelham)
-      [0, -27, 8, 18, 6, "building"],                 // bloco entre os dois spawns (encosta na parede de baixo)
-      [0, 6, 7, 7, 5, "building"],                    // prédio do meio
-      [0, -12.5, 2, 2, 1.6, "crate"], [0, 13.5, 3, 0.9, 1, "sandbag"], [0, 28, 6.1, 2.5, 2.6, "container"],
-      [0, -4, 0.8, 0.8, 1, "barrel"], [0, 33, 2, 2, 1.6, "crate"],
-    ], half = [                                                      // lado esquerdo (x < 0); o direito é o espelho
-                                        // lado esquerdo (x < 0); o direito é o espelho
-      // perto do spawn (-29,-29)
-      [-21.5, -28.5, 2.5, 6.1, 2.6, "container"], [-26, -20.5, 2, 2, 1.6, "crate"], [-31.5, -20, 1.4, 1.4, 1.2, "crate"],
-      [-16.5, -33, 3, 0.9, 1, "sandbag"], [-33, -24.5, 0.8, 0.8, 1, "barrel"],
-      // corredor de baixo até o meio
-      [-11, -31, 4.4, 1.9, 1.5, "car"], [-8.5, -23.5, 0.8, 0.8, 1, "barrel"], [-14.5, -21, 1.2, 2, 1.4, "dumpster"], [-7, -17, 3, 0.9, 1, "sandbag"],
+  const PVP = (function () {                                          // sala personalizada: 72 x 72 m, simétrico girando meia volta (time 1 em cima à esquerda, time 2 embaixo à direita)
+    const A = 36, center = [                                         // no centro
+      [0, 0, 7, 7, 5, "building"],                    // prédio do meio: corta a visão na diagonal entre os spawns
+      [0, 28, 6.1, 2.5, 2.6, "container"], [0, -28, 6.1, 2.5, 2.6, "container"],
+      [0, 15, 2, 2, 1.6, "crate"], [0, -15, 2, 2, 1.6, "crate"],
+    ], half = [                                                      // lado esquerdo (x < 0); o outro lado é o mesmo girado meia volta
+      // perto do spawn do time 1 (-29, 29), canto superior esquerdo
+      [-21.5, 28.5, 2.5, 6.1, 2.6, "container"], [-26, 20.5, 2, 2, 1.6, "crate"], [-31.5, 20, 1.4, 1.4, 1.2, "crate"],
+      [-16.5, 33, 3, 0.9, 1, "sandbag"], [-33, 24.5, 0.8, 0.8, 1, "barrel"],
+      // corredor de cima até o meio
+      [-11, 31, 4.4, 1.9, 1.5, "car"], [-8.5, 23.5, 0.8, 0.8, 1, "barrel"], [-14.5, 21, 1.2, 2, 1.4, "dumpster"], [-7, 17, 3, 0.9, 1, "sandbag"],
       // meio-esquerda
-      [-25, -9, 8, 6, 5, "building"], [-12.5, -11.5, 6.1, 2.5, 2.6, "container"], [-6.5, -5, 3, 0.9, 1, "sandbag"],
-      [-31.5, 1.5, 0.9, 3, 1, "sandbag"], [-16.5, -3.5, 2, 2, 1.6, "crate"], [-8.5, 1.5, 1.4, 1.4, 1.2, "crate"], [-19.5, 3, 1.3, 1.3, 3.2, "pillar"],
-      [-32, -13, 2.5, 6.1, 2.6, "container"], [-12, 8, 4.4, 1.9, 1.5, "car"],
-      // cima-esquerda
-      [-24.5, 13, 2.5, 6.1, 2.6, "container"], [-13.5, 17.5, 6.1, 2.5, 2.6, "container"], [-27.5, 27, 9, 7, 6, "building"],
-      [-14.5, 28.5, 1.9, 4.4, 1.5, "car"], [-6.5, 12.5, 2, 2, 1.6, "crate"], [-20, 22.5, 1.4, 1.4, 1.2, "crate"], [-33, 15, 2, 2, 1.6, "crate"],
-      [-7, 23, 3, 0.9, 1, "sandbag"], [-18, 7.5, 0.9, 3, 1, "sandbag"], [-26, 4.5, 0.8, 0.8, 1, "barrel"], [-5, 31, 0.8, 0.8, 1, "barrel"],
-      [-32.5, 33, 1.2, 2, 1.4, "dumpster"], [-10, 3.5, 1.3, 1.3, 3.2, "pillar"], [-30, 7.5, 2, 2, 1.6, "crate"],
+      [-25, 9, 8, 6, 5, "building"], [-12.5, 11.5, 6.1, 2.5, 2.6, "container"], [-6.5, 5, 3, 0.9, 1, "sandbag"],
+      [-31.5, -1.5, 0.9, 3, 1, "sandbag"], [-16.5, 3.5, 2, 2, 1.6, "crate"], [-8.5, -1.5, 1.4, 1.4, 1.2, "crate"], [-19.5, -3, 1.3, 1.3, 3.2, "pillar"],
+      [-32, 13, 2.5, 6.1, 2.6, "container"], [-12, -8, 4.4, 1.9, 1.5, "car"],
+      // baixo-esquerda (canto neutro)
+      [-24.5, -13, 2.5, 6.1, 2.6, "container"], [-13.5, -17.5, 6.1, 2.5, 2.6, "container"], [-27.5, -27, 9, 7, 6, "building"],
+      [-14.5, -28.5, 1.9, 4.4, 1.5, "car"], [-6.5, -12.5, 2, 2, 1.6, "crate"], [-20, -22.5, 1.4, 1.4, 1.2, "crate"], [-33, -15, 2, 2, 1.6, "crate"],
+      [-7, -23, 3, 0.9, 1, "sandbag"], [-18, -7.5, 0.9, 3, 1, "sandbag"], [-26, -4.5, 0.8, 0.8, 1, "barrel"], [-5, -31, 0.8, 0.8, 1, "barrel"],
+      [-32.5, -33, 1.2, 2, 1.4, "dumpster"], [-10, -3.5, 1.3, 1.3, 3.2, "pillar"], [-30, -7.5, 2, 2, 1.6, "crate"],
     ];
-    const obst = center.slice(); for (const o of half) { obst.push(o); obst.push([-o[0], o[1], o[2], o[3], o[4], o[5]]); }
-    const lamps = [[-18, -18], [18, -18], [-18, 20], [18, 20], [-6, -26], [6, -26], [0, 20], [-33, -5], [33, -5]].map((q) => [q[0], q[1], 0.3, 0.3, 4.2, "lamp"]);
-    const zones = [[-29, -29], [29, -29], [-29, 33], [29, 33], [-9, 34], [-34, 22], [34, 22], [0, -16]];   // 0 e 1: nascimento dos times (cantos de baixo); o resto: onde os gigantes podem nascer
+    const obst = center.slice(); for (const o of half) { obst.push(o); obst.push([-o[0], -o[1], o[2], o[3], o[4], o[5]]); }   // (x, y) -> (-x, -y): os dois times têm o mesmo mapa
+    const lamps = [[-18, 18], [18, -18], [-18, -20], [18, 20], [-6, 26], [6, -26], [-33, 5], [33, -5]].map((q) => [q[0], q[1], 0.3, 0.3, 4.2, "lamp"]);
+    const zones = [[-29, 29], [29, -29], [-29, -33], [29, 33], [-23, -21], [23, 21], [-16, -33], [16, 33]];   // 0: time 1 (canto superior esquerdo), 1: time 2 (canto inferior direito); o resto: onde os gigantes podem nascer
     return { A, obst, lamps, zones, boxes: mkBoxes(A, obst, lamps) };
   })();
 
