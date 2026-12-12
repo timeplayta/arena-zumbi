@@ -196,7 +196,7 @@
     const K_HOLD = [0.14, -0.125, -0.34, 0.6, -1.0, 0.35];
     const K_PIN = [0.11, -0.11, -0.35, 0.7, -1.2, 0.3];
     const K_THROW = [[0, K_PIN], [0.15, [0.2, -0.07, -0.31, 0.95, -1.1, 0.35]], [0.28, [0.04, -0.04, -0.64, -0.8, -0.9, 0.1]], [THROW, [-0.02, -0.55, -0.5, -1.4, -0.8, 0.0]]];
-    const LROT = [0.45, -0.7, 0.3]; let GROT = Math.PI;
+    const LROT = [0.6, 0.3, -1.2]; let GROT = Math.PI;      // LROT: mão esquerda virada para a direita, de frente para a granada
     const sm = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
     const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
     function keys(K, tt) {
@@ -304,7 +304,7 @@
         rh.updateMatrix(); hold.updateMatrix(); models[kind].g.updateMatrix();
         _v.copy(ringHome.p).applyMatrix4(models[kind].g.matrix).applyMatrix4(hold.matrix).applyMatrix4(rh.matrix);
         const R = [_v.x - 0.012, _v.y + 0.002, _v.z + 0.006].concat(LROT);
-        const S0 = [-0.1, -0.48, -0.3, 0.9, -0.5, 0.3], S2 = [R[0] - 0.2, R[1] - 0.09, R[2] + 0.05, 0.5, -0.95, 0.55];
+        const S0 = [-0.12, -0.46, -0.3, 0.9, 0.2, -1.0], S2 = [R[0] - 0.2, R[1] - 0.09, R[2] + 0.05, 0.5, 0.15, -1.1];
         if (t < GRAB) L = mix(S0, R, sm(t / GRAB));
         else L = mix(R, S2, sm((t - GRAB - 0.04) / (PIN - GRAB - 0.04)));
         lgrip = t < GRAB - 0.03 ? -0.25 : 0.45;
