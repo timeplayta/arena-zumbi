@@ -182,7 +182,7 @@
   torch.target.position.set(0, 0, -6);
   torch.shadow.mapSize.set(1024, 1024); torch.shadow.camera.near = 0.3; torch.shadow.camera.far = 40; torch.shadow.bias = -0.0006;
   camera.add(torch, torch.target);
-  let torchOn = true;
+  let torchOn = true, towerLook = false;                       // towerLook: modo Prédio ativo (lanterna com sombra, facho e luz rebatida)
 
   // ---------------- clima ----------------
   let env = ENVS.night, flash = 0, lightT = 8, thunderIn = -1;
@@ -238,7 +238,7 @@
     const q = QUALITY[S.quality] || QUALITY.med;
     const pr = IS_TOUCH ? Math.max(q.pr, 1.75) : q.pr;                       // celular: telas 2x-3x ficavam borradas com 1x
     renderer.setPixelRatio(Math.max(0.4, Math.min(window.devicePixelRatio || 1, pr) * clamp(S.res, 40, 100) / 100 * AutoRes.k));
-    const ts = S.shadows !== "off", ms = S.shadows === "full";
+    const ts = S.shadows !== "off" || (towerLook && S.quality !== "low"), ms = S.shadows === "full" && !towerLook;          // Prédio: a lanterna faz sombra (é o que dá o medo), menos na qualidade baixa
     if (torch.castShadow !== ts || moon.castShadow !== ms) {
       torch.castShadow = ts; moon.castShadow = ms;
       moon.shadow.camera.updateProjectionMatrix();

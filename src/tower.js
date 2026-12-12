@@ -70,7 +70,7 @@
       const heli = { x: ex, y: ey, yaw: Math.atan2(hx - ex, hy - ey) };       // o nariz aponta para quem chega
       return { A, level, floor, top: true, roof: true, regs, doors, walls, parapet, arrive, up: null, elev: null, exit, heli, lockers, items, zombies, furn, dist: [0, 0], ai: AI[LV.ai], TYPES: Object.assign({}, TYPES_ALL, { acesso: "Saída da escada" }) };
     }
-    const TYPES_ALL = { escritorio: "Escritório", reuniao: "Reunião", copa: "Copa", banheiro: "Banheiro", deposito: "Depósito", estar: "Sala de estar", servidores: "Servidores", arquivo: "Arquivo", corredor: "Corredor", terraco: "Terraço" };
+    const TYPES_ALL = { enfermaria: "Enfermaria", escritorio: "Escritório", reuniao: "Reunião", copa: "Copa", banheiro: "Banheiro", deposito: "Depósito", estar: "Sala de estar", servidores: "Servidores", arquivo: "Arquivo", corredor: "Corredor", terraco: "Terraço" };
     const memo = new Map();
     function plan(level, floor) { const k = level * 100 + floor; if (!memo.has(k)) memo.set(k, build(level, floor)); return memo.get(k); }
     // salas e corredores por divisão binária (BSP); só usa r() aqui, então dá para prever o andar de cima
@@ -210,7 +210,7 @@
         }
       };
       const corners = (g, k, sz, h) => { for (const [x, y] of [[g.x0 + sz / 2 + 0.2, g.y0 + sz / 2 + 0.2], [g.x1 - sz / 2 - 0.2, g.y0 + sz / 2 + 0.2], [g.x0 + sz / 2 + 0.2, g.y1 - sz / 2 - 0.2], [g.x1 - sz / 2 - 0.2, g.y1 - sz / 2 - 0.2]]) if (r() < 0.6) put(g, k, x, y, sz, sz, h); };
-      const TYPES = { escritorio: "Escritório", reuniao: "Reunião", copa: "Copa", banheiro: "Banheiro", deposito: "Depósito", estar: "Sala de estar", servidores: "Servidores", arquivo: "Arquivo", corredor: "Corredor", terraco: "Terraço" };
+      const TYPES = { enfermaria: "Enfermaria", escritorio: "Escritório", reuniao: "Reunião", copa: "Copa", banheiro: "Banheiro", deposito: "Depósito", estar: "Sala de estar", servidores: "Servidores", arquivo: "Arquivo", corredor: "Corredor", terraco: "Terraço" };
       for (const g of regs) {
         const W = g.x1 - g.x0, H = g.y1 - g.y0, mn = Math.min(W, H), ar = g.area, horiz = W >= H;
         if (g.kind === "hall") {
@@ -218,7 +218,8 @@
           const len = Math.max(W, H);
           for (let u = -len / 2 + 6; u < len / 2 - 4; u += uni(7, 12)) {
             const kk = r(), cx = horiz ? g.cx + u : (r() < 0.5 ? g.x0 + 0.45 : g.x1 - 0.45), cy = horiz ? (r() < 0.5 ? g.y0 + 0.45 : g.y1 - 0.45) : g.cy + u;
-            if (kk < 0.4) put(g, "planta", cx, cy, 0.7, 0.7, 1.4); else if (kk < 0.65) put(g, "banco", cx, cy, horiz ? 1.8 : 0.5, horiz ? 0.5 : 1.8, 0.45); else if (kk < 0.85) put(g, "maquina", cx, cy, horiz ? 1.0 : 0.8, horiz ? 0.8 : 1.0, 1.9); else put(g, "lixeira", cx, cy, 0.5, 0.5, 0.8);
+            // prédio abandonado: macas e cadeiras de rodas largadas nas paredes, caixas, entulho, alguma máquina e banco
+            if (kk < 0.26) put(g, "maca", cx, cy, horiz ? 2.0 : 0.68, horiz ? 0.68 : 2.0, 1.1); else if (kk < 0.42) put(g, "cadeira_rodas", cx, cy, 0.75, 0.75, 1.0); else if (kk < 0.55) put(g, "caixas", cx, cy, 0.8, 0.8, 1.2, 0.2); else if (kk < 0.65) put(g, "entulho", cx, cy, 1.1, 1.1, 0.45, 0.2); else if (kk < 0.72) put(g, "planta", cx, cy, 0.7, 0.7, 1.4); else if (kk < 0.82) put(g, "banco", cx, cy, horiz ? 1.8 : 0.5, horiz ? 0.5 : 1.8, 0.45); else if (kk < 0.9) put(g, "maquina", cx, cy, horiz ? 1.0 : 0.8, horiz ? 0.8 : 1.0, 1.9); else put(g, "lixeira", cx, cy, 0.5, 0.5, 0.8);
           }
           continue;
         }
@@ -231,8 +232,8 @@
           put(g, "antena", uni(g.x0 + 2, g.x1 - 2), uni(g.y0 + 2, g.y1 - 2), 0.8, 0.8, 6, 1);
           continue;
         }
-        const t = ar < 14 ? (r() < 0.6 ? "banheiro" : "arquivo") : ar < 36 ? ["copa", "deposito", "servidores", "escritorio", "arquivo"][Math.floor(r() * 5)]
-          : ar < 90 ? ["escritorio", "escritorio", "reuniao", "estar", "copa", "deposito"][Math.floor(r() * 6)] : ["escritorio", "escritorio", "deposito", "estar"][Math.floor(r() * 4)];
+        const t = ar < 14 ? (r() < 0.6 ? "banheiro" : "arquivo") : ar < 36 ? ["copa", "deposito", "servidores", "escritorio", "arquivo", "enfermaria"][Math.floor(r() * 6)]
+          : ar < 90 ? ["escritorio", "enfermaria", "reuniao", "estar", "copa", "deposito"][Math.floor(r() * 6)] : ["escritorio", "enfermaria", "deposito", "estar", "escritorio", "deposito"][Math.floor(r() * 6)];
         g.type = t;
         if (t === "escritorio") {
           // ilhas de 4 mesas (2 x 2) com cadeiras, corredores de 1,6 m
@@ -268,11 +269,34 @@
             for (const half of [-1, 1]) { const len = L / 2 - 0.6, u = mid + half * (L / 4 + 0.3); if (len > 0.8) horiz ? put(g, k, c, u, dep, len, hh, 0.2) : put(g, k, u, c, len, dep, hh, 0.2); }   // fileira com passagem no meio
           }
           if (t === "deposito") for (let i = 0; i < 6; i++) put(g, "caixas", uni(g.x0 + 1, g.x1 - 1), uni(g.y0 + 1, g.y1 - 1), 0.8, 0.8, 0.8, 0.4);
+        } else if (t === "enfermaria") {
+          // fileiras de camas de ferro com a cabeceira na parede; soro do lado de algumas; biombo de entulho no meio
+          const sides = horiz ? [0, 1] : [2, 3];
+          for (const sd of sides) {
+            const hz = sd < 2, L0 = hz ? g.x0 : g.y0, L1 = hz ? g.x1 : g.y1;
+            for (let u = L0 + 1.2; u < L1 - 1.0; u += uni(1.7, 2.2)) {
+              const c = [g.y0 + 1.15, g.y1 - 1.15, g.x0 + 1.15, g.x1 - 1.15][sd];
+              if (hz ? put(g, "cama", u, c, 0.95, 2.05, 1.05) : put(g, "cama", c, u, 2.05, 0.95, 1.05)) {
+                if (r() < 0.4) { const o = [g.y0 + 0.4, g.y1 - 0.4, g.x0 + 0.4, g.x1 - 0.4][sd]; hz ? put(g, "soro", u + 0.75, o, 0.4, 0.4, 1.9, 0.02) : put(g, "soro", o, u + 0.75, 0.4, 0.4, 1.9, 0.02); }
+              }
+            }
+          }
+          if (r() < 0.6) put(g, "maca", g.cx + uni(-1, 1), g.cy, horiz ? 2.0 : 0.68, horiz ? 0.68 : 2.0, 1.1, 0.3);
+          if (r() < 0.5) put(g, "cadeira_rodas", g.cx + uni(-2, 2), g.cy + uni(-1, 1), 0.75, 0.75, 1.0, 0.3);
         } else if (t === "estar") {
           wallRow(g, "sofa", 2.1, 0.9, 0.85, uni(1.2, 3));
           put(g, "mesinha", g.cx, g.cy, 1.2, 0.7, 0.45, 0.6);
           wallRow(g, "tv", 1.6, 0.25, 1.4, 4, [Math.floor(r() * 4)]);
           corners(g, "planta", 0.7, 1.5);
+        }
+      }
+      // abandono: entulho, cadeiras tombadas e caixas largadas em todas as salas
+      for (const g of regs) {
+        if (g.kind === "terrace" || g.kind === "hall") continue;
+        const n = Math.round(g.area / 30);
+        for (let i = 0; i < n; i++) {
+          const kk = r(), x = uni(g.x0 + 0.8, g.x1 - 0.8), y = uni(g.y0 + 0.8, g.y1 - 0.8);
+          if (kk < 0.35) put(g, "entulho", x, y, 1.0, 1.0, 0.45, 0.25); else if (kk < 0.6) put(g, "cadeira_caida", x, y, 0.6, 0.6, 0.5, 0.25); else put(g, "caixas", x, y, 0.7 + r() * 0.3, 0.7 + r() * 0.3, 1.2, 0.25);
         }
       }
       // nada encostado nas portas nem em cima da chegada/escada (cadeiras e monitores entram direto, sem a checagem do put)
