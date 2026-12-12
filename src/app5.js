@@ -527,9 +527,15 @@
     if (game.gm !== "pvp" || !game.alive || game.spec) return;
     if (!game.pv || game.pv.ph !== "play") { feedLine("ESPERE A RODADA COMEÇAR", false); Snd.play("deny", 0.5); return; }
     const left = k === "frag" ? "fragLeft" : "smokeLeft";
+    if (PotVM.busy()) { if (PotVM.holding()) { const same = PotVM.kind() === k; PotVM.stop(); if (same) return; } else return; }   // mesma tecla guarda; outra troca
     if (!(game[left] > 0)) { feedLine(k === "frag" ? "SEM GRANADA NESTA RODADA" : "SEM FUMAÇA NESTA RODADA", false); Snd.play("deny", 0.6); return; }
-    const T = game.myThrow(k); if (!T) return;
-    if (Coop.throwPot(game, T)) { game[left]--; Snd.play("switch", 0.8, k === "frag" ? 1.1 : 0.8); game.shake = Math.max(game.shake, 0.12); buzz(20); }
+    if (game.knifeOut) game.knifeOut = false;
+    feedLine(k === "frag" ? "GRANADA NA MÃO · CLIQUE PARA ARREMESSAR" : "FUMAÇA NA MÃO · CLIQUE PARA ARREMESSAR", false);
+    PotVM.start(k, (kk) => {                                     // o próprio jogador puxa o pino e arremessa: a granada sai da mão no começo do arremesso
+      if (!(game[left] > 0)) return;
+      const T = game.myThrow(kk); if (!T) return;
+      if (Coop.throwPot(game, T)) { game[left]--; game.shake = Math.max(game.shake, 0.12); buzz(20); }
+    });
   }
   const throwSmoke = () => throwGren("smoke");
   // poções da partida: toda partida de Infecção começa com 2 de cada (+1 por nível da "Bolsa de poções", até 5)

@@ -161,7 +161,7 @@
   })();
   // ---------- primeira pessoa: mãos acendendo e arremessando (molotov ou garrafa de cura) ----------
   const PotVM = (() => {
-    let V = null, fovG = null, flame = null, healM = null, act = false, kind = "", phase = "", t = 0, released = false, onRel = null;
+    let V = null, fovG = null, flame = null, healM = null, smokeM = null, fragM = null, act = false, kind = "", phase = "", t = 0, released = false, onRel = null;
     const DEPLOY_END = 20 / 30, IGNITE = 16 / 50, WIND_FROM = 28 / 50;
     function build() {
       const J = POT_MODELS.v, { g, mats, keys } = PotFX.gsGeom(J, true);
@@ -193,11 +193,20 @@
       flame.scale.set(2.6, 4.4, 1); flame.position.set(0, 0, 1.6); V.bones[39].add(flame);          // ponta do pano
       const P = PotFX.gsGeom(POT_MODELS.p, false); healM = new THREE.Mesh(P.g, P.mats);
       healM.scale.setScalar(0.55); healM.rotation.x = Math.PI / 2; healM.position.set(0.4, 5.3, 1.0); V.bones[18].add(healM);   // garrafa de cura na mão
+      // granadas da sala personalizada na mão (medidas em polegadas, como o modelo da mão)
+      const gray = new THREE.MeshLambertMaterial({ color: 0x3b4237 }), cap = new THREE.MeshLambertMaterial({ color: 0x8c908c }), olive = new THREE.MeshLambertMaterial({ color: 0x2c3420 }), band = new THREE.MeshLambertMaterial({ color: 0xb8b8b2 });
+      smokeM = new THREE.Group();
+      const sb = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 5.4, 14), gray), st = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.9, 14), cap), ss = new THREE.Mesh(new THREE.CylinderGeometry(1.72, 1.72, 0.5, 14), band);
+      st.position.y = 3.1; ss.position.y = 0.4; smokeM.add(sb, st, ss);
+      fragM = new THREE.Group();
+      const fb = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), olive), ft = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 1.4, 10), cap), fl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.7), cap), fr = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.16, 6, 14), cap);
+      fb.scale.set(1, 1.2, 1); ft.position.y = 2.9; fl.position.set(0.9, 1.6, 0); fl.rotation.z = -0.25; fr.position.set(-0.9, 3.3, 0); fragM.add(fb, ft, fl, fr);
+      for (const m of [smokeM, fragM]) { m.rotation.x = Math.PI / 2; m.position.set(0.4, 4.6, 1.0); m.scale.setScalar(0.78); m.visible = false; V.bones[18].add(m); }
     }
     function show(parts) {                                         // 2 pano · 3 isqueiro · 4 garrafa · 5 rótulo
       const fire = kind === "fire";
       V.mat["2"].visible = fire && parts; V.mat["3"].visible = fire; V.mat["4"].visible = fire && parts; V.mat["5"].visible = fire && parts;
-      healM.visible = !fire && parts;
+      healM.visible = kind === "heal" && parts; smokeM.visible = kind === "smoke" && parts; fragM.visible = kind === "frag" && parts;
     }
     // G/H só tira a poção; o arremesso é no clique (como granada do CS)
     function start(k, release) {
@@ -208,7 +217,8 @@
     function fire() {                                              // clique: acende (fogo) e arremessa
       if (!act || (phase !== "hold" && phase !== "deploy")) return false;
       if (phase === "deploy") { want = true; return true; }
-      phase = "pullpin"; t = kind === "fire" ? 0 : WIND_FROM; if (kind === "fire") Snd.play("molotov_light", 0.9, 1, 0, 0.1);
+      phase = "pullpin"; t = kind === "heal" ? WIND_FROM : kind === "fire" ? 0 : 0.35;   // molotov acende inteiro; granada só puxa o pino (~0,65 s até sair da mão)
+      if (kind === "fire") Snd.play("molotov_light", 0.9, 1, 0, 0.1); else if (kind !== "heal") Snd.play("switch", 0.7, 1.5);
       return true;
     }
     let want = false;
@@ -216,7 +226,7 @@
     function stop() { act = false; want = false; if (fovG) fovG.visible = false; }
     function update(g, dt) {
       if (!act) return;
-      if (!g.alive || g.team === "z" || g.gm !== "infect") { stop(); return; }
+      if (!g.alive || g.team === "z" || (g.gm !== "infect" && g.gm !== "pvp") || (g.gm === "pvp" && (g.spec || !g.pv || g.pv.ph !== "play"))) { stop(); return; }
       const k = Math.tan((camera.fov * Math.PI) / 360) / Math.tan((73.74 * Math.PI) / 360);   // modelo feito para FOV 90 (CS 1.6)
       fovG.scale.set(k, k, 1); PotFX.vmShade(V.mats);
       if (phase === "deploy") { t += dt * 1.5; if (t >= DEPLOY_END) { phase = "hold"; t = 0; if (want) { want = false; fire(); } } }
