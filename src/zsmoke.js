@@ -126,17 +126,10 @@
     }
     function drop(v) { scene.remove(v.mesh); v.mesh.geometry.dispose(); }
     // ---------- granada voando ----------
-    let canGeo = null, canMat = null, capMat = null, fragGeo = null, fragMat = null;
-    function canView(k) {
-      if (k === "frag") {                                                 // granada explosiva: "abacaxi" verde-escuro com a alavanca
-        if (!fragGeo) { fragGeo = new THREE.SphereGeometry(0.055, 10, 8); fragMat = new THREE.MeshLambertMaterial({ color: 0x3f4a2e }); }
-        if (!canGeo) { canGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.15, 10); canMat = new THREE.MeshLambertMaterial({ color: 0x5d6656 }); capMat = new THREE.MeshLambertMaterial({ color: 0xbfc4c0 }); }
-        const g = new THREE.Group(), b = new THREE.Mesh(fragGeo, fragMat), t = new THREE.Mesh(canGeo, capMat);
-        b.scale.set(1, 1.25, 1); t.scale.set(0.45, 0.25, 0.45); t.position.y = 0.075; g.add(b); g.add(t); scene.add(g); return g;
-      }
-      if (!canGeo) { canGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.15, 10); canMat = new THREE.MeshLambertMaterial({ color: 0x5d6656 }); capMat = new THREE.MeshLambertMaterial({ color: 0xbfc4c0 }); }
-      const g = new THREE.Group(), b = new THREE.Mesh(canGeo, canMat), c = new THREE.Mesh(canGeo, capMat);
-      c.scale.set(1.05, 0.18, 1.05); c.position.y = 0.075; g.add(b); g.add(c); scene.add(g); return g;
+    const flyMats = {};
+    function canView(k) {                                                 // modelos do pacote "Flat Grenades" (sem a argola: o pino já foi puxado), maiores para dar para ver de longe
+      const o = GrenMdl.make(k, (c) => flyMats[c] || (flyMats[c] = new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.15 })), false);
+      o.g.scale.setScalar(1.7); scene.add(o.g); return o.g;
     }
     // ---------- por quadro ----------
     function sync(g, dt) {

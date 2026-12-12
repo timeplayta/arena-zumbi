@@ -159,9 +159,167 @@
     function lightsOn(v) { for (const q of LT) q.l.visible = v; }   // fora da Infecção as 2 luzes ficam desligadas (cada luz pesa em todo vértice/pixel)
     return { sync, burst, clear, gsGeom, flameTex, worldModels, vmShade, warm, ensureLights, lightsOn };
   })();
+  // ---------- modelos de fumaça e granada (grendata.js): peças com cor própria; a argola e o pino ficam num grupo separado ----------
+  const GrenMdl = (() => {
+    const cache = {};
+    function parts(k) {                                            // geometrias montadas uma vez: { body: [[geo, cor]], ring: [[geo, cor]], rc: centro da argola }
+      if (cache[k]) return cache[k];
+      const body = [], ring = [], rc = new THREE.Vector3(); let n = 0;
+      for (const q of GREN_MODELS[k]) if (q.r) for (let i = 0; i < q.p.length; i += 3) { rc.x += q.p[i]; rc.y += q.p[i + 1]; rc.z += q.p[i + 2]; n++; }
+      rc.multiplyScalar(1 / (Math.max(1, n) * 10000));
+      for (const q of GREN_MODELS[k]) {
+        const a = new Float32Array(q.p.length);
+        for (let i = 0; i < a.length; i += 3) { a[i] = q.p[i] / 10000 - (q.r ? rc.x : 0); a[i + 1] = q.p[i + 1] / 10000 - (q.r ? rc.y : 0); a[i + 2] = q.p[i + 2] / 10000 - (q.r ? rc.z : 0); }
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(a, 3)); g.computeVertexNormals();
+        (q.r ? ring : body).push([g, q.c]);
+      }
+      return (cache[k] = { body, ring, rc });
+    }
+    // mk(cor) -> material; devolve { g, ring } (ring = null quando sem argola)
+    function make(k, mk, withRing) {
+      const P = parts(k), g = new THREE.Group();
+      for (const [geo, c] of P.body) g.add(new THREE.Mesh(geo, mk(c)));
+      let ring = null;
+      if (withRing) { ring = new THREE.Group(); ring.position.copy(P.rc); for (const [geo, c] of P.ring) ring.add(new THREE.Mesh(geo, mk(c))); g.add(ring); }
+      return { g, ring };
+    }
+    return { make };
+  })();
+  // ---------- sala personalizada: fumaça e granada nas mãos padrão do Arena Zumbi (as mesmas das armas e da faca) ----------
+  // G/H tira a granada na mão direita; o clique faz a mão esquerda puxar o pino e a direita arremessar.
+  // models: grupos trocáveis (setModel) para quando houver modelos próprios de fumaça e granada.
+  const GrenVM = (() => {
+    let G = null, rh = null, lh = null, HM = null, lr = null, hold = null, ring = null, ringHome = null, models = {};
+    let act = false, kind = "", phase = "", t = 0, released = false, onRel = null, want = false, grabbed = false, dbg = null;
+    const DEPLOY = 0.32, PIN = 0.46, THROW = 0.52, REL = 0.24, GRAB = 0.2;
+    // poses da mão direita no espaço do viewmodel: [x, y, z, rx, ry, rz]
+    const K_HOLD = [0.14, -0.125, -0.34, 0.6, -1.0, 0.35];
+    const K_PIN = [0.11, -0.11, -0.35, 0.7, -1.2, 0.3];
+    const K_THROW = [[0, K_PIN], [0.15, [0.2, -0.07, -0.31, 0.95, -1.1, 0.35]], [0.28, [0.04, -0.04, -0.64, -0.8, -0.9, 0.1]], [THROW, [-0.02, -0.55, -0.5, -1.4, -0.8, 0.0]]];
+    const LROT = [0.45, -0.7, 0.3]; let GROT = Math.PI;
+    const sm = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+    const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
+    function keys(K, tt) {
+      for (let i = 1; i < K.length; i++) if (tt <= K[i][0]) return mix(K[i - 1][1], K[i][1], sm((tt - K[i - 1][0]) / (K[i][0] - K[i - 1][0])));
+      return K[K.length - 1][1].slice();
+    }
+    // mão direita segurando de verdade: palma atrás/à direita, 4 dedos curvados pela frente seguindo a curva do corpo
+    // (o comprimento real de cada dedo decide até onde ele chega; nada de dar volta inteira), polegar em cima na alavanca.
+    // R(y): raio do corpo na altura y (centro do corpo = 0). Medidas em metros, como a mão das armas.
+    function gripHand(M, R, ys, thumbY) {
+      const h = new THREE.Group(), fingers = [];
+      const TH0 = 0.75, rks = [0.0094, 0.0097, 0.0091, 0.008], Ls = [0.074, 0.08, 0.075, 0.06];
+      for (let i = 0; i < 4; i++) {
+        const y = ys[i], rk = rks[i], rho = R(y) + rk * 0.92, span = Math.min(2.5, Ls[i] / rho), seg = [0, 0.44, 0.74, 1];
+        const pts = seg.map((u) => { const a = TH0 - span * u; return [rho * Math.cos(a), y - u * 0.004, rho * Math.sin(a)]; });
+        fingers.push(HK.finger(h, M.glove, pts, [rk * 1.1, rk, rk * 0.95, rk * 0.86], new THREE.Vector3(0, 1, 0), [0.25, 0.6, 0.5]));
+        const a = TH0 + 0.05, rp = rho + rk * 0.5; HK.ball(h, M.pad, rp * Math.cos(a), y, rp * Math.sin(a), 0.0075, rk * 0.85, 0.0075);   // protetor do nó
+      }
+      // palma: atrás e à direita do corpo, encostada nele
+      const R0 = R(-0.004), pa = 1.05, pr = R0 + 0.013, pg = new THREE.Group();
+      pg.position.set(pr * Math.cos(pa), -0.006, pr * Math.sin(pa)); pg.rotation.y = -pa; h.add(pg);
+      HK.ball(pg, M.glove, 0, 0, 0, 0.014, 0.043, 0.036);
+      HK.ball(pg, M.glove, -0.004, -0.03, 0.012, 0.013, 0.02, 0.026);              // calcanhar da mão
+      // polegar: sai da base da palma por trás e deita por cima, segurando a alavanca
+      const tb = [pr * Math.cos(pa + 0.75), -0.004, pr * Math.sin(pa + 0.75)];
+      const thumb = HK.finger(h, M.glove, [tb, [0.012, thumbY - 0.016, R(thumbY - 0.016) + 0.016], [0.004, thumbY - 0.002, R(thumbY) * 0.55 + 0.012], [-0.006, thumbY + 0.004, 0.006]],
+        [0.0118, 0.0108, 0.0099, 0.009], new THREE.Vector3(1, 0, 0), [0.25, 0.5, 0.5]);
+      // antebraço saindo do pulso, para trás e para baixo
+      const arm = new THREE.Group(); arm.position.set(pr * Math.cos(pa) - 0.004, -0.046, pr * Math.sin(pa) + 0.008); arm.rotation.set(1.05, 0.55, 0); h.add(arm);
+      HK.forearm(M, arm, 1);
+      return { g: h, fingers, thumb };
+    }
+    function buildModels() {
+      const mats = {}, mk = (c) => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color: Math.max(c, 0x262626) === c ? c : 0x262626, roughness: 0.72, metalness: 0.05, flatShading: true }));
+      for (const k of ["smoke", "frag"]) {
+        const o = GrenMdl.make(k, mk, true);
+        o.g.position.y = k === "frag" ? -0.0035 : 0; o.g.rotation.y = GROT;   // centro do corpo na origem; alavanca contra a palma, argola para a mão esquerda
+        // granada: esfera de 6,8 cm; fumaça: lata de 5 cm de diâmetro
+        const hand = k === "frag" ? gripHand(HM, (y) => Math.sqrt(Math.max(0.00012, 0.034 * 0.034 - y * y)), [0.014, -0.004, -0.02, -0.031], 0.03)
+          : gripHand(HM, () => 0.025, [0.018, 0.0, -0.018, -0.034], 0.056);
+        models[k] = { g: o.g, ring: o.ring, hand, home: { p: o.ring.position.clone(), r: o.ring.rotation.clone() } };
+        o.g.visible = false; hand.g.visible = false; hold.add(o.g); rh.add(hand.g);
+      }
+    }
+    function ensure() {
+      if (G) return;
+      const M = HK.mats((o) => new THREE.MeshStandardMaterial(o));
+      G = new THREE.Group(); G.visible = false; vmFov.add(G);
+      rh = new THREE.Group(); G.add(rh);
+      HM = M; hold = new THREE.Group(); rh.add(hold);
+      lh = new THREE.Group(); G.add(lh);
+      lr = HK.fist(M, lh, -1, { wd: 0.01, gd: 0.008, armX: 1.0, armY: 0.5, thumbY: 0.02 });
+      lh.visible = false;
+      buildModels();
+    }
+    function showModel() { for (const k in models) { models[k].g.visible = k === kind; models[k].hand.g.visible = k === kind; } }
+    function resetRing() {
+      const m = models[kind]; if (!m) return;
+      ring = m.ring; ringHome = m.home;
+      if (ring.parent !== m.g) m.g.add(ring);
+      ring.position.copy(ringHome.p); ring.rotation.copy(ringHome.r); ring.visible = true;
+    }
+    function start(k, release) {
+      if (act) return false;
+      ensure(); act = true; kind = k; phase = "deploy"; t = 0; released = false; onRel = release; want = false; grabbed = false;
+      showModel(); resetRing(); hold.visible = true; lh.visible = false; G.visible = true;
+      return true;
+    }
+    function fire() {
+      if (!act || (phase !== "hold" && phase !== "deploy")) return false;
+      if (phase === "deploy") { want = true; return true; }
+      phase = "pullpin"; t = 0; return true;
+    }
+    const holding = () => act && (phase === "deploy" || phase === "hold");
+    function stop() { act = false; want = false; dbg = null; if (G) G.visible = false; }
+    const _v = new THREE.Vector3();
+    function place(o, P) { o.position.set(P[0], P[1], P[2]); o.rotation.set(P[3], P[4], P[5]); }
+    function update(g, dt) {
+      if (!act) return;
+      if (!dbg && (!g.alive || g.team === "z" || g.gm !== "pvp" || g.spec || !g.pv || g.pv.ph !== "play")) { stop(); return; }
+      if (dbg) { phase = dbg[0]; t = dbg[1]; }
+      else t += dt;
+      const bb = g.moving ? Math.sin(g.bob) : 0, sprint = g.sprinting ? 1 : 0;
+      let P = K_HOLD.slice(), grip = 0, thumb = 0, L = null, lgrip = 0.35;
+      if (phase === "deploy") {
+        const e = sm(t / DEPLOY); P[1] -= (1 - e) * 0.36; P[3] -= (1 - e) * 0.9; P[5] += (1 - e) * 0.4;
+        if (!dbg && t >= DEPLOY) { phase = "hold"; t = 0; if (want) { want = false; fire(); } }
+      } else if (phase === "pullpin") {
+        const e = sm(t / 0.16); P = mix(K_HOLD, K_PIN, e);
+        if (!dbg && t >= PIN) { phase = "throw"; t = 0; }
+      } else if (phase === "throw") {
+        P = keys(K_THROW, t);
+        if (t >= REL) { grip = -0.45; thumb = -0.3; }
+        else grip = t * 0.25;
+        if (!released && !dbg && t >= REL) { released = true; hold.visible = false; Snd.play("melee", 0.45, 1.25); if (onRel) onRel(kind); }
+        if (!dbg && t >= THROW) { stop(); return; }
+      }
+      if (phase === "hold" || phase === "deploy") {              // balanço parado e andando (como a faca)
+        P[0] += bb * 0.018 * (1 + sprint); P[1] += -Math.abs(bb) * 0.014 * (1 + sprint) + Math.sin(g.time * 1.3) * 0.003 - sprint * 0.04; P[3] -= sprint * 0.25;
+      }
+      place(rh, P);
+      { const H = models[kind].hand; for (const f of H.fingers) f.set(grip); H.thumb.set(thumb); }
+      // mão esquerda: sobe até a argola, pinça e puxa o pino para fora da tela
+      if (phase === "pullpin") {
+        rh.updateMatrix(); hold.updateMatrix(); models[kind].g.updateMatrix();
+        _v.copy(ringHome.p).applyMatrix4(models[kind].g.matrix).applyMatrix4(hold.matrix).applyMatrix4(rh.matrix);
+        const R = [_v.x - 0.012, _v.y + 0.002, _v.z + 0.006].concat(LROT);
+        const S0 = [-0.1, -0.48, -0.3, 0.9, -0.5, 0.3], S2 = [R[0] - 0.2, R[1] - 0.09, R[2] + 0.05, 0.5, -0.95, 0.55];
+        if (t < GRAB) L = mix(S0, R, sm(t / GRAB));
+        else L = mix(R, S2, sm((t - GRAB - 0.04) / (PIN - GRAB - 0.04)));
+        lgrip = t < GRAB - 0.03 ? -0.25 : 0.45;
+        if (t >= GRAB && !grabbed) { grabbed = true; lh.add(ring); ring.position.set(0.004, 0.0, -0.012); ring.rotation.set(0, 0.4, 0.3); if (!dbg) Snd.play("switch", 0.7, 1.6); }
+        if (t < GRAB && grabbed) { grabbed = false; resetRing(); }
+      }
+      lh.visible = !!L;
+      if (L) { place(lh, L); HK.pose(lr, { grip: lgrip, thumb: lgrip * 0.6, rx: 0 }); }
+    }
+    function setModel(k, obj) { ensure(); const m = models[k]; if (!m || !obj) return; hold.remove(m.g); m.g = obj.g || obj; if (obj.ring) { m.ring = obj.ring; m.home = { p: obj.ring.position.clone(), r: obj.ring.rotation.clone() }; } m.g.visible = false; hold.add(m.g); }
+    return { start, fire, update, stop, busy: () => act, holding, kind: () => kind, prebuild: ensure, setModel, _K: { LROT, K_HOLD, K_PIN, K_THROW, models: () => models, setRot: (r) => { GROT = r; for (const k in models) models[k].g.rotation.y = r; } }, _dbg: (k, ph, tt) => { if (!act) start(k, null); dbg = [ph, tt]; } };
+  })();
   // ---------- primeira pessoa: mãos acendendo e arremessando (molotov ou garrafa de cura) ----------
   const PotVM = (() => {
-    let V = null, fovG = null, flame = null, healM = null, smokeM = null, fragM = null, act = false, kind = "", phase = "", t = 0, released = false, onRel = null;
+    let V = null, fovG = null, flame = null, healM = null, act = false, kind = "", phase = "", t = 0, released = false, onRel = null;
     const DEPLOY_END = 20 / 30, IGNITE = 16 / 50, WIND_FROM = 28 / 50;
     function build() {
       const J = POT_MODELS.v, { g, mats, keys } = PotFX.gsGeom(J, true);
@@ -193,20 +351,11 @@
       flame.scale.set(2.6, 4.4, 1); flame.position.set(0, 0, 1.6); V.bones[39].add(flame);          // ponta do pano
       const P = PotFX.gsGeom(POT_MODELS.p, false); healM = new THREE.Mesh(P.g, P.mats);
       healM.scale.setScalar(0.55); healM.rotation.x = Math.PI / 2; healM.position.set(0.4, 5.3, 1.0); V.bones[18].add(healM);   // garrafa de cura na mão
-      // granadas da sala personalizada na mão (medidas em polegadas, como o modelo da mão)
-      const gray = new THREE.MeshLambertMaterial({ color: 0x3b4237 }), cap = new THREE.MeshLambertMaterial({ color: 0x8c908c }), olive = new THREE.MeshLambertMaterial({ color: 0x2c3420 }), band = new THREE.MeshLambertMaterial({ color: 0xb8b8b2 });
-      smokeM = new THREE.Group();
-      const sb = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 5.4, 14), gray), st = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.9, 14), cap), ss = new THREE.Mesh(new THREE.CylinderGeometry(1.72, 1.72, 0.5, 14), band);
-      st.position.y = 3.1; ss.position.y = 0.4; smokeM.add(sb, st, ss);
-      fragM = new THREE.Group();
-      const fb = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), olive), ft = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 1.4, 10), cap), fl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.7), cap), fr = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.16, 6, 14), cap);
-      fb.scale.set(1, 1.2, 1); ft.position.y = 2.9; fl.position.set(0.9, 1.6, 0); fl.rotation.z = -0.25; fr.position.set(-0.9, 3.3, 0); fragM.add(fb, ft, fl, fr);
-      for (const m of [smokeM, fragM]) { m.rotation.x = Math.PI / 2; m.position.set(0.4, 4.6, 1.0); m.scale.setScalar(0.78); m.visible = false; V.bones[18].add(m); }
     }
     function show(parts) {                                         // 2 pano · 3 isqueiro · 4 garrafa · 5 rótulo
       const fire = kind === "fire";
       V.mat["2"].visible = fire && parts; V.mat["3"].visible = fire; V.mat["4"].visible = fire && parts; V.mat["5"].visible = fire && parts;
-      healM.visible = kind === "heal" && parts; smokeM.visible = kind === "smoke" && parts; fragM.visible = kind === "frag" && parts;
+      healM.visible = kind === "heal" && parts;
     }
     // G/H só tira a poção; o arremesso é no clique (como granada do CS)
     function start(k, release) {
@@ -217,8 +366,8 @@
     function fire() {                                              // clique: acende (fogo) e arremessa
       if (!act || (phase !== "hold" && phase !== "deploy")) return false;
       if (phase === "deploy") { want = true; return true; }
-      phase = "pullpin"; t = kind === "heal" ? WIND_FROM : kind === "fire" ? 0 : 0.35;   // molotov acende inteiro; granada só puxa o pino (~0,65 s até sair da mão)
-      if (kind === "fire") Snd.play("molotov_light", 0.9, 1, 0, 0.1); else if (kind !== "heal") Snd.play("switch", 0.7, 1.5);
+      phase = "pullpin"; t = kind === "heal" ? WIND_FROM : 0;
+      if (kind === "fire") Snd.play("molotov_light", 0.9, 1, 0, 0.1); 
       return true;
     }
     let want = false;
@@ -240,7 +389,17 @@
       flame.visible = kind === "fire" && phase === "pullpin" && t > IGNITE;
       if (flame.visible) { const f = 0.8 + 0.3 * Math.sin(g.time * 33) + 0.1 * Math.sin(g.time * 71); flame.scale.set(2.6 * f, 4.4 * f, 1); }
     }
-    return { start, fire, update, stop, busy: () => act, holding, kind: () => kind, prebuild: ensure };
+    const isG = (k) => k === "smoke" || k === "frag";
+    return {
+      start: (k, rel) => (isG(k) ? (act ? false : GrenVM.start(k, rel)) : (GrenVM.busy() ? false : start(k, rel))),
+      fire: () => (GrenVM.busy() ? GrenVM.fire() : fire()),
+      update: (g, dt) => { update(g, dt); GrenVM.update(g, dt); },
+      stop: () => { stop(); GrenVM.stop(); },
+      busy: () => act || GrenVM.busy(),
+      holding: () => holding() || GrenVM.holding(),
+      kind: () => (GrenVM.busy() ? GrenVM.kind() : kind),
+      prebuild: () => { ensure(); GrenVM.prebuild(); },
+    };
   })();
   // ---------- faca M9 Bayonet em primeira pessoa (modelo de CS 1.6) ----------
   const KnifeVM = (() => {

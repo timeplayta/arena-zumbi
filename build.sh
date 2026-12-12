@@ -26,7 +26,7 @@ print(json.dumps(n,ensure_ascii=False))")
   echo '<script>'
   echo "const GAME_VERSION = $V, GAME_NOTES = $NOTES;"
   echo '(function () {   // todo o jogo fica fechado aqui dentro: nada do motor (Logic, partida, carteira) fica ao alcance do console'
-  (cd src && cat i18n.js mapit.js logic.js tower.js towerlogic.js helicopter.js app1.js app1b.js skinbake.js zhand.js gunmdl.js app2.js zhead.js zhair.js zbody.js zanat.js app2b.js italiaview.js towerview.js devmode.js zmix.js zview.js zelite.js zlumber.js $( [ -f sfxdata.js ] && echo sfxdata.js ) app3.js app4.js app4b.js zarmsdata.js znet.js pvpimg.js pvpui.js potdata.js knifedata.js zpots.js zsmoke.js app5.js)
+  (cd src && cat i18n.js mapit.js logic.js tower.js towerlogic.js helicopter.js app1.js app1b.js skinbake.js zhand.js gunmdl.js app2.js zhead.js zhair.js zbody.js zanat.js app2b.js italiaview.js towerview.js devmode.js zmix.js zview.js zelite.js zlumber.js $( [ -f sfxdata.js ] && echo sfxdata.js ) app3.js app4.js app4b.js zarmsdata.js znet.js pvpimg.js pvpui.js potdata.js knifedata.js grendata.js zpots.js zsmoke.js app5.js)
   echo '})();'
   echo '</script>'
 } > index.html
