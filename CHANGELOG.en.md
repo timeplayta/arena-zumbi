@@ -1,5 +1,10 @@
 # What's new — Arena Zumbi
 
+## Online with direct connection (12/12/2026)
+- Online: players now connect directly to each other. The room server is in the US and, before, every message crossed the continent twice (around 300 ms of ping between players in Brazil). Now it only introduces the players and the game goes straight from one device to the other, with much lower ping.
+- If your network does not allow a direct connection (some 4G and company networks), the game keeps going through the server as before, with nothing for you to do.
+- The network warning now measures the direct connection and counts packets that were actually lost.
+
 ## Real hands on the grenade (12/12/2026)
 - Championship rooms: the grenade and the smoke are now held as in the army manual, with the thumb over the safety lever, the fingers around the body and the pull ring facing the other hand.
 - The left hand comes in with its back up and the thumb pointing right, hooks the index finger in the ring, twists and pulls the pin straight out before the throw.

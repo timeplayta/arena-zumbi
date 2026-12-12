@@ -1,5 +1,10 @@
 # Novidades — Arena Zumbi
 
+## Online com conexão direta (12/12/2026)
+- Online: os jogadores agora se conectam direto um ao outro. O servidor da sala fica nos EUA e, antes, toda mensagem atravessava o continente duas vezes (por volta de 300 ms de ping entre jogadores no Brasil). Agora ele só apresenta os jogadores e o jogo vai direto de um aparelho para o outro, com o ping bem mais baixo.
+- Se a sua rede não permitir a conexão direta (alguns 4G e redes de empresa), o jogo continua pelo servidor como antes, sem fazer nada.
+- O aviso de rede passou a medir a conexão direta e a contar os pacotes que se perderam de fato.
+
 ## Mãos de verdade na granada (12/12/2026)
 - Sala de campeonato: a granada e a fumaça agora são seguradas como no manual do exército, com o polegar sobre a alavanca, os dedos em volta do corpo e a argola virada para a outra mão.
 - A mão esquerda vem com o dorso para cima e o polegar para a direita, engancha o indicador na argola, gira e puxa o pino reto para fora antes do arremesso.
