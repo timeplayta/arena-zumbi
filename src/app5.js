@@ -197,12 +197,17 @@
     return g;
   }
   function syncZombies(g) {
-    const seen = new Set();
+    const seen = new Set(), twFar = g.gm === "predio" && g.tw && g.tw.P && !g.tw.P.roof ? TowerView.FAR + 1 : 0;
     for (const z of g.zombies) {
       if (z.puppet && z.puppet === Coop.st.id) continue;                 // infecção: o próprio zumbi não aparece na câmera
       seen.add(z.id);
       let v = zviews.get(z.id);
       if (!v) { v = z.lumber ? new LumberView(z) : z.tank ? new TankView(z) : z.samurai ? new SamuraiView(z) : z.wraith ? new WraithView(z) : new ZombieView(z); if (z.puppet) redSkin(v); zviews.set(z.id, v); }
+      if (twFar) {                                                   // prédio: zumbi além da névoa não é desenhado (nem animado)
+        const far = Math.hypot(camera.position.x - z.x, camera.position.z + z.y) > twFar;
+        v.root.visible = !far; if (v.shadow) v.shadow.visible = !far;
+        if (far) continue;
+      }
       v.update(z);
       if (v.pickLod) v.pickLod();                                    // nível de detalhe pela distância (zumbis e chefes)
       if (DevMode.ON) DevMode.pose(v, z);
@@ -1320,7 +1325,7 @@
 
   // ---------------- início ----------------
   if (window.AZ_DEV) window.__arena = {   // atalho de depuração: só no app de desenvolvedor (no jogo publicado deixava mexer na partida pelo console)
-    get game() { return game; }, get state() { return state; }, S, startGame, toMenu, TS, touchOn, get pvPivot() { return pvPivot; }, showTab, renderArsenal, ui, DevMode, camera };
+    get game() { return game; }, get state() { return state; }, S, startGame, toMenu, TS, touchOn, get pvPivot() { return pvPivot; }, showTab, renderArsenal, ui, DevMode, camera, renderer };
   hfov = 70;
   Coop.bindUI(); renderBinds();
   menuGame = makeMenuGame();

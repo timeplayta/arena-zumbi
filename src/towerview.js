@@ -6,7 +6,7 @@
   const TowerView = (function () {
     const root = new THREE.Group(); root.visible = false; scene.add(root);
     const H = 3.0;                                                       // pé-direito
-    let floorG = null, builtKey = "", spots = [], lights = [], lockers = [], items = [], heli = null, flyers = [], flareV = [], P = null, assignT = 0, tt = 0, winCam = null;
+    let chunks = [], floorG = null, builtKey = "", spots = [], lights = [], lockers = [], items = [], heli = null, flyers = [], flareV = [], P = null, assignT = 0, tt = 0, winCam = null;
     const lam = (o) => new THREE.MeshLambertMaterial(o), bas = (o) => new THREE.MeshBasicMaterial(o);
     // luz calculada ponto a ponto: o facho da lanterna desenha a mancha de luz no meio da parede e do chão
     // (no Lambert a luz só é calculada nos cantos: parede grande com o facho no meio ficava toda preta)
@@ -189,6 +189,29 @@
       };
       return MT;
     }
+    // ---------- desenho por blocos: o andar vira blocos de 16 m (cada um com suas malhas) ----------
+    // Juntar o andar inteiro numa malha por material deixava cada malha do tamanho do andar: sempre havia um pedaço na tela,
+    // então o descarte por campo de visão nunca escondia nada. Em blocos, o que está fora da tela (ou além da névoa) não é desenhado.
+    const CELL = 24, FAR = 25;
+    const _bs = new THREE.Sphere();
+    function ChunkBatch() { this.cells = new Map(); this.big = new WdBatch(); }
+    ChunkBatch.prototype.add = function (mat, geo, mtx) {
+      if (!geo.boundingSphere) geo.computeBoundingSphere();
+      _bs.copy(geo.boundingSphere).applyMatrix4(mtx);
+      if (_bs.radius > CELL * 0.4) { this.big.add(mat, geo, mtx); return; }          // peça comprida: parede inteira, piso de sala grande, cano
+      const k = Math.floor(_bs.center.x / CELL) + ":" + Math.floor(-_bs.center.z / CELL);
+      let b = this.cells.get(k); if (!b) this.cells.set(k, (b = new WdBatch())); b.add(mat, geo, mtx);
+    };
+    ChunkBatch.prototype.build = function (parent, cast, recv) {
+      const groups = [];
+      const g0 = new THREE.Group(); parent.add(g0); this.big.build(g0, cast, recv); g0.userData.always = true; groups.push(g0);
+      for (const [k, b] of this.cells) {
+        const g = new THREE.Group(); parent.add(g); b.build(g, cast, recv);
+        const [cx, cy] = k.split(":").map(Number); g.userData.box = [cx * CELL - 1, (cx + 1) * CELL + 1, cy * CELL - 1, (cy + 1) * CELL + 1];   // x0, x1, y0, y1 (com 1 m de folga)
+        groups.push(g);
+      }
+      return groups;
+    };
     // ---------- peças ----------
     const bx = (B, m, x, y, w, d, h, z0, cu) => B.add(m, wdBoxG(w, h, d, cu || 1), wdT(x, (z0 || 0) + h / 2, -y));
     const cyl = (B, m, x, y, r1, r2, h, z0, n) => B.add(m, new THREE.CylinderGeometry(r1, r2, h, n || 12), wdT(x, (z0 || 0) + h / 2, -y));
@@ -328,7 +351,7 @@
     function build(Pl) {
       if (floorG) { root.remove(floorG); floorG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
       P = Pl; floorG = new THREE.Group(); root.add(floorG); spots = []; lockers = []; items = []; flyers.forEach((f) => root.remove(f.m)); flyers = []; flareV.forEach((f) => root.remove(f.g)); flareV = []; heli = null; winCam = null;
-      const m = mats(), B = new WdBatch(), rr = wdR(P.level * 1000 + P.floor * 17 + 5), deco = [], A = P.A;
+      const m = mats(), B = new ChunkBatch(), rr = wdR(P.level * 1000 + P.floor * 17 + 5), deco = [], A = P.A;
       // chão por sala
       const floorMat = (g) => g.kind === "terrace" ? m.roof : g.kind === "hall" ? m.vinyl : g.type === "acesso" ? m.conc : ({ escritorio: m.carpet, reuniao: m.carpetR, estar: m.carpetR, copa: m.white, banheiro: m.white, deposito: m.conc, servidores: m.conc, arquivo: m.vinyl })[g.type] || m.vinyl;
       for (const g of P.regs) { if (P.roof && g.kind !== "terrace") continue; const w = g.x1 - g.x0, d = g.y1 - g.y0, cu = floorMat(g) === m.roof ? 3 : 4; B.add(floorMat(g), wdPlaneG(w, d, w / cu, d / cu), wdT((g.x0 + g.x1) / 2, 0.001, -(g.y0 + g.y1) / 2, -Math.PI / 2, 0, 0)); }
@@ -440,7 +463,7 @@
         spots.push({ x: wx - (dl[1] || 0) * 1, y: wy - (dl[2] || 0) * 1, h: 2.5, c: 0xffd27a, i: 1.0, r: 7, key: true });
         deco.push(["amber", wx - (dl[1] || 0) * 0.12, wy - (dl[2] || 0) * 0.12, 1.25, 0.35]);
       }
-      B.build(floorG, true, true);
+      chunks = B.build(floorG, true, true);
       // brilhos (sprites) e pontos de luz das máquinas e telas
       for (const q of deco) {
         const sp = new THREE.Sprite(m.gl[q[0]]); sp.position.set(q[1], q[3], -q[2]); sp.scale.setScalar(q[4]); floorG.add(sp);
@@ -481,6 +504,8 @@
       if (builtKey !== T.P.level + ":" + T.P.floor) build(T.P);
       assignT -= dt; if (assignT <= 0) { assignT = 0.3; assign(game.px, game.py); }
       torchFrame(dt);
+      { const cx = camera.position.x, cy = -camera.position.z, far = P.roof ? 1e9 : FAR;              // terraço: névoa fraca, desenha tudo
+        for (const g of chunks) { if (g.userData.always) continue; const b = g.userData.box, dx = Math.max(b[0] - cx, 0, cx - b[1]), dy = Math.max(b[2] - cy, 0, cy - b[3]); g.visible = dx * dx + dy * dy < far * far; } }
       for (const l of lights) {
         if (l.userData.bounce) continue;
         const s = l.userData.s; let want = 0;
@@ -550,7 +575,7 @@
     }
     function lockerEv(i, open) { const L = lockers[i]; if (!L) return; L.want = 1; L.shut = open ? 0.6 : 0.45; }
     function setVisible(v) { root.visible = v; lookOn(v); }
-    return { build, frame, setVisible, ensureLights, lockerEv, get root() { return root; }, get lights() { return lights; } };
+    return { FAR, build, frame, setVisible, ensureLights, lockerEv, chunks: () => chunks, get root() { return root; }, get lights() { return lights; } };
   })();
 
   // ======================================================================
