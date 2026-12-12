@@ -1,5 +1,12 @@
 # What's new — Arena Zumbi
 
+## Grenades in hand, new map and connection warning (12/12/2026)
+- Championship rooms: the smoke (G) and the grenade (H) are now thrown by the player. The key takes the grenade out; a click makes the left hand pull the pin and the right hand throw it where you aim. Pressing the same key again puts it away without using it.
+- New smoke and grenade models, in hand and in flight, held by the game's hands at real size.
+- New championship room map: a 72 x 72 m square with much more cover, and teams spawning in opposite corners (top left and bottom right).
+- Fixed the first-round spawn, which sometimes ended up in the wrong place.
+- Online: CS-style ping and packet loss warning that only shows up when the connection is bad and goes away when it is back to normal. It also shows for players who were eliminated or are spectating.
+
 ## Smarter bots in Infection (12/10/2026)
 - The human bots in Infection were trained over thousands of simulated matches: they move in groups, run from the infected earlier and hide better. They win more and take down twice as many infected.
 

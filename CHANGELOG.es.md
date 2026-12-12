@@ -1,5 +1,12 @@
 # Novedades — Arena Zumbi
 
+## Granadas en la mano, mapa nuevo y aviso de conexión (12/12/2026)
+- Salas de campeonato: el humo (G) y la granada (H) ahora los lanza el propio jugador. La tecla saca la granada a la mano; el clic hace que la mano izquierda quite el seguro y la derecha la lance hacia donde apuntas. Pulsar la misma tecla otra vez la guarda sin gastarla.
+- Modelos nuevos de humo y granada, en la mano y en el aire, sostenidos por las manos del juego a tamaño real.
+- Mapa nuevo de las salas de campeonato: un cuadrado de 72 x 72 m con mucha más cobertura y los equipos apareciendo en esquinas opuestas (arriba a la izquierda y abajo a la derecha).
+- Corregida la aparición de la primera ronda, que a veces quedaba fuera de lugar.
+- Online: aviso de ping y pérdida de paquetes al estilo CS, que solo aparece cuando la conexión va mal y desaparece cuando vuelve a la normalidad. También aparece para quien fue eliminado o está mirando.
+
 ## Bots más listos en Infección (10/12/2026)
 - Los bots humanos de Infección fueron entrenados en miles de partidas simuladas: van en grupo, huyen antes de los infectados y se esconden mejor. Ganan más y eliminan el doble de infectados.
 
