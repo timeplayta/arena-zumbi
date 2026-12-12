@@ -230,6 +230,54 @@
     const lobby = {};                       // anfitrião: id -> { name, info, full }
     let acc = 0, sAcc = 0, sentZ = new Set(), sentP = new Set(), pingT = 0, game0 = null;
     const WORLD = /^(wave|giant|elite|kill|clear|wall|hit|rshot|ally_down|infected|claw|inf_end|zrespawn|boost$|tank_|sam_|wraith_|lum_|pkill|pv_|frag_)/;
+    // ---------- ping e perda de pacotes: aparece embaixo do radar só quando a conexão está ruim (como no CS) ----------
+    // A conexão do online nunca perde pacote de verdade (TCP): quando a internet falha, eles chegam atrasados e todos de uma vez.
+    // "Perda" = pacotes que chegaram mais de 150 ms atrasados (já não servem) nos últimos 3 s; "sem sinal" = nada chegando.
+    const NS = { rtt: 0, pgAt: 0, pgSent: 0, g: {}, peers: {}, badUntil: 0, key: "", el: null };
+    function nsReset() { NS.rtt = 0; NS.pgSent = 0; NS.g = {}; NS.peers = {}; NS.badUntil = 0; NS.key = ""; }
+    function nsArrive(b, sent) {                                      // chegou um pacote que saiu do outro lado em "sent" (ms no relógio de lá)
+      if (!Number.isFinite(sent)) return;
+      const now = performance.now(), off = now - sent;
+      (b.offs || (b.offs = [])).push([now, off]); while (b.offs[0][0] < now - 2000) b.offs.shift();   // referência dos últimos 2 s (um ping que sobe e fica alto deixa de contar como perda)
+      let base = Infinity; for (const o of b.offs) if (o[1] < base) base = o[1];
+      (b.rx || (b.rx = [])).push([now, off - base > 150 ? 1 : 0]); while (b.rx[0][0] < now - 3000) b.rx.shift();
+      b.last = now;
+    }
+    const nsLoss = (b) => (!b || !b.rx || b.rx.length < 6 ? 0 : b.rx.reduce((a, r) => a + r[1], 0) / b.rx.length);
+    const nsPing = (ms) => { NS.rtt = NS.rtt ? NS.rtt * 0.5 + ms * 0.5 : ms; };
+    function nsHud(show, ping, loss, stall) {
+      if (!NS.el) {
+        const box = document.querySelector("#hud .radar-box"); if (!box) return;
+        const css = document.createElement("style");
+        css.textContent = "#netWarn{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:6px;font-family:var(--font-display);font-size:16px;letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 3px #000}" +
+          "#netWarn span{background:rgba(0,0,0,.55);padding:2px 8px;color:#e8e8e8;white-space:nowrap}#netWarn b{font-weight:500;margin-left:6px}#netWarn i{font-style:normal;color:#c8c8c8}" +
+          "#netWarn .y b{color:#ffd23f}#netWarn .r b{color:#ff4b3a}#netWarn .s{color:#ff4b3a;animation:nsBlink .7s steps(2) infinite}@keyframes nsBlink{50%{opacity:.45}}";
+        document.head.appendChild(css);
+        NS.el = document.createElement("div"); NS.el.id = "netWarn"; NS.el.hidden = true; box.appendChild(NS.el);
+      }
+      if (!show) { if (!NS.el.hidden) { NS.el.hidden = true; NS.key = ""; } return; }
+      const pc = Math.round(loss * 100), c1 = ping > 250 ? "r" : ping > 150 ? "y" : "", c2 = loss > 0.1 ? "r" : loss > 0.03 ? "y" : "";
+      let h = '<span class="' + c1 + '"><i>PING</i><b translate="no">' + (ping ? Math.round(ping) + " ms" : "—") + "</b></span>";
+      if (pc >= 1) h += '<span class="' + c2 + '"><i>PERDA</i><b translate="no">' + pc + "%</b></span>";
+      if (stall > 400) h += '<span class="s"><i>SEM SINAL</i><b translate="no">' + (stall / 1000).toFixed(1) + " s</b></span>";
+      if (h !== NS.key) { NS.key = h; NS.el.innerHTML = h; }
+      NS.el.hidden = false;
+    }
+    function nsTick(g) {                                              // a cada quadro, durante a partida online
+      const now = performance.now();
+      if (now - NS.pgAt > 1000) { NS.pgAt = now;                      // ping: anfitrião mede até o servidor; convidado, até o anfitrião
+        if (st.host) { if (st.ws) { NS.pgSent = now; try { st.ws.send("ping"); } catch (e) {} } }
+        else send({ t: "pg", c: Math.round(now) });
+      }
+      let loss = 0, stall = 0;
+      if (st.host) {
+        const ids = Object.keys(lobby).filter((id) => lobby[id].full && NS.peers[id]);
+        if (ids.length) { loss = Math.min(...ids.map((id) => nsLoss(NS.peers[id]))); stall = now - Math.max(...ids.map((id) => NS.peers[id].last || now)); }   // se TODOS atrasam, o problema é a minha conexão
+      } else { loss = nsLoss(NS.g); stall = NS.g.last ? now - NS.g.last : 0; }
+      if (ended() || (g && g.over)) { nsHud(false); return; }
+      if (NS.rtt > 150 || loss > 0.03 || stall > 400) NS.badUntil = now + 3000;   // apareceu problema: mostra; some 3 s depois de normalizar
+      nsHud(now < NS.badUntil, NS.rtt, loss, stall);
+    }
     const setMsg = (m, cls) => { st.msg = m; const e = $("coopStatus"); if (e) { e.textContent = m; e.className = "coop-status " + (cls || ""); } };
     const DEFAULT_SERVER = "arena-zumbi.playes.workers.dev";       // servidor online (salas co-op); o jogo pode ficar em outro endereço
     function serverHost() {
@@ -320,13 +368,14 @@
       let ws; try { ws = new WebSocket((local ? "ws://" : "wss://") + h + "/ws/" + code + "?role=" + role + "&app=" + shell + "&cv=" + (typeof GAME_VERSION === "undefined" ? 0 : GAME_VERSION) + (pw ? "&pw=" + pw : "") + (role === "host" ? "&max=" + (st.gmSel === "pvp" && st.pvp ? Math.min(12, st.pvp.max + st.pvp.spec) : st.gmSel === "infect" ? 12 : 4) : "")); } catch (e) { setMsg("Não consegui conectar ao servidor.", "err"); st.status = "off"; return; }
       st.ws = ws;
       ws.onopen = () => { pingT = performance.now(); };
-      ws.onmessage = (ev) => { if (ws !== st.ws) return; if (ev.data === "pong") return; let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
+      ws.onmessage = (ev) => { if (ws !== st.ws) return; if (ev.data === "pong") { if (st.host && NS.pgSent) { nsPing(performance.now() - NS.pgSent); NS.pgSent = 0; } return; } let m; try { m = JSON.parse(ev.data); } catch (e) { return; } onMsg(m); };
       ws.onclose = () => { if (ws !== st.ws) return; const was = st.status; st.ws = null; st.status = "off"; st.started = false; st.players = []; for (const k in lobby) delete lobby[k];
         if (was === "on") setMsg("Conexão encerrada.", "err"); else if (was === "connecting" && !st.msg.startsWith("Sala") && !st.msg.startsWith("Essa") ) setMsg("Não consegui conectar ao servidor.", "err");
         renderLobby(); };
       ws.onerror = () => {};
     }
     function leave(silent) {
+      nsReset(); if (NS.el) NS.el.hidden = true;
       if (st.host && st.gm === "pvp") st.gm = "coop";
       st.pvp = st.host ? st.pvp : null; st.me = null; st.spec = false; st.teams = null;
       const ws = st.ws; st.ws = null; st.local = false; st.status = "off"; st.started = false; st.players = []; st.over = false; for (const k in lobby) delete lobby[k];
@@ -354,7 +403,9 @@
         case "leave": if (!st.host) break; delete lobby[m.id]; if (game && game.coop) game.removeRemote(m.id); hostLobby();
           if (game && game.coop) feedLine("JOGADOR SAIU", false, "dim"); break;
         case "gone": if (st.host) { if (lobby[m.from]) lobby[m.from].full = false; if (game && game.coop) game.removeRemote(m.from); } break;
-        case "s": if (st.host && game && game.coop) game.setRemote(m.from, m); break;
+        case "s": if (st.host && game && game.coop) { game.setRemote(m.from, m); nsArrive(NS.peers[m.from] || (NS.peers[m.from] = {}), Number(m.c)); } break;
+        case "pg": if (st.host) send({ t: "po", c: m.c }, m.from); break;          // ping do convidado: devolve na hora
+        case "po": if (!st.host) nsPing(performance.now() - Number(m.c)); break;
         case "shot": if (st.host && game && game.coop) game.remoteShot(m.from, m); break;
         case "melee": if (st.host && game && game.coop) game.remoteMelee(m.from); break;
         case "rev": if (st.host && game && game.coop) game.reviveRemote(m.from, m.x, m.y); break;
@@ -368,7 +419,7 @@
           if (m.pvp) { st.pvp = m.pvp; st.teams = m.teams || {}; st.spec = !st.teams[st.id]; }
           if (state === "menu" || state === "dead") { st.starting = true; try { startGame(); } finally { st.starting = false; } }
           renderLobby(); break;
-        case "snap": if (game && game.coop && game.coop.role === "guest") game.applySnapshot(m, 0); break;
+        case "snap": if (game && game.coop && game.coop.role === "guest") { game.applySnapshot(m, 0); nsArrive(NS.g, Number(m.ns)); } break;
         case "ev": if (game && game.coop && game.coop.role === "guest") for (const e of m.e) game.events.push(e); break;
         case "fx": if (game && game.coop && game.coop.role === "guest") for (const e of m.e) game.applyFx(e); break;
         case "over": st.over = true; break;
@@ -400,6 +451,7 @@
       send(startMsg()); hostLobby();
     }
     function attach(g) {
+      nsReset();                                                    // medidor de conexão zerado a cada partida
       if (!connected()) { game0 = null; return; }
       g.enableCoop(st.host ? "host" : "guest", st.id); game0 = g; acc = sAcc = 0; sentZ = new Set(); sentP = new Set(); st.over = false;
       if (st.host && st.gm === "infect") g.infectStart(); else if (!st.host) g.gm = st.gm === "infect" ? "infect" : st.gm === "pvp" ? "pvp" : "";
@@ -423,13 +475,14 @@
     function afterUpdate(g, dt) {
       if (!active()) return;
       if (st.host) hostRelay(g, dt); else guestSend(g, dt);
-      if (st.ws && performance.now() - pingT > 15000) { pingT = performance.now(); try { st.ws.send("ping"); } catch (e) {} }
+      if (!st.host && st.ws && performance.now() - pingT > 15000) { pingT = performance.now(); try { st.ws.send("ping"); } catch (e) {} }   // mantém a conexão viva (o anfitrião já pinga a cada 1 s)
+      nsTick(g);
     }
     function guestSend(g, dt) {
       if (g.shotQ && g.shotQ.length) { for (const s of g.shotQ) send({ t: "shot", s: s.s, o: s.o, d: s.d, vt: s.vt }); g.shotQ.length = 0; }
       for (const e of g.events) if (e[0] === "melee_swing") send({ t: "melee" });
       if (g.revPending) { send({ t: "rev", x: g.revPending[0], y: g.revPending[1] }); g.revPending = null; }
-      acc += dt; if (acc >= 0.05) { acc = 0; send({ t: "s", x: +g.px.toFixed(2), y: +g.py.toFixed(2), z: +(g.gz || 0).toFixed(2), yaw: +g.yaw.toFixed(3), pitch: +g.pitch.toFixed(3), cr: g.crouchT > 0.5 ? 1 : 0, w: g.w().cfg.id }); }
+      acc += dt; if (acc >= 0.05) { acc = 0; send({ t: "s", c: Math.round(performance.now()), x: +g.px.toFixed(2), y: +g.py.toFixed(2), z: +(g.gz || 0).toFixed(2), yaw: +g.yaw.toFixed(3), pitch: +g.pitch.toFixed(3), cr: g.crouchT > 0.5 ? 1 : 0, w: g.w().cfg.id }); }
     }
     function hostRelay(g, dt) {
       const ids = Object.keys(lobby).filter((id) => lobby[id].full);
@@ -458,7 +511,7 @@
       for (const p of g.pickups) if (!sentP.has(p.id)) { sentP.add(p.id); np.push(g.staticPickup(p)); }
       if (sentZ.size > 400) { const live = new Set(g.zombies.map((q) => q.id)); sentZ = new Set([...sentZ].filter((i) => live.has(i))); }
       if (sentP.size > 400) { const live = new Set(g.pickups.map((q) => q.id)); sentP = new Set([...sentP].filter((i) => live.has(i))); }
-      const snap = g.makeSnapshot(nz, np); snap.t = "snap";
+      const snap = g.makeSnapshot(nz, np); snap.t = "snap"; snap.ns = Math.round(performance.now());   // ns: hora da saída (para medir atraso); "w" já é a onda
       // itens pessoais (Infecção): cada jogador só recebe os seus
       const own = g.pickups.map((k) => k.own || ""), pessoal = own.some((o) => o);
       const VM = g.gm === "pvp" ? g.pvVisMap() : null;                  // anti-wallhack: cada convidado só recebe os inimigos que enxerga
@@ -473,7 +526,7 @@
         for (const id of rest) { const s = s0 || JSON.stringify(forId(snap, id)); try { st.ws.send(JSON.stringify({ t: "snap", to: id }).slice(0, -1) + "," + s.slice(1)); } catch (e) {} }
       }
       for (const id of fullIds) {
-        const full = g.makeSnapshot(g.zombies.map((q) => g.staticZombie(q)), g.pickups.map((p) => g.staticPickup(p))); full.t = "snap"; send(forId(full, id), id); lobby[id].needFull = false;
+        const full = g.makeSnapshot(g.zombies.map((q) => g.staticZombie(q)), g.pickups.map((p) => g.staticPickup(p))); full.t = "snap"; full.ns = Math.round(performance.now()); send(forId(full, id), id); lobby[id].needFull = false;
       }
     }
     let clawCd = 0;
