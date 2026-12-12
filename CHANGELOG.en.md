@@ -1,5 +1,9 @@
 # What's new — Arena Zumbi
 
+## Real hands on the grenade (12/12/2026)
+- Championship rooms: the grenade and the smoke are now held as in the army manual, with the thumb over the safety lever, the fingers around the body and the pull ring facing the other hand.
+- The left hand comes in with its back up and the thumb pointing right, hooks the index finger in the ring, twists and pulls the pin straight out before the throw.
+
 ## Grenades in hand, new map and connection warning (12/12/2026)
 - Championship rooms: the smoke (G) and the grenade (H) are now thrown by the player. The key takes the grenade out; a click makes the left hand pull the pin and the right hand throw it where you aim. Pressing the same key again puts it away without using it.
 - New smoke and grenade models, in hand and in flight, held by the game's hands at real size.

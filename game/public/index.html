@@ -926,7 +926,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202612120021, GAME_NOTES = {"t": "Granadas na mão, mapa novo e aviso de conexão (12/12/2026)", "b": ["Sala de campeonato: a fumaça (G) e a granada (H) agora são arremessadas pelo próprio jogador. A tecla tira a granada na mão; o clique faz a mão esquerda puxar o pino e a direita arremessar para onde você mira. Apertar a mesma tecla de novo guarda sem gastar.", "Modelos novos de fumaça e granada, na mão e voando, seguros pelas mãos do jogo em tamanho real.", "Mapa novo da sala de campeonato: quadrado de 72 x 72 m, com muito mais cobertura e os times nascendo em cantos opostos (em cima à esquerda e embaixo à direita).", "Corrigido o nascimento da primeira rodada, que às vezes saía fora do lugar.", "Online: aviso de ping e perda de pacotes no estilo CS, que só aparece quando a conexão está ruim e some quando volta ao normal. Também aparece para quem foi eliminado ou está assistindo."], "en": {"t": "Grenades in hand, new map and connection warning (12/12/2026)", "b": ["Championship rooms: the smoke (G) and the grenade (H) are now thrown by the player. The key takes the grenade out; a click makes the left hand pull the pin and the right hand throw it where you aim. Pressing the same key again puts it away without using it.", "New smoke and grenade models, in hand and in flight, held by the game's hands at real size.", "New championship room map: a 72 x 72 m square with much more cover, and teams spawning in opposite corners (top left and bottom right).", "Fixed the first-round spawn, which sometimes ended up in the wrong place.", "Online: CS-style ping and packet loss warning that only shows up when the connection is bad and goes away when it is back to normal. It also shows for players who were eliminated or are spectating."]}, "es": {"t": "Granadas en la mano, mapa nuevo y aviso de conexión (12/12/2026)", "b": ["Salas de campeonato: el humo (G) y la granada (H) ahora los lanza el propio jugador. La tecla saca la granada a la mano; el clic hace que la mano izquierda quite el seguro y la derecha la lance hacia donde apuntas. Pulsar la misma tecla otra vez la guarda sin gastarla.", "Modelos nuevos de humo y granada, en la mano y en el aire, sostenidos por las manos del juego a tamaño real.", "Mapa nuevo de las salas de campeonato: un cuadrado de 72 x 72 m con mucha más cobertura y los equipos apareciendo en esquinas opuestas (arriba a la izquierda y abajo a la derecha).", "Corregida la aparición de la primera ronda, que a veces quedaba fuera de lugar.", "Online: aviso de ping y pérdida de paquetes al estilo CS, que solo aparece cuando la conexión va mal y desaparece cuando vuelve a la normalidad. También aparece para quien fue eliminado o está mirando."]}};
+const GAME_VERSION = 202612120926, GAME_NOTES = {"t": "Mãos de verdade na granada (12/12/2026)", "b": ["Sala de campeonato: a granada e a fumaça agora são seguradas como no manual do exército, com o polegar sobre a alavanca, os dedos em volta do corpo e a argola virada para a outra mão.", "A mão esquerda vem com o dorso para cima e o polegar para a direita, engancha o indicador na argola, gira e puxa o pino reto para fora antes do arremesso."], "en": {"t": "Real hands on the grenade (12/12/2026)", "b": ["Championship rooms: the grenade and the smoke are now held as in the army manual, with the thumb over the safety lever, the fingers around the body and the pull ring facing the other hand.", "The left hand comes in with its back up and the thumb pointing right, hooks the index finger in the ring, twists and pulls the pin straight out before the throw."]}, "es": {"t": "Manos de verdad en la granada (12/12/2026)", "b": ["Salas de campeonato: la granada y el humo ahora se sostienen como en el manual del ejército, con el pulgar sobre la palanca, los dedos alrededor del cuerpo y la anilla mirando hacia la otra mano.", "La mano izquierda llega con el dorso hacia arriba y el pulgar hacia la derecha, engancha el índice en la anilla, gira y saca el seguro en línea recta antes del lanzamiento."]}};
 (function () {   // todo o jogo fica fechado aqui dentro: nada do motor (Logic, partida, carteira) fica ao alcance do console
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
@@ -14336,41 +14336,65 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     let act = false, kind = "", phase = "", t = 0, released = false, onRel = null, want = false, grabbed = false, dbg = null;
     const DEPLOY = 0.32, PIN = 0.46, THROW = 0.52, REL = 0.24, GRAB = 0.2;
     // poses da mão direita no espaço do viewmodel: [x, y, z, rx, ry, rz]
-    const K_HOLD = [0.14, -0.125, -0.34, 0.6, -1.0, 0.35];
-    const K_PIN = [0.11, -0.11, -0.35, 0.7, -1.2, 0.3];
-    const K_THROW = [[0, K_PIN], [0.15, [0.2, -0.07, -0.31, 0.95, -1.1, 0.35]], [0.28, [0.04, -0.04, -0.64, -0.8, -0.9, 0.1]], [THROW, [-0.02, -0.55, -0.5, -1.4, -0.8, 0.0]]];
-    const LROT = [0.6, 0.3, -1.2]; let GROT = Math.PI;      // LROT: mão esquerda virada para a direita, de frente para a granada
+    const K_HOLD = [0.14, -0.125, -0.34, 0.4, -0.2, 0.2];
+    const K_PIN = [0.11, -0.11, -0.35, 0.45, -0.05, 0.15];
+    const K_THROW = [[0, K_PIN], [0.15, [0.2, -0.07, -0.31, 0.95, -0.25, 0.35]], [0.28, [0.04, -0.04, -0.64, -0.8, -0.1, 0.1]], [THROW, [-0.02, -0.55, -0.5, -1.4, 0.0, 0.0]]];
+    const LROT = [0.35, -1.1, -1.0]; let GROT = Math.PI;      // LROT: mão esquerda virada para a direita, de frente para a granada
     const sm = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
     const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k);
     function keys(K, tt) {
       for (let i = 1; i < K.length; i++) if (tt <= K[i][0]) return mix(K[i - 1][1], K[i][1], sm((tt - K[i - 1][0]) / (K[i][0] - K[i - 1][0])));
       return K[K.length - 1][1].slice();
     }
-    // mão direita segurando de verdade: palma atrás/à direita, 4 dedos curvados pela frente seguindo a curva do corpo
-    // (o comprimento real de cada dedo decide até onde ele chega; nada de dar volta inteira), polegar em cima na alavanca.
+    // mão direita segurando como no manual do exército (FM 3-23.30): granada em pé, alavanca apoiada entre a 1ª e a 2ª junta do
+    // polegar, os outros dedos em volta do corpo e a argola do lado oposto à palma, virada para a mão esquerda.
+    // Ângulos em volta do eixo da granada: 0 = direita (+x), π/2 = trás (+z, onde fica a alavanca), π = esquerda, -π/2 = frente.
     // R(y): raio do corpo na altura y (centro do corpo = 0). Medidas em metros, como a mão das armas.
-    function gripHand(M, R, ys, thumbY) {
+    function gripHand(M, R, ys, ty0, ty1) {
       const h = new THREE.Group(), fingers = [];
-      const TH0 = 0.75, rks = [0.0094, 0.0097, 0.0091, 0.008], Ls = [0.074, 0.08, 0.075, 0.06];
-      for (let i = 0; i < 4; i++) {
-        const y = ys[i], rk = rks[i], rho = R(y) + rk * 0.92, span = Math.min(2.5, Ls[i] / rho), seg = [0, 0.44, 0.74, 1];
-        const pts = seg.map((u) => { const a = TH0 - span * u; return [rho * Math.cos(a), y - u * 0.004, rho * Math.sin(a)]; });
+      const TH0 = -0.12, rks = [0.0094, 0.0097, 0.0091, 0.008], Ls = [0.074, 0.08, 0.075, 0.06];
+      const at = (a, rr, y) => [rr * Math.cos(a), y, rr * Math.sin(a)];
+      for (let i = 0; i < 4; i++) {                              // dedos: da palma (direita) pela frente até o lado esquerdo
+        const y = ys[i], rk = rks[i], rho = R(y) + rk * 0.92, span = Math.min(2.4, Ls[i] / rho), seg = [0, 0.44, 0.74, 1];
+        const pts = seg.map((u) => at(TH0 - span * u, rho, y - u * 0.004));
         fingers.push(HK.finger(h, M.glove, pts, [rk * 1.1, rk, rk * 0.95, rk * 0.86], new THREE.Vector3(0, 1, 0), [0.25, 0.6, 0.5]));
-        const a = TH0 + 0.05, rp = rho + rk * 0.5; HK.ball(h, M.pad, rp * Math.cos(a), y, rp * Math.sin(a), 0.0075, rk * 0.85, 0.0075);   // protetor do nó
+        const k = at(TH0 + 0.06, rho + rk * 0.5, y); HK.ball(h, M.pad, k[0], k[1], k[2], 0.0075, rk * 0.85, 0.0075);   // protetor do nó
       }
-      // palma: atrás e à direita do corpo, encostada nele
-      const R0 = R(-0.004), pa = 1.05, pr = R0 + 0.013, pg = new THREE.Group();
+      // palma: no lado direito, encostada no corpo
+      const R0 = R(-0.004), pa = 0.38, pr = R0 + 0.013, pg = new THREE.Group();
       pg.position.set(pr * Math.cos(pa), -0.006, pr * Math.sin(pa)); pg.rotation.y = -pa; h.add(pg);
       HK.ball(pg, M.glove, 0, 0, 0, 0.014, 0.043, 0.036);
-      HK.ball(pg, M.glove, -0.004, -0.03, 0.012, 0.013, 0.02, 0.026);              // calcanhar da mão
-      // polegar: sai da base da palma por trás e deita por cima, segurando a alavanca
-      const tb = [pr * Math.cos(pa + 0.75), -0.004, pr * Math.sin(pa + 0.75)];
-      const thumb = HK.finger(h, M.glove, [tb, [0.012, thumbY - 0.016, R(thumbY - 0.016) + 0.016], [0.004, thumbY - 0.002, R(thumbY) * 0.55 + 0.012], [-0.006, thumbY + 0.004, 0.006]],
-        [0.0118, 0.0108, 0.0099, 0.009], new THREE.Vector3(1, 0, 0), [0.25, 0.5, 0.5]);
-      // antebraço saindo do pulso, para trás e para baixo
-      const arm = new THREE.Group(); arm.position.set(pr * Math.cos(pa) - 0.004, -0.046, pr * Math.sin(pa) + 0.008); arm.rotation.set(1.05, 0.55, 0); h.add(arm);
+      HK.ball(pg, M.glove, -0.003, -0.03, 0.014, 0.013, 0.02, 0.026);              // calcanhar da mão
+      HK.ball(h, M.glove, ...at(0.95, R(-0.02) + 0.012, -0.022), 0.017, 0.022, 0.017);   // monte do polegar, atrás
+      // polegar: em pé, deitado sobre a alavanca (atrás do corpo), da base até perto da espoleta
+      const tR = (y) => R(Math.min(y, ty1 - 0.004)) + 0.0115;
+      const thumb = HK.finger(h, M.glove, [at(1.05, tR(ty0), ty0), at(1.4, tR(ty0 + 0.022), ty0 + 0.022), at(1.55, tR(ty1 - 0.016), ty1 - 0.016), at(1.6, tR(ty1), ty1)],
+        [0.0118, 0.0108, 0.0099, 0.009], new THREE.Vector3(1, 0, 0), [0.2, 0.4, 0.4]);
+      // antebraço saindo do pulso, para baixo e para trás
+      const arm = new THREE.Group(); arm.position.set(pr * Math.cos(pa) + 0.002, -0.048, pr * Math.sin(pa) + 0.004); arm.rotation.set(1.15, 0.75, 0); h.add(arm);
       HK.forearm(M, arm, 1);
       return { g: h, fingers, thumb };
+    }
+    // mão esquerda como na foto de referência (primeira pessoa): dorso para cima, braço vindo de baixo à esquerda,
+    // polegar apontando para a direita; o indicador engancha na argola. Pulso na origem, mão para -z, dorso para +y, polegar em +x.
+    const HOOK = new THREE.Vector3(0.027, -0.03, -0.14);
+    function pinHand(M) {
+      const h = new THREE.Group();
+      HK.ball(h, M.glove, 0.0, 0.0, -0.045, 0.04, 0.014, 0.046);                    // dorso/palma
+      HK.ball(h, M.glove, 0.03, -0.012, -0.03, 0.017, 0.015, 0.024);                // monte do polegar
+      const kn = [[0.027, 0.0095], [0.008, 0.0098], [-0.011, 0.0092], [-0.028, 0.0082]];
+      let index = null;
+      kn.forEach(([x, rk], i) => {
+        HK.ball(h, M.pad, x, 0.011, -0.083, 0.008, 0.0045, 0.008);                  // protetor do nó
+        if (i === 0) index = HK.finger(h, M.glove, [[x, 0.002, -0.085], [x + 0.002, -0.004, -0.124], [x + 0.002, -0.02, -0.146], [HOOK.x, -0.036, -0.138]],
+          [rk * 1.1, rk, rk * 0.95, rk * 0.86], new THREE.Vector3(1, 0, 0), [0.3, 0.6, 0.5]);
+        else HK.finger(h, M.glove, [[x, 0.002, -0.085], [x, -0.008, -0.118], [x, -0.03, -0.122], [x, -0.04, -0.104]],
+          [rk * 1.1, rk, rk * 0.95, rk * 0.86], new THREE.Vector3(1, 0, 0), [0.3, 0.6, 0.5]);
+      });
+      HK.finger(h, M.glove, [[0.036, -0.012, -0.026], [0.054, -0.015, -0.05], [0.066, -0.012, -0.074], [0.074, -0.008, -0.094]],
+        [0.0118, 0.0108, 0.0099, 0.009], new THREE.Vector3(0, 1, 0), [0.2, 0.4, 0.4]);   // polegar para a direita
+      const arm = new THREE.Group(); arm.position.set(0, -0.002, -0.004); h.add(arm); HK.forearm(M, arm, 1);
+      return { g: h, index };
     }
     function buildModels() {
       const mats = {}, mk = (c) => mats[c] || (mats[c] = new THREE.MeshStandardMaterial({ color: Math.max(c, 0x262626) === c ? c : 0x262626, roughness: 0.72, metalness: 0.05, flatShading: true }));
@@ -14378,8 +14402,8 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
         const o = GrenMdl.make(k, mk, true);
         o.g.position.y = k === "frag" ? -0.0035 : 0; o.g.rotation.y = GROT;   // centro do corpo na origem; alavanca contra a palma, argola para a mão esquerda
         // granada: esfera de 6,8 cm; fumaça: lata de 5 cm de diâmetro
-        const hand = k === "frag" ? gripHand(HM, (y) => Math.sqrt(Math.max(0.00012, 0.034 * 0.034 - y * y)), [0.014, -0.004, -0.02, -0.031], 0.03)
-          : gripHand(HM, () => 0.025, [0.018, 0.0, -0.018, -0.034], 0.056);
+        const hand = k === "frag" ? gripHand(HM, (y) => Math.sqrt(Math.max(0.00012, 0.034 * 0.034 - y * y)), [0.016, -0.002, -0.019, -0.031], -0.022, 0.03)
+          : gripHand(HM, () => 0.025, [0.018, 0.0, -0.018, -0.034], -0.024, 0.052);
         models[k] = { g: o.g, ring: o.ring, hand, home: { p: o.ring.position.clone(), r: o.ring.rotation.clone() } };
         o.g.visible = false; hand.g.visible = false; hold.add(o.g); rh.add(hand.g);
       }
@@ -14391,7 +14415,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       rh = new THREE.Group(); G.add(rh);
       HM = M; hold = new THREE.Group(); rh.add(hold);
       lh = new THREE.Group(); G.add(lh);
-      lr = HK.fist(M, lh, -1, { wd: 0.01, gd: 0.008, armX: 1.0, armY: 0.5, thumbY: 0.02 });
+      lr = pinHand(M); lh.add(lr.g);
       lh.visible = false;
       buildModels();
     }
@@ -14415,7 +14439,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     }
     const holding = () => act && (phase === "deploy" || phase === "hold");
     function stop() { act = false; want = false; dbg = null; if (G) G.visible = false; }
-    const _v = new THREE.Vector3();
+    const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion();
     function place(o, P) { o.position.set(P[0], P[1], P[2]); o.rotation.set(P[3], P[4], P[5]); }
     function update(g, dt) {
       if (!act) return;
@@ -14446,16 +14470,20 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       if (phase === "pullpin") {
         rh.updateMatrix(); hold.updateMatrix(); models[kind].g.updateMatrix();
         _v.copy(ringHome.p).applyMatrix4(models[kind].g.matrix).applyMatrix4(hold.matrix).applyMatrix4(rh.matrix);
-        const R = [_v.x - 0.012, _v.y + 0.002, _v.z + 0.006].concat(LROT);
-        const S0 = [-0.12, -0.46, -0.3, 0.9, 0.2, -1.0], S2 = [R[0] - 0.2, R[1] - 0.09, R[2] + 0.05, 0.5, 0.15, -1.1];
-        if (t < GRAB) L = mix(S0, R, sm(t / GRAB));
-        else L = mix(R, S2, sm((t - GRAB - 0.04) / (PIN - GRAB - 0.04)));
-        lgrip = t < GRAB - 0.03 ? -0.25 : 0.45;
-        if (t >= GRAB && !grabbed) { grabbed = true; lh.add(ring); ring.position.set(0.004, 0.0, -0.012); ring.rotation.set(0, 0.4, 0.3); if (!dbg) Snd.play("switch", 0.7, 1.6); }
+        // engancha o indicador na argola, gira um quarto de volta e puxa reto para fora (para a esquerda)
+        const tw = sm((t - GRAB) / 0.07), out = sm((t - GRAB - 0.05) / (PIN - GRAB - 0.05));
+        const rot = [LROT[0], LROT[1], LROT[2] + tw * 0.45];
+        let tgt;
+        if (t < GRAB) { const e = sm(t / GRAB); tgt = [_v.x - 0.16 * (1 - e), _v.y - 0.3 * (1 - e), _v.z + 0.06 * (1 - e)]; }
+        else tgt = [_v.x - 0.2 * out, _v.y - 0.05 * out - out * out * 0.12, _v.z + 0.05 * out];
+        lh.rotation.set(rot[0], rot[1], rot[2]); _q.setFromEuler(lh.rotation); _w.copy(HOOK).applyQuaternion(_q);
+        L = [tgt[0] - _w.x, tgt[1] - _w.y, tgt[2] - _w.z].concat(rot);
+        lgrip = t < GRAB - 0.05 ? -0.35 : 0.25;
+        if (t >= GRAB && !grabbed) { grabbed = true; lh.add(ring); ring.position.copy(HOOK); ring.position.y -= 0.004; ring.rotation.set(0, 0, 1.2); if (!dbg) Snd.play("switch", 0.7, 1.6); }
         if (t < GRAB && grabbed) { grabbed = false; resetRing(); }
       }
       lh.visible = !!L;
-      if (L) { place(lh, L); HK.pose(lr, { grip: lgrip, thumb: lgrip * 0.6, rx: 0 }); }
+      if (L) { place(lh, L); lr.index.set(lgrip); }
     }
     function setModel(k, obj) { ensure(); const m = models[k]; if (!m || !obj) return; hold.remove(m.g); m.g = obj.g || obj; if (obj.ring) { m.ring = obj.ring; m.home = { p: obj.ring.position.clone(), r: obj.ring.rotation.clone() }; } m.g.visible = false; hold.add(m.g); }
     return { start, fire, update, stop, busy: () => act, holding, kind: () => kind, prebuild: ensure, setModel, _K: { LROT, K_HOLD, K_PIN, K_THROW, models: () => models, setRot: (r) => { GROT = r; for (const k in models) models[k].g.rotation.y = r; } }, _dbg: (k, ph, tt) => { if (!act) start(k, null); dbg = [ph, tt]; } };

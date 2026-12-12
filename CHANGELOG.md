@@ -1,5 +1,9 @@
 # Novidades — Arena Zumbi
 
+## Mãos de verdade na granada (12/12/2026)
+- Sala de campeonato: a granada e a fumaça agora são seguradas como no manual do exército, com o polegar sobre a alavanca, os dedos em volta do corpo e a argola virada para a outra mão.
+- A mão esquerda vem com o dorso para cima e o polegar para a direita, engancha o indicador na argola, gira e puxa o pino reto para fora antes do arremesso.
+
 ## Granadas na mão, mapa novo e aviso de conexão (12/12/2026)
 - Sala de campeonato: a fumaça (G) e a granada (H) agora são arremessadas pelo próprio jogador. A tecla tira a granada na mão; o clique faz a mão esquerda puxar o pino e a direita arremessar para onde você mira. Apertar a mesma tecla de novo guarda sem gastar.
 - Modelos novos de fumaça e granada, na mão e voando, seguros pelas mãos do jogo em tamanho real.

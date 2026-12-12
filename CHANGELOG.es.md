@@ -1,5 +1,9 @@
 # Novedades — Arena Zumbi
 
+## Manos de verdad en la granada (12/12/2026)
+- Salas de campeonato: la granada y el humo ahora se sostienen como en el manual del ejército, con el pulgar sobre la palanca, los dedos alrededor del cuerpo y la anilla mirando hacia la otra mano.
+- La mano izquierda llega con el dorso hacia arriba y el pulgar hacia la derecha, engancha el índice en la anilla, gira y saca el seguro en línea recta antes del lanzamiento.
+
 ## Granadas en la mano, mapa nuevo y aviso de conexión (12/12/2026)
 - Salas de campeonato: el humo (G) y la granada (H) ahora los lanza el propio jugador. La tecla saca la granada a la mano; el clic hace que la mano izquierda quite el seguro y la derecha la lance hacia donde apuntas. Pulsar la misma tecla otra vez la guarda sin gastarla.
 - Modelos nuevos de humo y granada, en la mano y en el aire, sostenidos por las manos del juego a tamaño real.
