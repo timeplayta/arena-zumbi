@@ -1,5 +1,10 @@
 # Novedades — Arena Zumbi
 
+## Humo más justo y ropa corregida (15/12/2026)
+- Salas de campeonato: el disparo ahora abre en el humo solo un agujero pequeño, de unos 40 cm, en el camino de la bala (antes abría un hueco de más de 1,5 m). El humo también se cierra más rápido: 0,8 s después del último disparo. El hueco de la explosión de la granada se cierra en 2,2 s.
+- Zombis con falda y vestido: la tela ahora cae como un paño y cubre la pierna al caminar y correr, en lugar de que la pierna atraviese la ropa.
+- El modo Edificio salió del juego por ahora: se está rehaciendo y volverá cuando esté listo.
+
 ## Online con conexión directa (12/12/2026)
 - Online: los jugadores ahora se conectan directamente entre sí. El servidor de la sala está en EE. UU. y, antes, cada mensaje cruzaba el continente dos veces (unos 300 ms de ping entre jugadores en Brasil). Ahora solo presenta a los jugadores y el juego va directo de un dispositivo al otro, con un ping mucho más bajo.
 - Si tu red no permite la conexión directa (algunas redes 4G y de empresa), el juego sigue por el servidor como antes, sin que tengas que hacer nada.

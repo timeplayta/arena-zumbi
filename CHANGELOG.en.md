@@ -1,5 +1,10 @@
 # What's new — Arena Zumbi
 
+## Fairer smoke and fixed clothing (12/15/2026)
+- Championship rooms: a shot now opens only a small hole of about 40 cm in the smoke, along the bullet's path (before it opened a hole over 1.5 m wide). The smoke also closes faster: 0.8 s after the last shot. The hole from a grenade explosion closes in 2.2 s.
+- Zombies in skirts and dresses: the fabric now hangs like cloth and covers the leg when walking and running, instead of the leg going through the clothes.
+- The Building mode has been removed for now: it is being rebuilt and will return when it is ready.
+
 ## Online with direct connection (12/12/2026)
 - Online: players now connect directly to each other. The room server is in the US and, before, every message crossed the continent twice (around 300 ms of ping between players in Brazil). Now it only introduces the players and the game goes straight from one device to the other, with much lower ping.
 - If your network does not allow a direct connection (some 4G and company networks), the game keeps going through the server as before, with nothing for you to do.

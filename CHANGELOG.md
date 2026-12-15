@@ -1,5 +1,10 @@
 # Novidades — Arena Zumbi
 
+## Fumaça mais justa e roupas corrigidas (15/12/2026)
+- Sala de campeonato: o tiro agora abre na fumaça só um furo pequeno, de uns 40 cm, no caminho da bala (antes abria um buraco de mais de 1,5 m). A fumaça também fecha mais rápido: 0,8 s depois do último tiro. O buraco da explosão da granada fecha em 2,2 s.
+- Zumbis de saia e vestido: o tecido agora cai como pano e cobre a perna ao andar e correr, em vez de a perna atravessar a roupa.
+- O modo Prédio saiu do jogo por enquanto: ele está sendo refeito e volta quando estiver pronto.
+
 ## Online com conexão direta (12/12/2026)
 - Online: os jogadores agora se conectam direto um ao outro. O servidor da sala fica nos EUA e, antes, toda mensagem atravessava o continente duas vezes (por volta de 300 ms de ping entre jogadores no Brasil). Agora ele só apresenta os jogadores e o jogo vai direto de um aparelho para o outro, com o ping bem mais baixo.
 - Se a sua rede não permitir a conexão direta (alguns 4G e redes de empresa), o jogo continua pelo servidor como antes, sem fazer nada.

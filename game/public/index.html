@@ -926,7 +926,7 @@ table.sc td:first-child { font-family: var(--font-display); font-size: 22px; col
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const GAME_VERSION = 202612121605, GAME_NOTES = {"t": "Online com conexão direta (12/12/2026)", "b": ["Online: os jogadores agora se conectam direto um ao outro. O servidor da sala fica nos EUA e, antes, toda mensagem atravessava o continente duas vezes (por volta de 300 ms de ping entre jogadores no Brasil). Agora ele só apresenta os jogadores e o jogo vai direto de um aparelho para o outro, com o ping bem mais baixo.", "Se a sua rede não permitir a conexão direta (alguns 4G e redes de empresa), o jogo continua pelo servidor como antes, sem fazer nada.", "O aviso de rede passou a medir a conexão direta e a contar os pacotes que se perderam de fato."], "en": {"t": "Online with direct connection (12/12/2026)", "b": ["Online: players now connect directly to each other. The room server is in the US and, before, every message crossed the continent twice (around 300 ms of ping between players in Brazil). Now it only introduces the players and the game goes straight from one device to the other, with much lower ping.", "If your network does not allow a direct connection (some 4G and company networks), the game keeps going through the server as before, with nothing for you to do.", "The network warning now measures the direct connection and counts packets that were actually lost."]}, "es": {"t": "Online con conexión directa (12/12/2026)", "b": ["Online: los jugadores ahora se conectan directamente entre sí. El servidor de la sala está en EE. UU. y, antes, cada mensaje cruzaba el continente dos veces (unos 300 ms de ping entre jugadores en Brasil). Ahora solo presenta a los jugadores y el juego va directo de un dispositivo al otro, con un ping mucho más bajo.", "Si tu red no permite la conexión directa (algunas redes 4G y de empresa), el juego sigue por el servidor como antes, sin que tengas que hacer nada.", "El aviso de red ahora mide la conexión directa y cuenta los paquetes que realmente se perdieron."]}};
+const GAME_VERSION = 202612151359, GAME_NOTES = {"t": "Fumaça mais justa e roupas corrigidas (15/12/2026)", "b": ["Sala de campeonato: o tiro agora abre na fumaça só um furo pequeno, de uns 40 cm, no caminho da bala (antes abria um buraco de mais de 1,5 m). A fumaça também fecha mais rápido: 0,8 s depois do último tiro. O buraco da explosão da granada fecha em 2,2 s.", "Zumbis de saia e vestido: o tecido agora cai como pano e cobre a perna ao andar e correr, em vez de a perna atravessar a roupa.", "O modo Prédio saiu do jogo por enquanto: ele está sendo refeito e volta quando estiver pronto."], "en": {"t": "Fairer smoke and fixed clothing (12/15/2026)", "b": ["Championship rooms: a shot now opens only a small hole of about 40 cm in the smoke, along the bullet's path (before it opened a hole over 1.5 m wide). The smoke also closes faster: 0.8 s after the last shot. The hole from a grenade explosion closes in 2.2 s.", "Zombies in skirts and dresses: the fabric now hangs like cloth and covers the leg when walking and running, instead of the leg going through the clothes.", "The Building mode has been removed for now: it is being rebuilt and will return when it is ready."]}, "es": {"t": "Humo más justo y ropa corregida (15/12/2026)", "b": ["Salas de campeonato: el disparo ahora abre en el humo solo un agujero pequeño, de unos 40 cm, en el camino de la bala (antes abría un hueco de más de 1,5 m). El humo también se cierra más rápido: 0,8 s después del último disparo. El hueco de la explosión de la granada se cierra en 2,2 s.", "Zombis con falda y vestido: la tela ahora cae como un paño y cubre la pierna al caminar y correr, en lugar de que la pierna atraviese la ropa.", "El modo Edificio salió del juego por ahora: se está rehaciendo y volverá cuando esté listo."]}};
 (function () {   // todo o jogo fica fechado aqui dentro: nada do motor (Logic, partida, carteira) fica ao alcance do console
   // ===================== IDIOMAS (inglês, espanhol, português) =====================
   // O jogo é escrito em português. Este tradutor troca, na tela, todo texto que aparece (menus, HUD, avisos, mensagens do servidor).
@@ -957,7 +957,7 @@ const GAME_VERSION = 202612121605, GAME_NOTES = {"t": "Online com conexão diret
          ": invisible e inmune hasta que se materializa para alzar una espada gigante y partir el suelo. Las grietas queman y te frenan durante 10 segundos. Gana monedas y gástalas en la Tienda."],
       "Jogar": ["Play", "Jugar"], "Jogar de novo": ["Play again", "Jugar de nuevo"],
       // ---------- Modo Prédio ----------
-      "Modo de jogo": ["Game mode", "Modo de juego"], "Arena": ["Arena", "Arena"], "Prédio": ["Building", "Edificio"],
+      "Modo de jogo": ["Game mode", "Modo de juego"], "Arena": ["Arena", "Arena"], "Prédio": ["Building", "Edificio"], "Laboratório": ["Lab", "Laboratorio"], "Sala personalizada offline": ["Offline custom room", "Sala personalizada sin conexión"], "A mesma sala do online (rodadas, placar, fumaça e granada), sem internet. Você escolhe quantos bots entram em cada time.": ["The same room as online (rounds, scoreboard, smoke and grenade), without internet. You choose how many bots join each team.", "La misma sala del online (rondas, marcador, humo y granada), sin internet. Tú eliges cuántos bots entran en cada equipo."], "Criar sala offline": ["Create offline room", "Crear sala sin conexión"], "+ BOT": ["+ BOT", "+ BOT"], "Tirar bot": ["Remove bot", "Quitar bot"], "Sala offline: coloque bots nos lugares vazios.": ["Offline room: put bots in the empty seats.", "Sala sin conexión: pon bots en los lugares vacíos."], "Mapa livre para invocar e testar zumbis.": ["Free map to summon and test zombies.", "Mapa libre para invocar y probar zombis."], "Entrar no laboratório": ["Enter the lab", "Entrar al laboratorio"], "Entrar no prédio": ["Enter the building", "Entrar al edificio"],
       "Ondas de zumbis, chefes e recordes.": ["Zombie waves, bosses and high scores.", "Oleadas de zombis, jefes y récords."],
       "Suba andar por andar no escuro, só com a lanterna, até o helicóptero no terraço.": ["Climb floor by floor in the dark, with only your flashlight, up to the helicopter on the roof.", "Sube piso a piso en la oscuridad, solo con la linterna, hasta el helicóptero de la azotea."],
       "Escuro total: só a lanterna (a bateria acaba). Ande agachado para não fazer barulho, se esconda nos armários grandes, jogue garrafas para distrair e ache a escada de cada andar. No terraço, corra até o helicóptero.":
@@ -3261,7 +3261,7 @@ const Logic = (function () {
       if (this.gm === "infect") { this.updateInfect(dt); this.updateZombies(dt); this.updatePickups(dt); this.updateBoosts(dt); this.updatePots(dt); }
       else if (this.gm === "explore") { this.updateBoosts(dt); }
       else if (this.gm === "predio") { this.updateTower(dt); this.updateZombies(dt); this.updatePickups(dt); }
-      else if (this.gm === "dev") { this.updateZombies(dt * (this.zts === undefined ? 1 : this.zts)); this.updatePickups(dt); }   // Zumbi Developer: sem ondas
+      else if (this.gm === "dev") { this.updateZombies(dt * (this.zts === undefined ? 1 : this.zts)); this.updatePickups(dt); this.updatePots(dt); }   // Zumbi Developer: sem ondas (+ fumaça e granada de teste)
       else if (this.gm === "pvp") { this.updatePvp(dt); if (this.zombies.length) this.updateZombies(dt); this.updatePots(dt); this.pvHist(); return; }   // + granadas de fumaça     // sala personalizada: sem zumbis, rodadas entre jogadores
       else { this.updateWaves(dt); this.updateZombies(dt); this.updatePickups(dt); this.updateCracks(dt); }
       if (this.coop && !this.alive && !this.reviveWait && !this.over && !this.others.some((o) => o.alive)) this.over = true;   // (a sala personalizada sai antes, em updatePvp)
@@ -3404,11 +3404,11 @@ const Logic = (function () {
     //  cura: nuvem de 3,5 m por 6 s, +16 de vida/s para os humanos dentro
     // =====================================================================================================
     throwPotion(id, k, o, d) {                                        // anfitrião: cria a garrafa voando
-      const pvp = this.gm === "pvp";
+      const dev = this.gm === "dev", pvp = this.gm === "pvp" || dev;   // Zumbi Developer: fumaça e granada à vontade no laboratório (offline)
       if (pvp ? k !== "smoke" && k !== "frag" : this.gm !== "infect" || (k !== "fire" && k !== "heal")) return false;
-      const me = id === this.coop.id, q = me ? { team: this.team || "h", alive: this.alive } : this.remote(id);
+      const me = dev || id === this.coop.id, q = me ? { team: this.team || "h", alive: this.alive } : this.remote(id);
       if (!q || !q.alive || (!pvp && (q.team || "h") !== "h")) return false;
-      if (pvp) {                                                      // sala personalizada: 1 fumaça por jogador a cada rodada
+      if (pvp && !dev) {                                                      // sala personalizada: 1 fumaça por jogador a cada rodada
         const P = this.pv; if (!P || P.ph !== "play") return false;
         P.sm = P.sm || {}; const key = id + ":" + k; if ((P.sm[key] || 0) >= 1) return false; P.sm[key] = (P.sm[key] || 0) + 1;   // 1 de cada tipo
       }
@@ -3419,7 +3419,7 @@ const Logic = (function () {
     }
     myThrow(k) {                                                      // jogador local: direção da mira
       if (this.potCd > 0 || !this.alive) return null;
-      if (this.gm === "pvp" ? (k !== "smoke" && k !== "frag") || this.spec || !this.pv || this.pv.ph !== "play" : (this.team || "h") !== "h" || this.gm !== "infect") return null;
+      if (this.gm === "dev" ? k !== "smoke" && k !== "frag" : this.gm === "pvp" ? (k !== "smoke" && k !== "frag") || this.spec || !this.pv || this.pv.ph !== "play" : (this.team || "h") !== "h" || this.gm !== "infect") return null;
       this.potCd = POT.cd;
       const cp = Math.cos(this.pitch), d = [-Math.sin(this.yaw) * cp, Math.cos(this.yaw) * cp, Math.sin(this.pitch)];
       const o = [this.px + d[0] * 0.4, this.py + d[1] * 0.4, (this.gz || 0) + EYE_H - CROUCH_DROP * (this.crouchT || 0) - 0.15];
@@ -3490,6 +3490,16 @@ const Logic = (function () {
     fragBoom(p) {
       const F = POT.frag, gz = groundAt(p.x, p.y, p.z + 0.3), z = Math.max(p.z, gz);
       this.events.push(["frag_boom", p.x, p.y, z]);
+      if (this.gm === "dev") {                                        // laboratório: a explosão fere os zumbis invocados (para testar o raio)
+        for (const q of this.zombies) {
+          if (q.state === "dead") continue;
+          const d = Math.hypot(q.x - p.x, q.y - p.y, ((q.gz || 0) + 1) - (z + 0.3));
+          if (d >= F.r || segBlocked(p.x, p.y, q.x, q.y, Math.min(z + 0.5, (q.gz || 0) + 1.2))) continue;
+          const dmg = F.dmg * Math.pow(1 - d / F.r, 1.3); if (dmg < 2) continue;
+          const sv = this._shooter; this._shooter = null; try { this.damageZombie(q, dmg, "body", [q.x, q.y, (q.gz || 0) + 1.1], { melee: true, knock: 0 }); } finally { this._shooter = sv; }
+        }
+        return;
+      }
       if (!this.pv || this.pv.ph !== "play") return;
       const own = p.own, o = own && own !== this.coop.id ? this.remote(own) : null;
       const team = o ? o.team : own === this.coop.id ? this.team : null;
@@ -4152,9 +4162,79 @@ const Logic = (function () {
       this.zombies.push(z);
     }
   };
+  // ---------- bots da sala personalizada offline (Zumbi Developer) ----------
+  GP.pvSmokeBlocks = function (x1, y1, x2, y2) {                    // a fumaça tapa a visão do bot (não enxerga através dela)
+    const r = POT.smoke.r * 0.85;
+    for (const a of this.areas) {
+      if (a.k !== "smoke") continue;
+      const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1, t = clamp(((a.x - x1) * dx + (a.y - y1) * dy) / L2, 0, 1);
+      if (Math.hypot(x1 + dx * t - a.x, y1 + dy * t - a.y) < r) return true;
+    }
+    return false;
+  };
+  GP.pvBots = function (dt) {
+    const P = this.pv, play = P.ph === "play", ps = this.pvList(), AI = BOT_AI;
+    for (const o of this.others) {
+      const B = o.bot; if (!B || !o.alive) continue;
+      if (!play) { o.mv = 0; o.cr = 0; B.tg = null; B.lk = null; B.path = null; this.botScan(o, dt); continue; }   // preparação: fica no lugar olhando em volta
+      const oz = o.gz || 0, sp = PLAYER_SPEED * (P.spd || 1);
+      B.repath = (B.repath || 0) - dt; B.visT = (B.visT || 0) - dt; B.shootT -= dt; B.lkT = (B.lkT || 0) - dt;
+      if (B.visT <= 0) {                                               // procura inimigo à vista: campo de visão de 120°, ouve a 6 m, fumaça tapa
+        B.visT = 0.15; let best = null, bd = 1e9;
+        for (const q of ps) {
+          if (!q.alive || q.team === o.team || (q.p && q.p.hid)) continue;
+          const d = Math.hypot(q.x - o.x, q.y - o.y) + Math.abs(q.gz - oz) * 1.5; if (d > 60 || d >= bd) continue;
+          if (d > 6 && !this.inFov(o, q.x, q.y, AI.fov)) continue;
+          if (this.pvSmokeBlocks(o.x, o.y, q.x, q.y)) continue;
+          if (!this.botLos(o, q.x, q.y, q.gz + (q.cr ? 0.9 : 1.3))) continue;
+          bd = d; best = q;
+        }
+        if (best && best.id !== B.tg) B.shootT = Math.max(B.shootT, 0.22 + this.rnd() * 0.3);   // tempo de reação ao ver alguém novo
+        B.tg = best ? best.id : null;
+        if (best) { B.lk = [best.x, best.y, best.gz]; B.lkT = 5; B.goalK = ""; }
+      }
+      const tg = B.tg ? ps.find((q) => q.id === B.tg && q.alive) : null;
+      let moving = false;
+      if (tg) {                                                        // troca de tiro: anda de lado, às vezes agacha, aproxima se está longe
+        const d = Math.hypot(tg.x - o.x, tg.y - o.y), ang = Math.atan2(-(tg.x - o.x), tg.y - o.y);
+        B.strT = (B.strT || 0) - dt; B.crT = (B.crT || 0) - dt;
+        if (B.strT <= 0) { B.strT = 0.45 + this.rnd() * 0.9; B.strD = this.rnd() < 0.5 ? -1 : 1; if (this.rnd() < 0.22) B.crT = 0.7 + this.rnd() * 0.9; }
+        o.cr = B.crT > 0 ? 1 : 0;
+        if (!o.cr) { const far = d > 18; this.botMove(o, far ? ang : ang + B.strD * 1.5708, sp * (far ? 0.9 : 0.5), dt); moving = true; B.path = null; }
+        if (B.shootT <= 0) {
+          const c = o.cfgs[0], ex = o.x, ey = o.y, ez = oz + (o.cr ? 1.15 : 1.6), hz = tg.gz + (tg.cr ? 0.95 : 1.3);
+          const err = B.aimErr * 1.15 * (moving ? AI.moveErr * 0.75 : 1) * (d > 20 ? 1.5 : 1) * (o.cr ? 0.7 : 1);
+          const yaw = Math.atan2(-(tg.x - ex), tg.y - ey) + (this.rnd() - 0.5) * err * 2, pit = Math.atan2(hz - ez, Math.hypot(tg.x - ex, tg.y - ey)) + (this.rnd() - 0.5) * err * 2;
+          o.yaw = yaw; o.pitch = pit;
+          const cp = Math.cos(pit), dirs = [];
+          for (let k = 0; k < c.pellets; k++) { const j = c.pellets > 1 ? 0.06 : 0; dirs.push([-Math.sin(yaw + (this.rnd() - 0.5) * j) * cp, Math.cos(yaw + (this.rnd() - 0.5) * j) * cp, Math.sin(pit)]); }
+          this.remoteShot(o.id, { s: 0, o: [ex, ey, ez], d: dirs });
+          B.shootT = Math.max(c.delay, 0.11) * (1 + this.rnd() * AI.fireVar) * (c.auto ? 1 : 1.6);
+        }
+        o.yaw = ang;
+      } else {
+        o.cr = 0;
+        if (B.lk && B.lkT > 0) {                                       // perdeu de vista: vai até onde viu o inimigo pela última vez
+          if (!B.path || B.repath <= 0 || B.goalK !== "lk") { this.botGo(o, B.lk[0], B.lk[1], B.lk[2], 6000); B.goalK = "lk"; B.repath = 1.5; }
+          moving = this.botFollow(o, dt, sp * 0.95); if (moving) o.yaw = B.moveAng; else B.lkT = 0;
+        } else {                                                       // ninguém à vista: caça pelo mapa na direção (aproximada) de um inimigo
+          if (!B.path || B.repath <= 0 || B.goalK !== "hunt") {
+            const en = ps.filter((q) => q.alive && q.team !== o.team), e = en.length ? en[this.randint(en.length)] : null;
+            let goal = null;
+            if (e) { const M = Nav.get(); for (let k = 0; k < 6 && !goal; k++) { const id = Nav.locate(e.x + (this.rnd() - 0.5) * 18, e.y + (this.rnd() - 0.5) * 18, e.gz); if (id >= 0) goal = [M.X[id], M.Y[id], M.Z[id]]; } }
+            if (!goal) goal = Nav.randomNode(() => this.rnd());
+            this.botGo(o, goal[0], goal[1], goal[2], 7000); B.goalK = "hunt"; B.repath = 5 + this.rnd() * 3;
+          }
+          moving = this.botFollow(o, dt, sp * 0.95); if (moving) o.yaw = B.moveAng; else { B.path = null; this.botScan(o, dt); }
+        }
+      }
+      if (!moving) o.mv = 0;
+    }
+  };
   GP.updatePvp = function (dt) {
     const P = this.pv; if (!P) return;
     P.t -= dt;
+    if (this.others.some((o) => o.bot)) this.pvBots(dt);
     if (P.ph === "prep") {
       const nt = new Set(this.pvList().map((q) => q.team)).size;
       if (nt < 2) { P.wait = (P.wait || 0) + dt; P.t = Math.max(P.t, 1); if (P.wait > 25) { P.m = "-"; P.ph = "over"; this.over = true; this.events.push(["pv_over", "-"]); } return; }   // esperando os outros carregarem
@@ -4262,7 +4342,7 @@ const Logic = (function () {
       const heli = { x: ex, y: ey, yaw: Math.atan2(hx - ex, hy - ey) };       // o nariz aponta para quem chega
       return { A, level, floor, top: true, roof: true, regs, doors, walls, parapet, arrive, up: null, elev: null, exit, heli, lockers, items, zombies, furn, dist: [0, 0], ai: AI[LV.ai], TYPES: Object.assign({}, TYPES_ALL, { acesso: "Saída da escada" }) };
     }
-    const TYPES_ALL = { escritorio: "Escritório", reuniao: "Reunião", copa: "Copa", banheiro: "Banheiro", deposito: "Depósito", estar: "Sala de estar", servidores: "Servidores", arquivo: "Arquivo", corredor: "Corredor", terraco: "Terraço" };
+    const TYPES_ALL = { enfermaria: "Enfermaria", escritorio: "Escritório", reuniao: "Reunião", copa: "Copa", banheiro: "Banheiro", deposito: "Depósito", estar: "Sala de estar", servidores: "Servidores", arquivo: "Arquivo", corredor: "Corredor", terraco: "Terraço" };
     const memo = new Map();
     function plan(level, floor) { const k = level * 100 + floor; if (!memo.has(k)) memo.set(k, build(level, floor)); return memo.get(k); }
     // salas e corredores por divisão binária (BSP); só usa r() aqui, então dá para prever o andar de cima
@@ -4402,7 +4482,7 @@ const Logic = (function () {
         }
       };
       const corners = (g, k, sz, h) => { for (const [x, y] of [[g.x0 + sz / 2 + 0.2, g.y0 + sz / 2 + 0.2], [g.x1 - sz / 2 - 0.2, g.y0 + sz / 2 + 0.2], [g.x0 + sz / 2 + 0.2, g.y1 - sz / 2 - 0.2], [g.x1 - sz / 2 - 0.2, g.y1 - sz / 2 - 0.2]]) if (r() < 0.6) put(g, k, x, y, sz, sz, h); };
-      const TYPES = { escritorio: "Escritório", reuniao: "Reunião", copa: "Copa", banheiro: "Banheiro", deposito: "Depósito", estar: "Sala de estar", servidores: "Servidores", arquivo: "Arquivo", corredor: "Corredor", terraco: "Terraço" };
+      const TYPES = { enfermaria: "Enfermaria", escritorio: "Escritório", reuniao: "Reunião", copa: "Copa", banheiro: "Banheiro", deposito: "Depósito", estar: "Sala de estar", servidores: "Servidores", arquivo: "Arquivo", corredor: "Corredor", terraco: "Terraço" };
       for (const g of regs) {
         const W = g.x1 - g.x0, H = g.y1 - g.y0, mn = Math.min(W, H), ar = g.area, horiz = W >= H;
         if (g.kind === "hall") {
@@ -4410,7 +4490,8 @@ const Logic = (function () {
           const len = Math.max(W, H);
           for (let u = -len / 2 + 6; u < len / 2 - 4; u += uni(7, 12)) {
             const kk = r(), cx = horiz ? g.cx + u : (r() < 0.5 ? g.x0 + 0.45 : g.x1 - 0.45), cy = horiz ? (r() < 0.5 ? g.y0 + 0.45 : g.y1 - 0.45) : g.cy + u;
-            if (kk < 0.4) put(g, "planta", cx, cy, 0.7, 0.7, 1.4); else if (kk < 0.65) put(g, "banco", cx, cy, horiz ? 1.8 : 0.5, horiz ? 0.5 : 1.8, 0.45); else if (kk < 0.85) put(g, "maquina", cx, cy, horiz ? 1.0 : 0.8, horiz ? 0.8 : 1.0, 1.9); else put(g, "lixeira", cx, cy, 0.5, 0.5, 0.8);
+            // prédio abandonado: macas e cadeiras de rodas largadas nas paredes, caixas, entulho, alguma máquina e banco
+            if (kk < 0.26) put(g, "maca", cx, cy, horiz ? 2.0 : 0.68, horiz ? 0.68 : 2.0, 1.1); else if (kk < 0.42) put(g, "cadeira_rodas", cx, cy, 0.75, 0.75, 1.0); else if (kk < 0.55) put(g, "caixas", cx, cy, 0.8, 0.8, 1.2, 0.2); else if (kk < 0.65) put(g, "entulho", cx, cy, 1.1, 1.1, 0.45, 0.2); else if (kk < 0.72) put(g, "planta", cx, cy, 0.7, 0.7, 1.4); else if (kk < 0.82) put(g, "banco", cx, cy, horiz ? 1.8 : 0.5, horiz ? 0.5 : 1.8, 0.45); else if (kk < 0.9) put(g, "maquina", cx, cy, horiz ? 1.0 : 0.8, horiz ? 0.8 : 1.0, 1.9); else put(g, "lixeira", cx, cy, 0.5, 0.5, 0.8);
           }
           continue;
         }
@@ -4423,8 +4504,8 @@ const Logic = (function () {
           put(g, "antena", uni(g.x0 + 2, g.x1 - 2), uni(g.y0 + 2, g.y1 - 2), 0.8, 0.8, 6, 1);
           continue;
         }
-        const t = ar < 14 ? (r() < 0.6 ? "banheiro" : "arquivo") : ar < 36 ? ["copa", "deposito", "servidores", "escritorio", "arquivo"][Math.floor(r() * 5)]
-          : ar < 90 ? ["escritorio", "escritorio", "reuniao", "estar", "copa", "deposito"][Math.floor(r() * 6)] : ["escritorio", "escritorio", "deposito", "estar"][Math.floor(r() * 4)];
+        const t = ar < 14 ? (r() < 0.6 ? "banheiro" : "arquivo") : ar < 36 ? ["copa", "deposito", "servidores", "escritorio", "arquivo", "enfermaria"][Math.floor(r() * 6)]
+          : ar < 90 ? ["escritorio", "enfermaria", "reuniao", "estar", "copa", "deposito"][Math.floor(r() * 6)] : ["escritorio", "enfermaria", "deposito", "estar", "escritorio", "deposito"][Math.floor(r() * 6)];
         g.type = t;
         if (t === "escritorio") {
           // ilhas de 4 mesas (2 x 2) com cadeiras, corredores de 1,6 m
@@ -4460,11 +4541,34 @@ const Logic = (function () {
             for (const half of [-1, 1]) { const len = L / 2 - 0.6, u = mid + half * (L / 4 + 0.3); if (len > 0.8) horiz ? put(g, k, c, u, dep, len, hh, 0.2) : put(g, k, u, c, len, dep, hh, 0.2); }   // fileira com passagem no meio
           }
           if (t === "deposito") for (let i = 0; i < 6; i++) put(g, "caixas", uni(g.x0 + 1, g.x1 - 1), uni(g.y0 + 1, g.y1 - 1), 0.8, 0.8, 0.8, 0.4);
+        } else if (t === "enfermaria") {
+          // fileiras de camas de ferro com a cabeceira na parede; soro do lado de algumas; biombo de entulho no meio
+          const sides = horiz ? [0, 1] : [2, 3];
+          for (const sd of sides) {
+            const hz = sd < 2, L0 = hz ? g.x0 : g.y0, L1 = hz ? g.x1 : g.y1;
+            for (let u = L0 + 1.2; u < L1 - 1.0; u += uni(1.7, 2.2)) {
+              const c = [g.y0 + 1.15, g.y1 - 1.15, g.x0 + 1.15, g.x1 - 1.15][sd];
+              if (hz ? put(g, "cama", u, c, 0.95, 2.05, 1.05) : put(g, "cama", c, u, 2.05, 0.95, 1.05)) {
+                if (r() < 0.4) { const o = [g.y0 + 0.4, g.y1 - 0.4, g.x0 + 0.4, g.x1 - 0.4][sd]; hz ? put(g, "soro", u + 0.75, o, 0.4, 0.4, 1.9, 0.02) : put(g, "soro", o, u + 0.75, 0.4, 0.4, 1.9, 0.02); }
+              }
+            }
+          }
+          if (r() < 0.6) put(g, "maca", g.cx + uni(-1, 1), g.cy, horiz ? 2.0 : 0.68, horiz ? 0.68 : 2.0, 1.1, 0.3);
+          if (r() < 0.5) put(g, "cadeira_rodas", g.cx + uni(-2, 2), g.cy + uni(-1, 1), 0.75, 0.75, 1.0, 0.3);
         } else if (t === "estar") {
           wallRow(g, "sofa", 2.1, 0.9, 0.85, uni(1.2, 3));
           put(g, "mesinha", g.cx, g.cy, 1.2, 0.7, 0.45, 0.6);
           wallRow(g, "tv", 1.6, 0.25, 1.4, 4, [Math.floor(r() * 4)]);
           corners(g, "planta", 0.7, 1.5);
+        }
+      }
+      // abandono: entulho, cadeiras tombadas e caixas largadas em todas as salas
+      for (const g of regs) {
+        if (g.kind === "terrace" || g.kind === "hall") continue;
+        const n = Math.round(g.area / 30);
+        for (let i = 0; i < n; i++) {
+          const kk = r(), x = uni(g.x0 + 0.8, g.x1 - 0.8), y = uni(g.y0 + 0.8, g.y1 - 0.8);
+          if (kk < 0.35) put(g, "entulho", x, y, 1.0, 1.0, 0.45, 0.25); else if (kk < 0.6) put(g, "cadeira_caida", x, y, 0.6, 0.6, 0.5, 0.25); else put(g, "caixas", x, y, 0.7 + r() * 0.3, 0.7 + r() * 0.3, 1.2, 0.25);
         }
       }
       // nada encostado nas portas nem em cima da chegada/escada (cadeiras e monitores entram direto, sem a checagem do put)
@@ -5178,7 +5282,7 @@ const Logic = (function () {
   torch.target.position.set(0, 0, -6);
   torch.shadow.mapSize.set(1024, 1024); torch.shadow.camera.near = 0.3; torch.shadow.camera.far = 40; torch.shadow.bias = -0.0006;
   camera.add(torch, torch.target);
-  let torchOn = true;
+  let torchOn = true, towerLook = false;                       // towerLook: modo Prédio ativo (lanterna com sombra, facho e luz rebatida)
 
   // ---------------- clima ----------------
   let env = ENVS.night, flash = 0, lightT = 8, thunderIn = -1;
@@ -5234,7 +5338,7 @@ const Logic = (function () {
     const q = QUALITY[S.quality] || QUALITY.med;
     const pr = IS_TOUCH ? Math.max(q.pr, 1.75) : q.pr;                       // celular: telas 2x-3x ficavam borradas com 1x
     renderer.setPixelRatio(Math.max(0.4, Math.min(window.devicePixelRatio || 1, pr) * clamp(S.res, 40, 100) / 100 * AutoRes.k));
-    const ts = S.shadows !== "off", ms = S.shadows === "full";
+    const ts = S.shadows !== "off" || (towerLook && S.quality !== "low"), ms = S.shadows === "full" && !towerLook;          // Prédio: a lanterna faz sombra (é o que dá o medo), menos na qualidade baixa
     if (torch.castShadow !== ts || moon.castShadow !== ms) {
       torch.castShadow = ts; moon.castShadow = ms;
       moon.shadow.camera.updateProjectionMatrix();
@@ -9321,14 +9425,17 @@ window.GUNMDL = (function () {
   const TowerView = (function () {
     const root = new THREE.Group(); root.visible = false; scene.add(root);
     const H = 3.0;                                                       // pé-direito
-    let floorG = null, builtKey = "", spots = [], lights = [], lockers = [], items = [], heli = null, flyers = [], flareV = [], P = null, assignT = 0, tt = 0, winCam = null;
+    let chunks = [], floorG = null, builtKey = "", spots = [], lights = [], lockers = [], items = [], heli = null, flyers = [], flareV = [], P = null, assignT = 0, tt = 0, winCam = null;
     const lam = (o) => new THREE.MeshLambertMaterial(o), bas = (o) => new THREE.MeshBasicMaterial(o);
+    // luz calculada ponto a ponto: o facho da lanterna desenha a mancha de luz no meio da parede e do chão
+    // (no Lambert a luz só é calculada nos cantos: parede grande com o facho no meio ficava toda preta)
+    const ph = (o, sp, sh) => new THREE.MeshPhongMaterial(Object.assign({ specular: sp || 0x0b0b0b, shininess: sh || 6 }, o));
     let MT = null, dust = null;
     function ensureDust() {                                                  // poeira flutuando em volta da câmera (brilha no facho da lanterna)
       if (dust) return dust;
-      const n = 500, pos = new Float32Array(n * 3), r = wdR(5); for (let i = 0; i < n * 3; i++) pos[i] = (r() - 0.5) * 9;
+      const n = 900, pos = new Float32Array(n * 3), r = wdR(5); for (let i = 0; i < n * 3; i++) pos[i] = (r() - 0.5) * 9;
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xd8d0c0, size: 0.018, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true }));
+      dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xc8d2e0, size: 0.014, transparent: true, opacity: 0.6, depthWrite: false, sizeAttenuation: true }));
       dust.frustumCulled = false; root.add(dust); return dust;
     }
     // ---------- texturas (desenhadas em canvas, uma vez) ----------
@@ -9353,11 +9460,97 @@ window.GUNMDL = (function () {
       x.fillStyle = "#1d1b19"; x.fillRect(0, S - 10, S, 10);                 // rodapé (a textura vai de 0 a 3 m na altura)
       return wdTex(c);
     }
+    // parede de prédio abandonado (estilo hospital): barra de baixo pintada escura, parte de cima clara e encardida,
+    // tinta descascando (aparece o reboco), umidade escorrendo do teto, mofo perto do chão e dos cantos, rachaduras e marcas de mão.
+    // 512 x 256 = 6 m x 3 m (repete pouco)
+    function asylumTex(seed, up, low) {
+      const W = 512, S = 256, [c, x] = wdCv(W, S), r = wdR(seed), band = S * 0.62;
+      x.fillStyle = wdRgba(up[0], up[1], up[2], 1); x.fillRect(0, 0, W, band);
+      x.fillStyle = wdRgba(low[0], low[1], low[2], 1); x.fillRect(0, band, W, S - band);
+      x.fillStyle = "rgba(20,24,26,0.8)"; x.fillRect(0, band - 3, W, 4);                          // friso entre as duas cores
+      for (let i = 0; i < 70; i++) wdBlot(x, W, S, r() * W, r() * S, 14 + r() * 60, r() < 0.6 ? [0, 0, 0] : [255, 255, 255], 0.03 + r() * 0.06, true);
+      for (let i = 0; i < 9000; i++) { const v = (r() - 0.5) * 30; x.fillStyle = "rgba(" + (v > 0 ? "255,255,255," : "0,0,0,") + (Math.abs(v) / 120).toFixed(3) + ")"; x.fillRect(r() * W, r() * S, 1 + (r() < 0.2), 1); }
+      // umidade escorrendo do teto (faixas marrons com marca de onde a água parou)
+      for (let i = 0; i < 18; i++) {
+        const px = r() * W, wd = 6 + r() * 26, l = 30 + r() * (S * 0.8), g = x.createLinearGradient(0, 0, 0, l);
+        g.addColorStop(0, "rgba(58,46,30,0.55)"); g.addColorStop(0.7, "rgba(58,46,30,0.25)"); g.addColorStop(1, "rgba(58,46,30,0)");
+        x.fillStyle = g; x.beginPath(); x.moveTo(px, 0); x.lineTo(px + wd, 0); x.lineTo(px + wd * 0.6 + (r() - 0.5) * 6, l); x.lineTo(px + wd * 0.3, l); x.fill();
+        x.strokeStyle = "rgba(40,30,18,0.35)"; x.lineWidth = 1; x.beginPath(); x.ellipse(px + wd / 2, l * 0.7, wd * 0.6, 3, 0, 0, Math.PI); x.stroke();
+      }
+      // tinta descascando: manchas irregulares com o reboco por baixo, borda escura e lascas claras
+      for (let i = 0; i < 24; i++) {
+        const cx = r() * W, cy = r() < 0.5 ? r() * band * 0.9 : band + r() * (S - band) * 0.8, rad = 4 + r() * 18, n = 9 + Math.floor(r() * 6);
+        x.beginPath();
+        for (let k = 0; k <= n; k++) { const a = (k / n) * 6.283, rr = rad * (0.55 + r() * 0.6); k ? x.lineTo(cx + Math.cos(a) * rr * 1.3, cy + Math.sin(a) * rr * 0.8) : x.moveTo(cx + Math.cos(a) * rr * 1.3, cy + Math.sin(a) * rr * 0.8); }
+        x.closePath(); x.fillStyle = "rgba(96,94,88,0.7)"; x.fill(); x.strokeStyle = "rgba(20,20,18,0.4)"; x.lineWidth = 1; x.stroke();
+        for (let k = 0; k < 20; k++) { x.fillStyle = r() < 0.5 ? "rgba(70,66,60,0.45)" : "rgba(140,136,128,0.3)"; x.fillRect(cx + (r() - 0.5) * rad * 2.4, cy + (r() - 0.5) * rad * 1.4, 1.2, 1.2); }
+        for (let k = 0; k < 3; k++) { x.fillStyle = wdRgba(up[0] + 14, up[1] + 14, up[2] + 12, 0.5); x.fillRect(cx + (r() - 0.5) * rad * 2.6, cy + (r() - 0.5) * rad * 1.6, 2 + r() * 4, 1 + r() * 2); }   // lascas soltas
+      }
+      // mofo: pontinhos escuros em cachos perto do chão e do teto
+      for (let i = 0; i < 14; i++) { const cx = r() * W, cy = r() < 0.6 ? S - r() * 50 : r() * 40; for (let k = 0; k < 90; k++) { const a = r() * 6.28, d = r() * r() * 30; x.fillStyle = "rgba(18,24,16," + (0.2 + r() * 0.5).toFixed(2) + ")"; x.fillRect(cx + Math.cos(a) * d * 1.6, cy + Math.sin(a) * d, 1 + r() * 2, 1 + r() * 2); } }
+      // sujeira mais forte perto do chão
+      { const g = x.createLinearGradient(0, S * 0.75, 0, S); g.addColorStop(0, "rgba(10,10,8,0)"); g.addColorStop(1, "rgba(10,10,8,0.6)"); x.fillStyle = g; x.fillRect(0, S * 0.75, W, S * 0.25); }
+      for (let i = 0; i < 7; i++) wdCrack(x, r, r() * W, r() * S, 40 + r() * 90, 0.6 + r() * 0.8, "rgba(12,12,12,0.6)");
+      // arranhões finos
+      for (let i = 0; i < 30; i++) { const px = r() * W, py = band * 0.3 + r() * S * 0.6, a = -1.2 + r() * 0.5; x.strokeStyle = "rgba(200,196,186,0.18)"; x.lineWidth = 0.8; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * 18, py + Math.sin(a) * 18); x.stroke(); }
+      // marcas de mão e arrastado de sangue (em parte das paredes)
+      if (seed % 2 === 0) for (let i = 0; i < 3; i++) {
+        const hx = r() * W, hy = band * 0.5 + r() * band * 0.6;
+        x.fillStyle = "rgba(70,8,8,0.7)"; x.beginPath(); x.ellipse(hx, hy, 7, 9, 0, 0, 6.28); x.fill();
+        for (let k = 0; k < 4; k++) { x.beginPath(); x.ellipse(hx - 7 + k * 4.6, hy - 14 - (k === 1 || k === 2 ? 3 : 0), 1.8, 5, 0, 0, 6.28); x.fill(); }
+        x.beginPath(); x.ellipse(hx + 9, hy - 4, 1.8, 4.5, 0.8, 0, 6.28); x.fill();
+        const g = x.createLinearGradient(0, hy, 0, hy + 60); g.addColorStop(0, "rgba(60,6,6,0.55)"); g.addColorStop(1, "rgba(60,6,6,0)"); x.fillStyle = g; x.fillRect(hx - 6, hy, 12, 60);   // escorrido
+      }
+      x.fillStyle = "#121212"; x.fillRect(0, S - 8, W, 8);                                    // rodapé
+      return wdTex(c);
+    }
+    // chão de prédio abandonado: ladrilho ou concreto encardido, com poeira, entulho miúdo, manchas de água e sangue seco
+    function dirtyFloorTex(seed, base, tiles) {
+      const S = 512, [c, x] = wdCv(S, S), r = wdR(seed); x.fillStyle = base; x.fillRect(0, 0, S, S);
+      if (tiles) { const t = S / tiles; for (let j = 0; j < tiles; j++) for (let i = 0; i < tiles; i++) { const v = (r() - 0.5) * 22, miss = r() < 0.05; x.fillStyle = miss ? "rgba(20,20,20,0.75)" : "rgba(" + (v > 0 ? "255,255,255," : "0,0,0,") + (Math.abs(v) / 100).toFixed(3) + ")"; x.fillRect(i * t, j * t, t, t); if (r() < 0.15) wdCrack(x, r, i * t + r() * t, j * t + r() * t, 20 + r() * 30, 0.8, "rgba(10,10,10,0.6)"); }
+        x.strokeStyle = "rgba(16,16,15,0.7)"; x.lineWidth = 2; for (let k = 0; k <= tiles; k++) { x.beginPath(); x.moveTo(k * t, 0); x.lineTo(k * t, S); x.stroke(); x.beginPath(); x.moveTo(0, k * t); x.lineTo(S, k * t); x.stroke(); } }
+      for (let i = 0; i < 60; i++) wdBlot(x, S, S, r() * S, r() * S, 20 + r() * 90, r() < 0.75 ? [12, 11, 9] : [120, 116, 104], 0.05 + r() * 0.12, true);   // encardido e poeira
+      for (let i = 0; i < 9; i++) wdBlot(x, S, S, r() * S, r() * S, 30 + r() * 60, [40, 34, 22], 0.18, true);                                   // água parada que secou
+      for (let i = 0; i < 2600; i++) { const v = 40 + r() * 90 | 0; x.fillStyle = wdRgba(v, v - 2, v - 6, 0.5 + r() * 0.5); const sz = r() < 0.08 ? 2 + r() * 3 : 1; x.fillRect(r() * S, r() * S, sz, sz); }   // entulho miúdo
+      for (let i = 0; i < 6; i++) wdCrack(x, r, r() * S, r() * S, 60 + r() * 120, 1 + r(), "rgba(8,8,8,0.6)");
+      if (seed % 3 === 0) for (let i = 0; i < 2; i++) wdBlot(x, S, S, r() * S, r() * S, 14 + r() * 30, [60, 6, 6], 0.55, true);
+      return wdTex(c);
+    }
+    function rustTex(seed, rgb) {                                           // ferro pintado, descascado e enferrujado (camas, macas, cadeira de rodas)
+      const S = 128, [c, x] = wdCv(S, S), r = wdR(seed); x.fillStyle = wdRgba(rgb[0], rgb[1], rgb[2], 1); x.fillRect(0, 0, S, S);
+      for (let i = 0; i < 26; i++) wdBlot(x, S, S, r() * S, r() * S, 3 + r() * 16, r() < 0.7 ? [92, 46, 20] : [40, 26, 16], 0.4 + r() * 0.4, true);
+      for (let i = 0; i < 900; i++) { x.fillStyle = r() < 0.5 ? "rgba(110,56,24,0.5)" : "rgba(20,16,12,0.35)"; x.fillRect(r() * S, r() * S, 1, 1); }
+      return wdTex(c);
+    }
+    function mattressTex(seed) {                                            // colchão listrado, encardido, com manchas de urina, mofo e sangue
+      const S = 256, [c, x] = wdCv(S, S), r = wdR(seed); x.fillStyle = "#8d8a7c"; x.fillRect(0, 0, S, S);
+      for (let i = 0; i < S; i += 16) { x.fillStyle = "rgba(60,74,92,0.35)"; x.fillRect(i, 0, 5, S); }
+      for (let i = 0; i < 14; i++) wdBlot(x, S, S, r() * S, r() * S, 14 + r() * 50, r() < 0.5 ? [96, 78, 36] : [30, 28, 22], 0.25 + r() * 0.3, true);
+      for (let i = 0; i < 2; i++) wdBlot(x, S, S, r() * S, r() * S, 12 + r() * 30, [70, 8, 8], 0.6, true);
+      for (let i = 0; i < 6; i++) wdCrack(x, r, r() * S, r() * S, 20 + r() * 40, 1.5, "rgba(30,26,20,0.7)");   // rasgos
+      return wdTex(c);
+    }
+    function sheetTex(seed) {                                               // lençol encardido com sangue escorrido
+      const S = 256, [c, x] = wdCv(S, S), r = wdR(seed); x.fillStyle = "#8c8a80"; x.fillRect(0, 0, S, S);
+      for (let i = 0; i < 18; i++) wdBlot(x, S, S, r() * S, r() * S, 20 + r() * 60, [60, 58, 50], 0.12 + r() * 0.15, true);
+      for (let i = 0; i < 5; i++) wdBlot(x, S, S, S * 0.3 + r() * S * 0.4, S * 0.2 + r() * S * 0.6, 10 + r() * 34, [96, 10, 10], 0.55 + r() * 0.3, true);
+      for (let i = 0; i < 30; i++) { x.strokeStyle = "rgba(80,78,70,0.25)"; x.lineWidth = 1; x.beginPath(); const y0 = r() * S; x.moveTo(0, y0); x.bezierCurveTo(S * 0.3, y0 + (r() - 0.5) * 30, S * 0.7, y0 + (r() - 0.5) * 30, S, y0); x.stroke(); }   // dobras
+      return wdTex(c);
+    }
+    function cardTex(seed) {                                                // papelão com fita e umidade
+      const S = 128, [c, x] = wdCv(S, S), r = wdR(seed); x.fillStyle = "#8a6c48"; x.fillRect(0, 0, S, S);
+      for (let i = 0; i < 600; i++) { const v = (r() - 0.5) * 30; x.fillStyle = wdRgba(138 + v, 108 + v, 72 + v, 0.5); x.fillRect(r() * S, r() * S, 2, 1); }
+      x.fillStyle = "rgba(190,170,130,0.55)"; x.fillRect(S * 0.42, 0, S * 0.16, S);
+      for (let i = 0; i < 5; i++) wdBlot(x, S, S, r() * S, S - r() * 40, 10 + r() * 30, [40, 30, 18], 0.4, true);
+      x.strokeStyle = "rgba(30,22,12,0.5)"; x.lineWidth = 2; x.strokeRect(1, 1, S - 2, S - 2);
+      return wdTex(c);
+    }
     function ceilTex() {
-      const S = 256, [c, x] = wdCv(S, S), r = wdR(41); x.fillStyle = "#7c7b76"; x.fillRect(0, 0, S, S);
+      const S = 256, [c, x] = wdCv(S, S), r = wdR(41); x.fillStyle = "#3a3a37"; x.fillRect(0, 0, S, S);
       const n = 4, t = S / n;
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const miss = r() < 0.08; x.fillStyle = miss ? "#0b0b0d" : wdRgba(118 + r() * 16, 117 + r() * 14, 110 + r() * 12, 1); x.fillRect(i * t + 2, j * t + 2, t - 4, t - 4); if (!miss) for (let k = 0; k < 40; k++) { x.fillStyle = "rgba(40,40,40,0.25)"; x.fillRect(i * t + r() * t, j * t + r() * t, 1.5, 1.5); } }
-      grime(x, S, r, 6, 0.25); return wdTex(c);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const miss = r() < 0.22; x.fillStyle = miss ? "#060607" : wdRgba(92 + r() * 16, 91 + r() * 14, 86 + r() * 12, 1); x.fillRect(i * t + 2, j * t + 2, t - 4, t - 4); if (!miss) for (let k = 0; k < 40; k++) { x.fillStyle = "rgba(30,30,30,0.3)"; x.fillRect(i * t + r() * t, j * t + r() * t, 1.5, 1.5); } }
+      for (let i = 0; i < 8; i++) wdBlot(x, S, S, r() * S, r() * S, 10 + r() * 30, [60, 44, 24], 0.4, true);   // infiltração
+      grime(x, S, r, 8, 0.35); return wdTex(c);
     }
     function windowTex() {                                                  // janela de fora: cidade à noite (prédios com luzes acesas)
       const W = 512, Hh = 256, [c, x] = wdCv(W, Hh), r = wdR(77);
@@ -9390,15 +9583,15 @@ window.GUNMDL = (function () {
       if (MT) return MT;
       const glow = (rgb, op) => new THREE.SpriteMaterial({ map: glowTex(rgb), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: op || 0.8 });
       MT = {
-        vinyl: lam({ map: tilesTex(256, 4, "#5b5d58", "#2e302d", 3, 0.2) }), carpet: lam({ map: carpetTex(5, [62, 70, 82]) }), carpetR: lam({ map: carpetTex(6, [86, 58, 54]) }),
-        white: lam({ map: tilesTex(256, 8, "#a9aca8", "#6d706c", 4, 0.25) }), conc: lam({ map: wdConcreteTex(31, 104) }), roof: lam({ map: wdConcreteTex(32, 92) }),
-        wall: [lam({ map: plasterTex(1, [150, 152, 138]) }), lam({ map: plasterTex(2, [128, 140, 136]) }), lam({ map: plasterTex(3, [152, 138, 118]) })],
-        ceil: lam({ map: ceilTex(), side: THREE.DoubleSide }), win: bas({ map: windowTex(), color: 0x9aa4b8 }),
-        wood: lam({ map: wdWoodTex(91, 0), color: 0xb08a62 }), woodD: lam({ map: wdWoodTex(92, 1), color: 0x6a4a32 }), frame: lam({ color: 0x2a2622 }), doorM: lam({ map: wdWoodTex(93, 1), color: 0x8a6a4a }),
+        vinyl: ph({ map: dirtyFloorTex(3, "#4a4d4b", 6) }), carpet: ph({ map: dirtyFloorTex(5, "#3a3f46", 0) }), carpetR: ph({ map: dirtyFloorTex(6, "#4a3a38", 0) }),
+        white: ph({ map: dirtyFloorTex(4, "#7d817f", 12) }), conc: ph({ map: dirtyFloorTex(9, "#595a57", 0) }), roof: lam({ map: wdConcreteTex(32, 92) }),
+        wall: [ph({ map: asylumTex(2, [128, 132, 126], [52, 72, 70]) }), ph({ map: asylumTex(3, [120, 124, 122], [58, 62, 72]) }), ph({ map: asylumTex(4, [126, 120, 108], [66, 60, 52]) })],
+        ceil: ph({ map: ceilTex(), side: THREE.DoubleSide }), win: bas({ map: windowTex(), color: 0x9aa4b8 }),
+        wood: ph({ map: wdWoodTex(91, 0), color: 0xb08a62 }), woodD: ph({ map: wdWoodTex(92, 1), color: 0x6a4a32 }), frame: lam({ color: 0x2a2622 }), doorM: ph({ map: wdWoodTex(93, 1), color: 0x8a6a4a }),
         metal: lam({ color: 0x6d7378 }), metalD: lam({ color: 0x32363a }), chrome: lam({ color: 0x9aa0a6 }), black: lam({ color: 0x141518 }), fabric: lam({ color: 0x3c4352 }), fabricR: lam({ color: 0x5a3a40 }),
         sofa: lam({ color: 0x4a3a5a }), white2: lam({ color: 0xc9ccd0 }), fridge: lam({ color: 0xd8dade }), pot: lam({ color: 0x5a3a2a }), leaf: lam({ color: 0x2f5a2c }), leafD: lam({ color: 0x1f3d1e }),
-        boxC: lam({ map: wdWoodTex(94, 1), color: 0xc49a62 }), paper: lam({ color: 0xd8d2c0 }), rack: lam({ color: 0x1a1f2a }), board: lam({ color: 0xe6e8ea }), glassT: lam({ color: 0x1c2a30, transparent: true, opacity: 0.55 }),
-        locker: lam({ map: lockerTex() }), lockerB: lam({ color: 0x3f4c46 }), stall: lam({ color: 0x7d8f9a }), concD: lam({ map: wdConcreteTex(33, 70) }), rail: lam({ color: 0x8a8f94 }),
+        boxC: ph({ map: wdWoodTex(94, 1), color: 0xc49a62 }), paper: ph({ color: 0x7e7a6e }), rack: lam({ color: 0x1a1f2a }), board: lam({ color: 0xe6e8ea }), glassT: lam({ color: 0x1c2a30, transparent: true, opacity: 0.55 }),
+        locker: ph({ map: lockerTex() }, 0x222222, 18), lockerB: ph({ color: 0x3f4c46 }, 0x1a1a1a, 14), stall: lam({ color: 0x7d8f9a }), concD: ph({ map: wdConcreteTex(33, 70) }), rail: lam({ color: 0x8a8f94 }),
         screen: bas({ color: 0x5aa8ff }), screenOff: lam({ color: 0x0b0d10 }), vend: bas({ color: 0x8fd0ff }), vendR: bas({ color: 0xff5a4a }), led: bas({ color: 0x3dff8a }), ledR: bas({ color: 0xff3b30 }),
         lamp: bas({ color: 0xe8f0ff }), lampOff: lam({ color: 0x3a3c40 }), tv: bas({ color: 0x223040 }),
         exit: bas({ map: signTex("ESCADA ↑", "#3dff8a", "#06200f") }), elevS: bas({ map: signTex("ELEVADOR", "#ffd27a", "#201806") }), downS: bas({ map: signTex("↓ DESCE", "#ff6a5a", "#200806") }), inS: bas({ map: signTex("ENTRADA", "#9fd0ff", "#061420") }),
@@ -9408,10 +9601,36 @@ window.GUNMDL = (function () {
         coneG: new THREE.MeshBasicMaterial({ color: 0x3dff8a, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
         paperF: lam({ color: 0xa8a290, side: THREE.DoubleSide }), blood: lam({ map: bloodTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
         cable: lam({ color: 0x0c0c0e }),
+        rust: ph({ map: rustTex(71, [120, 122, 118]) }, 0x3a3a3a, 30), rustD: ph({ map: rustTex(72, [66, 72, 78]) }, 0x333333, 30), mattress: ph({ map: mattressTex(73) }), sheet: ph({ map: sheetTex(74), side: THREE.DoubleSide }),
+        card: ph({ map: cardTex(75) }), cardD: ph({ map: cardTex(76), color: 0x9a8a78 }), rubble: ph({ map: wdConcreteTex(35, 72) }), wheel: lam({ color: 0x18181a }), seatV: lam({ color: 0x2a3036 }),
+        bag: lam({ color: 0xc8c8b0, transparent: true, opacity: 0.6 }), bagL: lam({ color: 0x5a1010 }), deadLeaf: lam({ color: 0x4a3a22 }), deadLeafD: lam({ color: 0x2e2416 }),
         gl: { white: glow([220, 235, 255], 0.6), green: glow([60, 255, 140], 0.7), red: glow([255, 60, 40], 0.8), blue: glow([120, 190, 255], 0.6), amber: glow([255, 200, 110], 0.7), item: glow([255, 230, 150], 0.55) },
       };
       return MT;
     }
+    // ---------- desenho por blocos: o andar vira blocos de 16 m (cada um com suas malhas) ----------
+    // Juntar o andar inteiro numa malha por material deixava cada malha do tamanho do andar: sempre havia um pedaço na tela,
+    // então o descarte por campo de visão nunca escondia nada. Em blocos, o que está fora da tela (ou além da névoa) não é desenhado.
+    const CELL = 24, FAR = 25;
+    const _bs = new THREE.Sphere();
+    function ChunkBatch() { this.cells = new Map(); this.big = new WdBatch(); }
+    ChunkBatch.prototype.add = function (mat, geo, mtx) {
+      if (!geo.boundingSphere) geo.computeBoundingSphere();
+      _bs.copy(geo.boundingSphere).applyMatrix4(mtx);
+      if (_bs.radius > CELL * 0.4) { this.big.add(mat, geo, mtx); return; }          // peça comprida: parede inteira, piso de sala grande, cano
+      const k = Math.floor(_bs.center.x / CELL) + ":" + Math.floor(-_bs.center.z / CELL);
+      let b = this.cells.get(k); if (!b) this.cells.set(k, (b = new WdBatch())); b.add(mat, geo, mtx);
+    };
+    ChunkBatch.prototype.build = function (parent, cast, recv) {
+      const groups = [];
+      const g0 = new THREE.Group(); parent.add(g0); this.big.build(g0, cast, recv); g0.userData.always = true; groups.push(g0);
+      for (const [k, b] of this.cells) {
+        const g = new THREE.Group(); parent.add(g); b.build(g, cast, recv);
+        const [cx, cy] = k.split(":").map(Number); g.userData.box = [cx * CELL - 1, (cx + 1) * CELL + 1, cy * CELL - 1, (cy + 1) * CELL + 1];   // x0, x1, y0, y1 (com 1 m de folga)
+        groups.push(g);
+      }
+      return groups;
+    };
     // ---------- peças ----------
     const bx = (B, m, x, y, w, d, h, z0, cu) => B.add(m, wdBoxG(w, h, d, cu || 1), wdT(x, (z0 || 0) + h / 2, -y));
     const cyl = (B, m, x, y, r1, r2, h, z0, n) => B.add(m, new THREE.CylinderGeometry(r1, r2, h, n || 12), wdT(x, (z0 || 0) + h / 2, -y));
@@ -9434,18 +9653,23 @@ window.GUNMDL = (function () {
         case "estante": {
           bx(B, m.metalD, x, y, w, d, 0.04, h - 0.04); for (let i = 0; i < 4; i++) bx(B, m.metal, x, y, w, d, 0.03, 0.15 + i * (h - 0.2) / 4);
           for (const sx of [-1, 1]) for (const sy of [-1, 1]) bx(B, m.metalD, x + sx * (w / 2 - 0.03), y + sy * (d / 2 - 0.03), 0.04, 0.04, h, 0);
-          for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if (rr() < 0.6) { const ww = 0.25 + rr() * 0.3; const along = w > d; bx(B, rr() < 0.5 ? m.boxC : m.paper, x + (along ? (j - 1) * w / 3 : 0), y + (along ? 0 : (j - 1) * d / 3), along ? ww : d * 0.8, along ? d * 0.8 : ww, 0.25, 0.18 + i * (h - 0.2) / 4); }
+          for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if (rr() < 0.6) { const ww = 0.25 + rr() * 0.3; const along = w > d; bx(B, rr() < 0.4 ? m.card : rr() < 0.6 ? m.cardD : m.paper, x + (along ? (j - 1) * w / 3 : 0), y + (along ? 0 : (j - 1) * d / 3), along ? ww : d * 0.8, along ? d * 0.8 : ww, 0.25, 0.18 + i * (h - 0.2) / 4); }
           break;
         }
         case "rack": bx(B, m.rack, x, y, w, d, h, 0); for (let i = 0; i < 10; i++) { const sx = w > d ? (rr() - 0.5) * w * 0.8 : (d > w ? 0 : 0), sy = w > d ? 0 : (rr() - 0.5) * d * 0.8; bx(B, rr() < 0.75 ? m.led : m.ledR, x + sx + (w > d ? 0 : (rr() < 0.5 ? -1 : 1) * (w / 2 + 0.005)), y + sy + (w > d ? (rr() < 0.5 ? -1 : 1) * (d / 2 + 0.005) : 0), 0.03, 0.03, 0.02, 0.3 + rr() * 1.6); } deco.push(["green", x, y, 1.0, 0.25]); break;
-        case "caixas": bx(B, m.boxC, x, y, w, d, h * 0.55, 0); if (rr() < 0.6) bx(B, m.boxC, x + 0.05, y - 0.04, w * 0.75, d * 0.75, h * 0.45, h * 0.55); break;
+        case "caixas": {                                                                                       // pilha de caixas de papelão, meio tortas
+          let z = 0; const n = 1 + Math.floor(rr() * 3);
+          for (let i = 0; i < n; i++) { const sw = w * (1 - i * 0.12) * (0.85 + rr() * 0.15), sd = d * (1 - i * 0.12) * (0.85 + rr() * 0.15), sh = 0.3 + rr() * 0.25; B.add(rr() < 0.5 ? m.card : m.cardD, wdBoxG(sw, sh, sd, 0.6), wdT(x + (rr() - 0.5) * 0.08, z + sh / 2, -(y + (rr() - 0.5) * 0.08), 0, (rr() - 0.5) * 0.35, 0)); z += sh; if (z > h) break; }
+          if (rr() < 0.35) B.add(m.card, wdBoxG(w * 0.7, 0.32, d * 0.7, 0.6), wdT(x + w * 0.5, 0.16, -(y - d * 0.2), 0, rr(), 0.25));   // uma caída do lado
+          break;
+        }
         case "sofa": { bx(B, m.sofa, x, y, w, d, 0.42, 0); const along = w > d; bx(B, m.sofa, along ? x : x + (rr() < 0.5 ? -1 : 1) * (w / 2 - 0.1), along ? y + (rr() < 0.5 ? -1 : 1) * (d / 2 - 0.1) : y, along ? w : 0.2, along ? 0.2 : d, 0.45, 0.42); break; }
         case "tv": bx(B, m.black, x, y, w, d, 0.85, 0.55); bx(B, m.tv, x, y, w * 0.92, d + 0.01, 0.75, 0.6); break;
         case "balcao": bx(B, m.white2, x, y, w, d, h - 0.04, 0); bx(B, m.metalD, x, y, w, d, 0.04, h - 0.04); break;
         case "geladeira": bx(B, m.fridge, x, y, w, d, h, 0); bx(B, m.chrome, x + w * 0.35, y, 0.03, d + 0.03, 0.5, 1.0); break;
         case "box": bx(B, m.stall, x, y, w, d, h, 0.15, 2); break;
         case "pia": bx(B, m.white2, x, y, w, d, 0.15, 0.75); cyl(B, m.white2, x, y, 0.08, 0.1, 0.75, 0, 8); bx(B, m.chrome, x, y, 0.04, 0.04, 0.2, 0.9); break;
-        case "planta": cyl(B, m.pot, x, y, 0.25, 0.2, 0.45, 0, 10); for (let i = 0; i < 5; i++) B.add(i % 2 ? m.leaf : m.leafD, new THREE.IcosahedronGeometry(0.22 + rr() * 0.1, 0), wdT(x + (rr() - 0.5) * 0.3, 0.6 + rr() * 0.6, -(y + (rr() - 0.5) * 0.3), rr() * 3, rr() * 3, 0)); break;
+        case "planta": cyl(B, m.pot, x, y, 0.25, 0.2, 0.45, 0, 10); for (let i = 0; i < 4; i++) B.add(i % 2 ? m.deadLeaf : m.deadLeafD, new THREE.IcosahedronGeometry(0.14 + rr() * 0.08, 0), wdT(x + (rr() - 0.5) * 0.35, 0.45 + rr() * 0.35, -(y + (rr() - 0.5) * 0.35), rr() * 3, rr() * 3, 0, 1, 0.5, 1)); cyl(B, m.deadLeafD, x, y, 0.012, 0.018, 0.5, 0.45, 5); break;   // planta morta
         case "banco": bx(B, m.wood, x, y, w, d, 0.06, 0.4); for (const s of [-1, 1]) { const along = w > d; bx(B, m.metalD, along ? x + s * (w / 2 - 0.15) : x, along ? y : y + s * (d / 2 - 0.15), along ? 0.05 : d, along ? d : 0.05, 0.4, 0); } break;
         case "maquina": bx(B, m.vendR, x, y, w, d, h, 0); { const along = w > d, s = rr() < 0.5 ? -1 : 1; bx(B, m.vend, along ? x : x + s * (w / 2 + 0.005), along ? y + s * (d / 2 + 0.005) : y, along ? w * 0.7 : 0.01, along ? 0.01 : d * 0.7, h * 0.65, h * 0.25); } deco.push(["blue", x, y, 1.5, 0.9]); break;
         case "lixeira": cyl(B, m.metalD, x, y, 0.22, 0.18, h, 0, 10); break;
@@ -9456,6 +9680,74 @@ window.GUNMDL = (function () {
         case "antena": cyl(B, m.steel, x, y, 0.06, 0.12, h, 0, 8); for (let i = 1; i < 4; i++) bx(B, m.steel, x, y, 1.2 - i * 0.25, 0.04, 0.04, h * i / 4); deco.push(["red", x, y, h + 0.1, 0.9, "blink"]); break;
         case "jardineira": bx(B, m.hut, x, y, w, d, 0.55, 0); bx(B, m.soil, x, y, w - 0.1, d - 0.1, 0.02, 0.55); for (let i = 0; i < 3; i++) B.add(m.plant, new THREE.IcosahedronGeometry(0.28, 0), wdT(x + (w > d ? (i - 1) * w / 3 : 0), 0.75, -(y + (w > d ? 0 : (i - 1) * d / 3)), rr() * 3, rr() * 3, 0)); break;
         case "solar": { const g = new THREE.BoxGeometry(w, 0.06, d); B.add(m.solar, g, wdT(x, 0.7, -y, -0.35, 0, 0)); bx(B, m.solarF, x, y + d * 0.35, 0.06, 0.06, 0.5, 0); bx(B, m.solarF, x, y - d * 0.35, 0.06, 0.06, 0.9, 0); break; }
+        case "cama": case "maca": {
+          // ao longo do lado maior; u = comprimento, v = largura
+          const ay = d > w, L = ay ? d : w, Wd = ay ? w : d, gur = k === "maca";
+          const P2 = (u, v) => (ay ? [x + v, y + u] : [x + u, y + v]);
+          const bl = (mt, u, v, lu, lv, hh, z0) => { const q = P2(u, v); bx(B, mt, q[0], q[1], ay ? lv : lu, ay ? lu : lv, hh, z0); };
+          const top = gur ? 0.82 : 0.52, fr = gur ? m.rustD : m.rust;
+          for (const su of [-1, 1]) for (const sv of [-1, 1]) {
+            bl(fr, su * (L / 2 - 0.05), sv * (Wd / 2 - 0.04), 0.035, 0.035, top, gur ? 0.1 : 0);
+            if (gur) { const q = P2(su * (L / 2 - 0.05), sv * (Wd / 2 - 0.04)); cyl(B, m.wheel, q[0], q[1], 0.05, 0.05, 0.05, 0.03, 8); }
+          }
+          for (const sv of [-1, 1]) bl(fr, 0, sv * (Wd / 2 - 0.04), L - 0.06, 0.03, 0.03, top - 0.03);           // longarinas
+          if (!gur) {
+            for (const [su, hh] of [[-1, 1.05], [1, 0.82]]) {                                                // cabeceira e pé de grade
+              const u = su * (L / 2 - 0.05);
+              for (const sv of [-1, 1]) bl(fr, u, sv * (Wd / 2 - 0.04), 0.04, 0.04, hh, 0);
+              bl(fr, u, 0, 0.035, Wd - 0.04, 0.035, hh - 0.035); bl(fr, u, 0, 0.03, Wd - 0.04, 0.03, top + 0.06);
+              for (let i = 1; i < 6; i++) bl(fr, u, -Wd / 2 + (Wd * i) / 6, 0.018, 0.018, hh - top - 0.1, top + 0.08);
+            }
+          } else for (const sv of [-1, 1]) { bl(fr, 0, sv * (Wd / 2 + 0.02), L * 0.6, 0.025, 0.025, top + 0.22); for (const u of [-0.3, 0.3]) bl(fr, u * L, sv * (Wd / 2 + 0.02), 0.02, 0.02, 0.22, top); }   // grades laterais da maca
+          bl(fr, 0, 0, L - 0.1, Wd - 0.08, 0.04, top - 0.08);                                                // estrado
+          const roll = rr();
+          if (gur || roll < 0.65) {                                                                           // colchão (às vezes torto e caído para o lado)
+            const tilt = !gur && roll < 0.15, q = P2((rr() - 0.5) * 0.15, tilt ? Wd * 0.3 : 0);
+            B.add(m.mattress, wdBoxG(ay ? Wd - 0.1 : L - 0.12, gur ? 0.07 : 0.15, ay ? L - 0.12 : Wd - 0.1, 0.9), wdT(q[0], top + 0.04, -q[1], ay ? 0 : (tilt ? 0.35 : 0), 0, ay ? (tilt ? -0.35 : 0) : 0));
+            if (!gur && rr() < 0.5) { const pq = P2(-L / 2 + 0.3, 0); bx(B, m.sheet, pq[0], pq[1], ay ? Wd * 0.55 : 0.3, ay ? 0.3 : Wd * 0.55, 0.1, top + 0.15); }   // travesseiro
+          } else for (let i = 0; i < 9; i++) bl(fr, -L / 2 + 0.15 + (i * (L - 0.3)) / 8, 0, 0.015, Wd - 0.12, 0.012, top - 0.02);   // só as molas
+          if (rr() < (gur ? 0.45 : 0.18)) {                                                                   // corpo coberto pelo lençol
+            const zt = top + (gur ? 0.07 : 0.15);
+            const blob = (u, v, a, b, c2) => { const q = P2(u, v); B.add(m.sheet, new THREE.SphereGeometry(1, 10, 7), wdT(q[0], zt + c2 * 0.5, -q[1], 0, ay ? 0 : Math.PI / 2, 0, b, c2, a)); };
+            blob(-L * 0.36, 0, 0.12, 0.1, 0.1); blob(-L * 0.08, 0, 0.36, 0.2, 0.12); blob(L * 0.24, 0.07, 0.3, 0.09, 0.07); blob(L * 0.24, -0.07, 0.3, 0.09, 0.07); blob(L * 0.42, 0, 0.07, 0.17, 0.1);
+            const q = P2(0, 0); B.add(m.sheet, wdPlaneG(ay ? Wd + 0.1 : L * 0.95, ay ? L * 0.95 : Wd + 0.1, 1, 1), wdT(q[0], zt + 0.06, -q[1], -Math.PI / 2, 0, 0));
+            for (const sv of [-1, 1]) { const q2 = P2(0, sv * (Wd / 2 + 0.05)); B.add(m.sheet, wdPlaneG(L * 0.9, 0.3, 1, 1), wdT(q2[0], zt - 0.1, -q2[1], 0, ay ? Math.PI / 2 : 0, 0)); }   // lençol caindo dos lados
+          }
+          break;
+        }
+        case "cadeira_rodas": {
+          const ay = rr() < 0.5, f = rr() < 0.5 ? 1 : -1;                                                     // para que lado está virada
+          const P2 = (u, v) => (ay ? [x + v, y + u * f] : [x + u * f, y + v]);
+          const bl = (mt, u, v, lu, lv, hh, z0) => { const q = P2(u, v); bx(B, mt, q[0], q[1], ay ? lv : lu, ay ? lu : lv, hh, z0); };
+          bl(m.seatV, 0, 0, 0.44, 0.44, 0.05, 0.48); bl(m.seatV, -0.24, 0, 0.04, 0.44, 0.42, 0.55);              // assento e encosto
+          for (const sv of [-1, 1]) {
+            const q = P2(-0.08, sv * 0.27); B.add(m.wheel, new THREE.TorusGeometry(0.29, 0.025, 6, 22), wdT(q[0], 0.31, -q[1], 0, ay ? Math.PI / 2 : 0, 0));   // rodas grandes
+            B.add(m.rustD, new THREE.TorusGeometry(0.25, 0.008, 4, 20), wdT(q[0], 0.31, -q[1], 0, ay ? Math.PI / 2 : 0, 0));
+            bl(m.rustD, 0.2, sv * 0.2, 0.03, 0.03, 0.4, 0.08); const c2 = P2(0.22, sv * 0.2); cyl(B, m.wheel, c2[0], c2[1], 0.05, 0.05, 0.04, 0.02, 8);   // rodinha da frente
+            bl(m.rustD, 0, sv * 0.24, 0.4, 0.03, 0.03, 0.72); bl(m.rustD, -0.24, sv * 0.22, 0.03, 0.03, 0.55, 0.5);  // braço e pegador
+          }
+          break;
+        }
+        case "soro": {
+          bx(B, m.rustD, x, y, 0.5, 0.04, 0.04, 0.05); bx(B, m.rustD, x, y, 0.04, 0.5, 0.04, 0.05); cyl(B, m.rust, x, y, 0.014, 0.014, 1.9, 0.05, 6);
+          bx(B, m.rust, x, y, 0.3, 0.015, 0.015, 1.9);
+          bx(B, rr() < 0.5 ? m.bag : m.bagL, x + 0.12, y, 0.1, 0.04, 0.18, 1.66); bx(B, m.cable, x + 0.12, y, 0.008, 0.008, 0.9, 0.78);   // bolsa e mangueira
+          break;
+        }
+        case "entulho": {                                                                                       // monte de concreto quebrado e ferragem
+          const n = 7 + Math.floor(rr() * 6);
+          for (let i = 0; i < n; i++) { const rad = 0.08 + rr() * 0.18; B.add(m.rubble, new THREE.DodecahedronGeometry(rad, 0), wdT(x + (rr() - 0.5) * w * 0.8, rad * 0.6, -(y + (rr() - 0.5) * d * 0.8), rr() * 3, rr() * 3, rr() * 3, 1, 0.6 + rr() * 0.5, 1)); }
+          for (let i = 0; i < 3; i++) B.add(m.rust, new THREE.CylinderGeometry(0.008, 0.008, 0.6 + rr() * 0.6, 5), wdT(x + (rr() - 0.5) * w * 0.6, 0.25, -(y + (rr() - 0.5) * d * 0.6), (rr() - 0.5) * 2.4, 0, (rr() - 0.5) * 2.4));
+          B.add(m.ceil, new THREE.BoxGeometry(0.6, 0.02, 0.6), wdT(x, 0.18, -y, (rr() - 0.5) * 0.9, rr() * 3, (rr() - 0.5) * 0.9));   // placa do forro caída
+          break;
+        }
+        case "cadeira_caida": {                                                                                // cadeira tombada de lado
+          const a = rr() * 6.28;
+          B.add(m.fabric, new THREE.BoxGeometry(0.46, 0.06, 0.46), wdT(x, 0.25, -y, 0, a, Math.PI / 2));
+          B.add(m.fabric, new THREE.BoxGeometry(0.06, 0.48, 0.46), wdT(x + Math.cos(a) * 0.25, 0.04, -(y - Math.sin(a) * 0.25), 0, a, Math.PI / 2));
+          B.add(m.metalD, new THREE.CylinderGeometry(0.025, 0.025, 0.45, 6), wdT(x - Math.cos(a) * 0.2, 0.25, -(y + Math.sin(a) * 0.2), 0, a, 0));
+          break;
+        }
         default: bx(B, m.metalD, x, y, w, d, h, 0);
       }
     }
@@ -9478,10 +9770,10 @@ window.GUNMDL = (function () {
     function build(Pl) {
       if (floorG) { root.remove(floorG); floorG.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
       P = Pl; floorG = new THREE.Group(); root.add(floorG); spots = []; lockers = []; items = []; flyers.forEach((f) => root.remove(f.m)); flyers = []; flareV.forEach((f) => root.remove(f.g)); flareV = []; heli = null; winCam = null;
-      const m = mats(), B = new WdBatch(), rr = wdR(P.level * 1000 + P.floor * 17 + 5), deco = [], A = P.A;
+      const m = mats(), B = new ChunkBatch(), rr = wdR(P.level * 1000 + P.floor * 17 + 5), deco = [], A = P.A;
       // chão por sala
       const floorMat = (g) => g.kind === "terrace" ? m.roof : g.kind === "hall" ? m.vinyl : g.type === "acesso" ? m.conc : ({ escritorio: m.carpet, reuniao: m.carpetR, estar: m.carpetR, copa: m.white, banheiro: m.white, deposito: m.conc, servidores: m.conc, arquivo: m.vinyl })[g.type] || m.vinyl;
-      for (const g of P.regs) { if (P.roof && g.kind !== "terrace") continue; const w = g.x1 - g.x0, d = g.y1 - g.y0, cu = floorMat(g) === m.white ? 2 : floorMat(g) === m.vinyl ? 2 : 3; B.add(floorMat(g), wdPlaneG(w, d, w / cu, d / cu), wdT((g.x0 + g.x1) / 2, 0.001, -(g.y0 + g.y1) / 2, -Math.PI / 2, 0, 0)); }
+      for (const g of P.regs) { if (P.roof && g.kind !== "terrace") continue; const w = g.x1 - g.x0, d = g.y1 - g.y0, cu = floorMat(g) === m.roof ? 3 : 4; B.add(floorMat(g), wdPlaneG(w, d, w / cu, d / cu), wdT((g.x0 + g.x1) / 2, 0.001, -(g.y0 + g.y1) / 2, -Math.PI / 2, 0, 0)); }
       if (!P.roof) {
         B.add(m.ceil, wdPlaneG(2 * A, 2 * A, A / 1.2, A / 1.2), wdT(0, H, 0, Math.PI / 2, 0, 0));
         // janelas em toda a volta (a cidade lá fora)
@@ -9510,11 +9802,11 @@ window.GUNMDL = (function () {
       const wallM = P.roof ? m.hut : m.wall[(P.floor + P.level) % 3], WH = P.roof ? 3.2 : H;
       for (const w of P.walls) {
         const x0 = Math.min(w[0], w[2]), x1 = Math.max(w[0], w[2]), y0 = Math.min(w[1], w[3]), y1 = Math.max(w[1], w[3]), vert = x0 === x1;
-        B.add(wallM, wdBoxG(vert ? 0.2 : x1 - x0 + 0.2, WH, vert ? y1 - y0 + 0.2 : 0.2, 3, WH), wdT((x0 + x1) / 2, WH / 2, -(y0 + y1) / 2));
+        B.add(wallM, wdBoxG(vert ? 0.2 : x1 - x0 + 0.2, WH, vert ? y1 - y0 + 0.2 : 0.2, P.roof ? 3 : 6, WH), wdT((x0 + x1) / 2, WH / 2, -(y0 + y1) / 2));
       }
       for (const d of P.doors) {
         const vert = d.axis === "x", hd = d.w / 2;
-        B.add(wallM, wdBoxG(vert ? 0.2 : d.w, WH - 2.2, vert ? d.w : 0.2, 3, WH), wdT(d.x, 2.2 + (WH - 2.2) / 2, -d.y));          // verga
+        B.add(wallM, wdBoxG(vert ? 0.2 : d.w, WH - 2.2, vert ? d.w : 0.2, P.roof ? 3 : 6, WH), wdT(d.x, 2.2 + (WH - 2.2) / 2, -d.y));          // verga
         for (const s of [-1, 1]) bx(B, m.frame, vert ? d.x : d.x + s * hd, vert ? d.y + s * hd : d.y, vert ? 0.24 : 0.06, vert ? 0.06 : 0.24, 2.2, 0);
         bx(B, m.frame, d.x, d.y, vert ? 0.24 : d.w, vert ? d.w : 0.24, 0.06, 2.17);
         // folha aberta, encostada na parede (para o lado da sala "b")
@@ -9529,17 +9821,29 @@ window.GUNMDL = (function () {
         const n = g.kind === "hall" ? Math.max(1, Math.floor(Math.max(g.x1 - g.x0, g.y1 - g.y0) / 8)) : g.area > 90 ? 2 : 1;
         for (let i = 0; i < n; i++) {
           const along = g.x1 - g.x0 > g.y1 - g.y0, u = (i + 0.5) / n, x = along ? g.x0 + (g.x1 - g.x0) * u : g.cx, y = along ? g.cy : g.y0 + (g.y1 - g.y0) * u;
-          const on = rr() < (g.kind === "hall" ? 0.45 : 0.3);
+          const on = rr() < (g.kind === "hall" ? 0.2 : 0.1);                 // prédio abandonado: quase tudo apagado
           bx(B, on ? m.lamp : m.lampOff, x, y, along ? 1.2 : 0.3, along ? 0.3 : 1.2, 0.04, H - 0.05);
-          if (on) { spots.push({ x, y, h: H - 0.25, c: 0xcfdcff, i: 0.85, r: 8.5, flick: rr() < 0.4 ? rr() * 10 : -1 }); deco.push(["white", x, y, H - 0.12, 1.4]); B.add(m.cone, new THREE.ConeGeometry(1.5, H - 0.1, 18, 1, true), wdT(x, (H - 0.1) / 2, -y)); }
+          if (on) { spots.push({ x, y, h: H - 0.25, c: 0xa8bce8, i: 0.7, r: 8, flick: rr() < 0.75 ? rr() * 10 : -1 }); deco.push(["white", x, y, H - 0.12, 1.4]); B.add(m.cone, new THREE.ConeGeometry(1.5, H - 0.1, 18, 1, true), wdT(x, (H - 0.1) / 2, -y)); }
         }
-        if (g.kind === "hall" && rr() < 0.6) spots.push({ x: g.cx, y: g.cy, h: 2.6, c: 0xff3a24, i: 0.5, r: 8, pulse: rr() * 6 }), deco.push(["red", g.cx, g.cy, 2.75, 0.5]);
+        if (g.kind === "hall" && rr() < 0.3) spots.push({ x: g.cx, y: g.cy, h: 2.6, c: 0xff3a24, i: 0.5, r: 8, pulse: rr() * 6 }), deco.push(["red", g.cx, g.cy, 2.75, 0.5]);
       }
       // bagunça: papéis no chão, manchas de sangue, cabos pendurados do forro
       if (!P.roof) for (const g of P.regs) {
         const n = Math.round(g.area / 14);
         for (let i = 0; i < n; i++) { const x = g.x0 + 0.5 + rr() * (g.x1 - g.x0 - 1), y = g.y0 + 0.5 + rr() * (g.y1 - g.y0 - 1); B.add(m.paperF, new THREE.PlaneGeometry(0.22, 0.3), wdT(x, 0.006 + i * 0.0003, -y, -Math.PI / 2, 0, rr() * 6.28)); }
         if (rr() < 0.35) { const x = g.cx + (rr() - 0.5) * (g.x1 - g.x0) * 0.6, y = g.cy + (rr() - 0.5) * (g.y1 - g.y0) * 0.6, sz = 1 + rr() * 1.6; B.add(m.blood, new THREE.PlaneGeometry(sz, sz * (0.6 + rr())), wdT(x, 0.012, -y, -Math.PI / 2, 0, rr() * 6.28)); }
+        // entulho miúdo e placas do forro caídas (só enfeite, não atrapalha o passo)
+        for (let i = 0, k = Math.round(g.area / 14); i < k; i++) { const rad = 0.025 + rr() * 0.06; B.add(m.rubble, new THREE.DodecahedronGeometry(rad, 0), wdT(g.x0 + 0.3 + rr() * (g.x1 - g.x0 - 0.6), rad * 0.5, -(g.y0 + 0.3 + rr() * (g.y1 - g.y0 - 0.6)), rr() * 3, rr() * 3, rr() * 3, 1, 0.6, 1)); }
+        for (let i = 0, k = Math.round(g.area / 45); i < k; i++) B.add(m.ceil, new THREE.BoxGeometry(0.6, 0.015, 0.6), wdT(g.x0 + 0.5 + rr() * (g.x1 - g.x0 - 1), 0.02 + rr() * 0.03, -(g.y0 + 0.5 + rr() * (g.y1 - g.y0 - 1)), (rr() - 0.5) * 0.12, rr() * 3, (rr() - 0.5) * 0.12));
+        // canos enferrujados correndo pelo teto dos corredores
+        if (g.kind === "hall") {
+          const along = g.x1 - g.x0 > g.y1 - g.y0, len = along ? g.x1 - g.x0 : g.y1 - g.y0;
+          for (const [off, rad, zz] of [[0.35, 0.06, H - 0.16], [0.6, 0.035, H - 0.12]]) {
+            const cx = along ? g.cx : g.x0 + off, cy = along ? g.y0 + off : g.cy;
+            B.add(m.rust, new THREE.CylinderGeometry(rad, rad, len, 8), wdT(cx, zz, -cy, along ? 0 : Math.PI / 2, 0, along ? Math.PI / 2 : 0));
+            for (let u = 1; u < len; u += 2.4) { const bxp = along ? g.x0 + u : cx, byp = along ? cy : g.y0 + u; bx(B, m.rustD, bxp, byp, along ? 0.04 : 0.04, 0.04, H - zz, zz); }
+          }
+        }
         if (rr() < 0.3) { const x = g.cx + (rr() - 0.5) * 3, y = g.cy + (rr() - 0.5) * 3, len = 0.5 + rr() * 1.3; B.add(m.cable, new THREE.BoxGeometry(0.025, len, 0.025), wdT(x, H - len / 2, -y, (rr() - 0.5) * 0.3, 0, (rr() - 0.5) * 0.3)); B.add(m.lampOff, new THREE.BoxGeometry(0.6, 0.02, 0.6), wdT(x + 0.2, H - 0.25, -y, 0.5, rr(), 0.3)); }
       }
       // escada para cima: lance de degraus subindo até um vão no teto + placa verde
@@ -9578,7 +9882,7 @@ window.GUNMDL = (function () {
         spots.push({ x: wx - (dl[1] || 0) * 1, y: wy - (dl[2] || 0) * 1, h: 2.5, c: 0xffd27a, i: 1.0, r: 7, key: true });
         deco.push(["amber", wx - (dl[1] || 0) * 0.12, wy - (dl[2] || 0) * 0.12, 1.25, 0.35]);
       }
-      B.build(floorG, true, true);
+      chunks = B.build(floorG, true, true);
       // brilhos (sprites) e pontos de luz das máquinas e telas
       for (const q of deco) {
         const sp = new THREE.Sprite(m.gl[q[0]]); sp.position.set(q[1], q[3], -q[2]); sp.scale.setScalar(q[4]); floorG.add(sp);
@@ -9589,7 +9893,7 @@ window.GUNMDL = (function () {
       for (const l of P.lockers) lockers.push(lockerView(floorG, l));
       // itens
       for (const it of (game.tw ? game.tw.items : [])) items.push(itemView(it));
-      builtKey = P.level + ":" + P.floor;
+      builtKey = P.level + ":" + P.floor; rayB = rayBoxes(P);
     }
     function itemView(it) {
       const m = mats(), g = new THREE.Group(); g.position.set(it.x, 0.12, -it.y); floorG.add(g);
@@ -9608,7 +9912,8 @@ window.GUNMDL = (function () {
     function assign(px, py) {
       const T = game.tw, dyn = (T ? T.flares : []).map((f) => ({ x: f.x, y: f.y, h: 0.4, c: 0xff4422, i: 2.6, r: 15, flare: true }));
       const all = dyn.concat(spots).map((s) => ({ s, k: Math.hypot(s.x - px, s.y - py) / (s.key || s.flare ? 2 : 1) - s.r * 0.3 })).sort((a, b) => a.k - b.k);
-      lights.forEach((l, i) => { const q = all[i]; l.userData.s = q ? q.s : null; if (q) { l.position.set(q.s.x, q.s.h, -q.s.y); l.color.setHex(q.s.c); l.distance = q.s.r; } });
+      const res = P && !P.roof ? 1 : 0;                                        // dentro do prédio a luz 0 é a luz rebatida da lanterna
+      lights.forEach((l, i) => { if (i < res) { l.userData.s = null; l.userData.bounce = true; return; } l.userData.bounce = false; const q = all[i - res]; l.userData.s = q ? q.s : null; if (q) { l.position.set(q.s.x, q.s.h, -q.s.y); l.color.setHex(q.s.c); l.distance = q.s.r; } });
     }
     // ---------- por quadro ----------
     function frame(dt) {
@@ -9617,7 +9922,11 @@ window.GUNMDL = (function () {
       if (!T.P) return;
       if (builtKey !== T.P.level + ":" + T.P.floor) build(T.P);
       assignT -= dt; if (assignT <= 0) { assignT = 0.3; assign(game.px, game.py); }
+      torchFrame(dt);
+      { const cx = camera.position.x, cy = -camera.position.z, far = P.roof ? 1e9 : FAR;              // terraço: névoa fraca, desenha tudo
+        for (const g of chunks) { if (g.userData.always) continue; const b = g.userData.box, dx = Math.max(b[0] - cx, 0, cx - b[1]), dy = Math.max(b[2] - cy, 0, cy - b[3]); g.visible = dx * dx + dy * dy < far * far; } }
       for (const l of lights) {
+        if (l.userData.bounce) continue;
         const s = l.userData.s; let want = 0;
         if (s) { want = s.i; if (s.flick >= 0 && s.flick !== undefined) want *= Math.sin(tt * 13 + s.flick) > 0.92 || Math.sin(tt * 2.3 + s.flick) > 0.97 ? 0.1 : 1; if (s.pulse !== undefined) want *= 0.55 + 0.45 * Math.sin(tt * 3 + s.pulse); if (s.flare) want *= 0.8 + Math.random() * 0.4; }
         l.intensity += (want - l.intensity) * Math.min(1, dt * 8);
@@ -9642,24 +9951,81 @@ window.GUNMDL = (function () {
         } else { heli.setSpin(0); heli.update(dt); }
       }
     }
+    // ---------- lanterna: luz rebatida onde ela bate e sombra sempre ligada ----------
+    let rayB = [], saved = null, look = false;
+    function rayBoxes(Pl) {                                                  // paredes, móveis e armários do andar: [x0, x1, y0, y1, altura]
+      const b = [];
+      for (const w of Pl.walls) { const x0 = Math.min(w[0], w[2]), x1 = Math.max(w[0], w[2]), y0 = Math.min(w[1], w[3]), y1 = Math.max(w[1], w[3]); b.push([x0 - 0.1, x1 + 0.1, y0 - 0.1, y1 + 0.1, H]); }
+      for (const f of Pl.furn) if (f.k !== "quadro") b.push([f.x - f.w / 2, f.x + f.w / 2, f.y - f.d / 2, f.y + f.d / 2, f.h]);
+      return b;
+    }
+    function torchHit(ox, oy, oz, dx, dy, dz) {                              // distância até onde o facho bate (parede, móvel, chão ou teto)
+      let best = 16;
+      if (dz < -1e-4) best = Math.min(best, -oz / dz); else if (dz > 1e-4) best = Math.min(best, (H - oz) / dz);
+      for (const q of rayB) {
+        let t0 = 0, t1 = best;
+        if (Math.abs(dx) < 1e-6) { if (ox < q[0] || ox > q[1]) continue; } else { let a = (q[0] - ox) / dx, c = (q[1] - ox) / dx; if (a > c) { const s2 = a; a = c; c = s2; } t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) continue; }
+        if (Math.abs(dy) < 1e-6) { if (oy < q[2] || oy > q[3]) continue; } else { let a = (q[2] - oy) / dy, c = (q[3] - oy) / dy; if (a > c) { const s2 = a; a = c; c = s2; } t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) continue; }
+        if (Math.abs(dz) < 1e-6) { if (oz < 0 || oz > q[4]) continue; } else { let a = (0 - oz) / dz, c = (q[4] - oz) / dz; if (a > c) { const s2 = a; a = c; c = s2; } t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) continue; }
+        if (t0 > 0.02 && t0 < best) best = t0;
+      }
+      return best;
+    }
+    function lookOn(v) {                                                     // entra/sai do Prédio: lanterna fria e mais fechada, sombra ligada
+      if (v === look) return; look = v; towerLook = v;
+      if (v) { saved = { c: torch.color.getHex(), i: torch.intensity, a: torch.angle, p: torch.penumbra, d: torch.distance, de: torch.decay }; torch.color.setHex(0xe2eaff); torch.intensity = 1.55; torch.angle = 0.46; torch.penumbra = 0.65; torch.distance = 24; torch.decay = 1.0; }
+      else if (saved) { torch.color.setHex(saved.c); torch.intensity = saved.i; torch.angle = saved.a; torch.penumbra = saved.p; torch.distance = saved.d; torch.decay = saved.de; }
+      applyQuality();
+    }
+    const _tv = new THREE.Vector3(), _td = new THREE.Vector3();
+    function torchFrame(dt) {
+      const T = game.tw, inside = !P.roof, onT = inside && torch.visible && T && T.torch && !T.won;
+      const L0 = lights[0]; if (!L0 || !inside) return;
+      let want = 0;
+      if (onT) {
+        camera.getWorldPosition(_tv); camera.getWorldDirection(_td);
+        const d = torchHit(_tv.x, -_tv.z, _tv.y, _td.x, -_td.z, _td.y);
+        const k = d * 0.55;                                                  // no meio do caminho: espalha pela sala em vez de fazer uma mancha na parede
+        L0.position.set(_tv.x + _td.x * k, _tv.y + _td.y * k, _tv.z + _td.z * k);
+        L0.color.setHex(0x8494b0); L0.distance = 5 + d * 0.6;
+        want = 0.32 * Math.max(0, 1 - d / 14);                               // parede perto: a sala clareia um pouco; fundo do corredor: quase nada
+      }
+      L0.intensity += (want - L0.intensity) * Math.min(1, dt * 12);
+    }
     function lockerEv(i, open) { const L = lockers[i]; if (!L) return; L.want = 1; L.shut = open ? 0.6 : 0.45; }
-    function setVisible(v) { root.visible = v; }
-    return { build, frame, setVisible, ensureLights, lockerEv, get root() { return root; }, get lights() { return lights; } };
+    function setVisible(v) { root.visible = v; lookOn(v); }
+    return { FAR, build, frame, setVisible, ensureLights, lockerEv, chunks: () => chunks, get root() { return root; }, get lights() { return lights; } };
   })();
 
   // ======================================================================
   //  MODO PRÉDIO: HUD, sons, menu (escolha do nível) e tela de vitória
   // ======================================================================
   const TowerUI = (function () {
-    const ENV_IN = { fog: 0x040508, dens: 0.085, hemi: [0x46506a, 0x0c0a08, 0.32], moon: [0x8fa4d8, 0.0], lamp: 1 };
+    const ENV_IN = { fog: 0x252d37, dens: 0.075, hemi: [0x44546e, 0x0a0b0d, 0.38], moon: [0x8fa4d8, 0.0], lamp: 1 };   // névoa cinza-azulada (lembra Silent Hill, mais escura): o fundo some na névoa, não no preto
     const ENV_TOP = { fog: 0x0b1222, dens: 0.016, hemi: [0x5a6aa0, 0x15110e, 0.55], moon: [0xa8b8e8, 0.55], lamp: 1 };
     const KN = { bateria: "BATERIA", bandagem: "BANDAGEM", kit: "KIT MÉDICO", garrafa: "GARRAFA", sinalizador: "SINALIZADOR" };
     let last = "", lockEl = null;
     const on = () => !!(game && game.gm === "predio" && game.tw);
     function env() { return game && game.tw && game.tw.P && game.tw.P.roof ? ENV_TOP : ENV_IN; }
+    // granulado de filmagem e cantos escurecidos (por cima do jogo, embaixo do HUD; só CSS, quase não pesa)
+    let fxEl = null;
+    function filmFx(v) {
+      if (v && !fxEl) {
+        const [c, x] = wdCv(160, 160), r = wdR(17), im = x.createImageData(160, 160);
+        for (let i = 0; i < im.data.length; i += 4) { const g = r() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = g; im.data[i + 3] = 255; }
+        x.putImageData(im, 0, 0);
+        const css = document.createElement("style");
+        css.textContent = "#twFx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 42%,rgba(0,0,0,.42) 78%,rgba(0,0,0,.82) 100%),rgba(28,40,62,.04)}" +
+          "#twFx::after{content:'';position:absolute;inset:-160px;background:url(" + c.toDataURL() + ");opacity:.075;mix-blend-mode:normal;animation:twGrain .45s steps(5) infinite}" +
+          "@keyframes twGrain{0%{transform:translate(0,0)}20%{transform:translate(-61px,37px)}40%{transform:translate(43px,-79px)}60%{transform:translate(-97px,-23px)}80%{transform:translate(71px,89px)}100%{transform:translate(0,0)}}";
+        document.head.appendChild(css);
+        fxEl = document.createElement("div"); fxEl.id = "twFx"; const h = $("hud"); h.parentNode.insertBefore(fxEl, h);
+      }
+      if (fxEl) fxEl.hidden = !v;
+    }
     function start() {
       if (!on()) return;
-      TowerView.setVisible(true); applyEnv(); last = "";
+      TowerView.setVisible(true); applyEnv(); last = ""; filmFx(true);
       torchEnabled = true;
     }
     // HUD: andar, bateria da lanterna, mochila, o que dá para fazer aqui
@@ -9686,7 +10052,7 @@ window.GUNMDL = (function () {
       if (!lockEl) lockEl = $("twLocker");
       lockEl.hidden = T.hide === null;
     }
-    function off() { $("hud").classList.remove("twcine"); $("twHud").hidden = true; $("twLocker").hidden = true; const ub = touchEl.querySelector('[data-act="use"]'); if (ub) ub.hidden = true; const pf = touchEl.querySelector('[data-act="potfire"]'), ph = touchEl.querySelector('[data-act="potheal"]'); if (pf) { pf.firstChild.nodeValue = "FOGO"; pf.hidden = true; } if (ph) { ph.firstChild.nodeValue = "CURA"; ph.hidden = true; } hudLast.pots = "x"; last = ""; }
+    function off() { filmFx(false); $("hud").classList.remove("twcine"); $("twHud").hidden = true; $("twLocker").hidden = true; const ub = touchEl.querySelector('[data-act="use"]'); if (ub) ub.hidden = true; const pf = touchEl.querySelector('[data-act="potfire"]'), ph = touchEl.querySelector('[data-act="potheal"]'); if (pf) { pf.firstChild.nodeValue = "FOGO"; pf.hidden = true; } if (ph) { ph.firstChild.nodeValue = "CURA"; ph.hidden = true; } hudLast.pots = "x"; last = ""; }
     // eventos do jogo -> sons e avisos
     function event(ev) {
       const g = game;
@@ -9715,8 +10081,12 @@ window.GUNMDL = (function () {
     // menu: modo de jogo e nível do prédio
     function renderMenu() {
       const lv = Math.min(S.twLevel | 0, S.twUnlocked | 0);
-      $("optMode").innerHTML = optBtn("mode", "arena", "Arena", "Ondas de zumbis, chefes e recordes.", S.mode !== "predio") + optBtn("mode", "predio", "Prédio", "Suba andar por andar no escuro, só com a lanterna, até o helicóptero no terraço.", S.mode === "predio");
-      const box = $("optTw"); box.parentNode.hidden = S.mode !== "predio";
+      // Modo Prédio: só no app de desenvolvedor (Zumbi Developer), enquanto está sendo feito; no jogo normal o seletor some
+      const dev = typeof DevMode !== "undefined" && DevMode.ON, sec = $("optMode").closest(".sec");
+      if (sec) sec.hidden = !dev;
+      $("optMode").innerHTML = dev ? optBtn("mode", "arena", "Laboratório", "Mapa livre para invocar e testar zumbis.", S.mode !== "predio") + optBtn("mode", "predio", "Prédio", "Suba andar por andar no escuro, só com a lanterna, até o helicóptero no terraço.", S.mode === "predio") : "";
+      const box = $("optTw"); box.parentNode.hidden = !dev || S.mode !== "predio";
+      if (dev) { const pb = $("btnPlay"); if (pb) pb.textContent = S.mode === "predio" ? "Entrar no prédio" : "Entrar no laboratório"; }
       box.innerHTML = TOWER.LEVELS.map((L, i) => {
         const lock = i > (S.twUnlocked | 0), sub = lock ? "Bloqueado · vença o nível " + i : L.floors + " andares · " + TOWER.AI[L.ai].name;
         return lock ? '<button type="button" class="opt" disabled><b>' + L.name + "</b><span>" + sub + "</span></button>" : optBtn("twLevel", String(i), L.name, sub, lv === i);
@@ -10320,6 +10690,7 @@ window.GUNMDL = (function () {
   }
 
   let lodLast = 0;
+  const _dInv = new THREE.Matrix4(), _dA = new THREE.Vector3(), _dB = new THREE.Vector3(), _dC = new THREE.Vector3();
   class ZombieView {
     constructor(z) {
       const r = zrng(z.id * 7919 + 13), G = ZG;
@@ -10458,8 +10829,11 @@ window.GUNMDL = (function () {
         var decK = 1.046;
       }
       let coatM = null;
-      if (A.dress) { const sk = body(ZA.skirtGeo(), topRGB, clothO(11, { hemY: -0.22 }), "cloth", 0, 0, 0, spine, true, null, THREE.DoubleSide); }
-      if (A.gown) body(ZA.gownGeo(), topRGB, clothO(11, { hemY: -0.2 }), "cloth", 0, 0, 0, spine, true, null, THREE.DoubleSide);
+      // saia, vestido e camisola: ficam pendurados na cintura como pano. A cada quadro, onde a coxa ou a canela encosta,
+      // o tecido é empurrado para fora (para a frente, para trás ou para o lado) e cobre a perna, em vez de a perna atravessar.
+      const drape = (m) => { m.userData.keep = true; const P = m.geometry.attributes.position; P.setUsage(THREE.DynamicDrawUsage); this.drape = { m, base: Float32Array.from(P.array), lw: legW, rigid: true }; return m; };
+      if (A.dress) drape(body(ZA.skirtGeo(), topRGB, clothO(11, { hemY: -0.22 }), "cloth", 0, 0, 0, spine, true, null, THREE.DoubleSide));
+      if (A.gown) drape(body(ZA.gownGeo(), topRGB, clothO(11, { hemY: -0.2 }), "cloth", 0, 0, 0, spine, true, null, THREE.DoubleSide));
       if (!A.dress && !A.gown && !A.belt && !A.vestOnly && A.bot !== "same" && legCloth) body(ZA.hemGeo(fat), topRGB, clothO(12, { hemY: -0.08 }), "cloth", 0, 0, 0, spine, false, null, THREE.DoubleSide);
       if (A.coat) {
         const cc = rgbOf(dirty(vary(A.coat, 0.15))); coatM = cc;
@@ -10577,7 +10951,7 @@ window.GUNMDL = (function () {
       for (const b of bones) b.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.own && this.mats.indexOf(o.material) < 0) this.mats.push(o.material); });
       // zumbi comum: as peças de todos os ossos viram poucas malhas com pele (os chefes montam peças extras depois e ficam como estão)
       if (new.target === ZombieView) {
-        const sk = SkinBake.bake(root, { local: (m) => !!(m.userData && m.userData.own), drop: (m) => { if (m.userData.merged || m.userData.ownGeo) m.geometry.dispose(); } });
+        const sk = SkinBake.bake(root, { skip: this.drape ? [this.drape.m] : [], local: (m) => !!(m.userData && m.userData.own), drop: (m) => { if (m.userData.merged || m.userData.ownGeo) m.geometry.dispose(); } });
         if (sk) { this.skinned = true; for (const m of sk.mats) this.mats.push(m); }
       }
     }
@@ -10748,6 +11122,7 @@ window.GUNMDL = (function () {
         this.eL.rotation.x = this.eR.rotation.x = 0.3; this.hL.rotation.x = this.hR.rotation.x = 0.1 * f; this.kL.rotation.x = this.kR.rotation.x = -0.15;
         this.spine.rotation.set(0.15 * f, 0, 0); this.head.rotation.set(0.3 * f, 0.5 * f, 0); this.setJaw(0.4);
         if (window.ZMIX && this.constructor === ZombieView) ZMIX.drive(this, z);
+        this.drapeUpdate();
         return;
       }
       const ph = z.phase, sw = Math.sin(ph), cw = Math.cos(ph), t = ph + this.seed;
@@ -10769,6 +11144,48 @@ window.GUNMDL = (function () {
       this.setJaw(z.state === "attack" ? 0.5 : 0.06 + 0.26 * Math.max(0, Math.sin(t * 1.7)));
       if (window.ZMIX && this.constructor === ZombieView) ZMIX.drive(this, z);
       if (this.guts) { this.guts.rotation.x = Math.sin(t * 2.1) * 0.12; this.guts.rotation.z = Math.sin(t * 1.3) * 0.08; }
+      this.drapeUpdate();
+    }
+    // caimento da saia: cada vértice que ficou dentro da coxa ou da canela anda para fora na direção da própria saia
+    // (frente vai para a frente, lado para o lado), até sair da perna. Longe da câmera a saia fica parada (não dá para ver).
+    drapeUpdate() {
+      const D = this.drape; if (!D || !D.m.visible) return;
+      const rp = this.root.position, far = Math.hypot(camera.position.x - rp.x, camera.position.z - rp.z) > 20;
+      const P = D.m.geometry.attributes.position, A = P.array, B = D.base;
+      if (far) { if (!D.rigid) { A.set(B); P.needsUpdate = true; D.m.geometry.computeVertexNormals(); D.rigid = true; } return; }
+      D.rigid = false;
+      this.root.updateMatrixWorld(true);
+      _dInv.copy(this.spine.matrixWorld).invert();
+      const lw = D.lw, caps = D.caps || (D.caps = []);
+      let n = 0;
+      for (const [h, k] of [[this.hL, this.kL], [this.hR, this.kR]]) {
+        if (!h.visible) continue;
+        const H = _dA.set(0, -0.07, 0).applyMatrix4(h.matrixWorld).applyMatrix4(_dInv), K = _dB.set(0, 0, 0).applyMatrix4(k.matrixWorld).applyMatrix4(_dInv);
+        const F = _dC.set(0, -0.42, 0).applyMatrix4(k.matrixWorld).applyMatrix4(_dInv);
+        (caps[n] || (caps[n] = [0, 0, 0, 0, 0, 0, 0, 0])).splice(0, 8, H.x, H.y, H.z, K.x, K.y, K.z, 0.084 * lw + 0.012, 0.058 * lw + 0.012); n++;   // coxa
+        if (k.visible) { (caps[n] || (caps[n] = [0, 0, 0, 0, 0, 0, 0, 0])).splice(0, 8, K.x, K.y, K.z, F.x, F.y, F.z, 0.058 * lw + 0.012, 0.04 * lw + 0.01); n++; }   // canela
+      }
+      const inside = (x, y, z) => {                                       // dentro de alguma perna?
+        for (let c = 0; c < n; c++) {
+          const q = caps[c], ax = q[3] - q[0], ay = q[4] - q[1], az = q[5] - q[2], L2 = ax * ax + ay * ay + az * az || 1e-6;
+          let u = ((x - q[0]) * ax + (y - q[1]) * ay + (z - q[2]) * az) / L2; u = u < 0 ? 0 : u > 1 ? 1 : u;
+          const dx = x - q[0] - ax * u, dy = y - q[1] - ay * u, dz = z - q[2] - az * u, r = q[6] + (q[7] - q[6]) * u;
+          if (dx * dx + dy * dy + dz * dz < r * r) return true;
+        }
+        return false;
+      };
+      let moved = false;
+      for (let i = 0; i < A.length; i += 3) {
+        const x = B[i], y = B[i + 1], z = B[i + 2];
+        let px = x, pz = z;
+        if (inside(x, y, z)) {
+          const d = Math.hypot(x, z * 1.3) || 1e-6, ux = x / d, uz = z * 1.3 / d;   // para fora, na direção do próprio pano
+          for (let s = 0.012; s < 0.6; s += 0.012) { px = x + ux * s; pz = z + uz * s; if (!inside(px, y, pz)) break; }
+          px += ux * 0.006; pz += uz * 0.006;
+        }
+        if (px !== A[i] || pz !== A[i + 2] || y !== A[i + 1]) { A[i] = px; A[i + 1] = y; A[i + 2] = pz; moved = true; }
+      }
+      if (moved) { P.needsUpdate = true; D.m.geometry.computeVertexNormals(); D.m.geometry.computeBoundingSphere(); }
     }
     destroy() {
       scene.remove(this.root, this.shadow);
@@ -13633,7 +14050,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       }
       const pb = $("btnPlay"); if (pb) pb.textContent = on && !st.host ? "Aguardando anfitrião" : on ? (st.gm === "infect" ? "Iniciar infecção" : "Jogar em co-op") : "Jogar";
     }
-    function lobbyList() { return Object.keys(lobby).map((id) => ({ id, name: lobby[id].name, team: lobby[id].team || 0, slot: lobby[id].slot || 0, spec: lobby[id].spec ? 1 : 0 })); }
+    function lobbyList() { return Object.keys(lobby).map((id) => ({ id, name: lobby[id].name, team: lobby[id].team || 0, slot: lobby[id].slot || 0, spec: lobby[id].spec ? 1 : 0, bot: lobby[id].bot ? 1 : 0 })); }
     function pvPublic() { if (!st.pvp) return null; const c = Object.assign({}, st.pvp); c.pw = c.pw ? 1 : 0; return c; }
     function hostLobby() {
       st.players = [{ id: "p1", name: st.name || "Anfitrião", team: st.me ? st.me.team : 0, slot: st.me ? st.me.slot : 0, spec: st.me && st.me.spec ? 1 : 0 }].concat(lobbyList());
@@ -13731,6 +14148,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     }
     function hostAddRemote(id) {
       const L = lobby[id]; if (!L || !game || !game.coop) return;
+      if (L.bot) { const a = game.addBot(id, L.name); a.team = String((st.teams && st.teams[id]) || L.team); if (game.gm === "pvp") game.pvJoin(a); return; }   // sala offline: bot
       if (game.gm === "pvp" && (L.spec || !st.teams || !st.teams[id])) { L.needFull = true; return; }   // quem assiste não entra no mapa
       if (game.gm === "pvp") { const a = game.addRemote(id, L.name, L.info || {}); a.team = st.teams[id]; game.pvJoin(a); L.needFull = true; return; }
       if (game.gm === "infect" && 1 + game.others.length >= MAX_INF) {            // jogador de verdade entrou: sai um bot
@@ -13917,12 +14335,29 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       st.gmSel = "pvp"; st.pvp = pendPvp = cfg; const id = String(1000000 + Math.floor(Math.random() * 8999999)); cfg.id = id;
       return open("host", id, cfg.pw || "");
     }
+    // sala personalizada OFFLINE (só no Zumbi Developer): o próprio aparelho é o anfitrião e os outros lugares são bots
+    function pvpOffline(cfg) {
+      if (!window.AZ_DEV) return;                                            // só no app de desenvolvedor
+      leave(true);
+      st.local = true; st.status = "on"; st.host = true; st.id = "p1"; st.gm = st.gmSel = "pvp"; st.code = st.label = "OFFLINE";
+      st.pvp = cfg; cfg.id = "OFFLINE"; cfg.pw = ""; cfg.spec = 0; st.name = (S.name || "Desenvolvedor").slice(0, 14);
+      st.started = false; st.stamp = Math.random().toString(36).slice(2, 8); st.me = { team: 0, slot: 0, spec: false }; pvPlace("p1", null);
+      setMsg("Sala offline: coloque bots nos lugares vazios.", "ok"); hostLobby();
+    }
+    function pvpBot(team, slot) {                                            // + bot num lugar vazio
+      if (!window.AZ_DEV || !st.local || st.gm !== "pvp" || st.started) return;
+      if (pvSeats().some((q) => q.team === team && q.slot === slot)) return;
+      let k = 1; while (lobby["b" + k]) k++;
+      lobby["b" + k] = { name: BOT_NAMES[(k - 1) % BOT_NAMES.length] + " (bot)", team, slot, spec: false, info: {}, bot: true };
+      hostLobby();
+    }
+    function pvpUnbot(id) { if (!st.local || st.started || !lobby[id] || !lobby[id].bot) return; delete lobby[id]; hostLobby(); }
     function pvpSeat(team, slot) { if (st.started) return; if (st.host) { pvPlace("p1", { team, slot }); hostLobby(); } else send({ t: "pslot", team, slot }); }
     function pvpSpec() { if (st.started) return; if (st.host) { pvPlace("p1", "spec"); hostLobby(); } else send({ t: "pslot", spec: 1 }); }
     function pvpConfig(cfg) { if (!st.host || st.started) return; const pw = st.pvp.pw; st.pvp = Object.assign(st.pvp, cfg, { pw }); pvReseat(); hostLobby(); }
     function pvpCanStart() { const t = new Set(pvSeats().map((q) => q.team)); return t.size >= 2; }
     return { st, active, ended, attach, afterUpdate, hostStartBroadcast, sendInfo, hud, onToMenu, bindUI, p2pState, netStat: () => Object.assign({ rtt: Math.round(NS.rtt) }, p2pState()), nameOf, slotOf, shirtOf, claw, throwPot, connected, leave, isHost: () => st.host, inRoom: () => connected(), toast: (m) => setMsg(m, "err"), lobby,
-      pvpCreate, pvpSeat, pvpSpec, pvpConfig, pvpCanStart, pvTeams, teamColor: (t) => colorHex(TEAMC[((Number(t) || 1) - 1) % 8]), setMsg };
+      pvpCreate, pvpOffline, pvpBot, pvpUnbot, pvpSeat, pvpSpec, pvpConfig, pvpCanStart, pvTeams, teamColor: (t) => colorHex(TEAMC[((Number(t) || 1) - 1) % 8]), setMsg };
   })();
   // foto do mapa do Porto (72 x 72 m) para a tela da sala personalizada (sempre de dia)
   const PVP_IMG = { day: "data:image/jpeg;base64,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", night: "" };
@@ -13979,6 +14414,9 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
 .pr-slot{height:34px;border:0;border-bottom:1px solid #2e3136;background:#45484e;color:#fff;text-align:left;padding:0 10px;font-family:var(--font-display);font-size:20px;letter-spacing:.03em;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
 .pr-slot.empty{background:#34373c;color:#888;font-size:16px}
 .pr-slot.me{box-shadow:inset 3px 0 0 #ffb800;background:#545049}
+.pr-slot .tag.pr-add{margin-left:auto;background:#2f6f3a;color:#fff;padding:2px 8px;border-radius:3px;font-size:14px;cursor:pointer}.pr-slot .tag.pr-add:hover{background:#3d8f4b}
+.pr-slot .tag.pr-rm{margin-left:auto;background:#7a2a2a;color:#fff;padding:2px 8px;border-radius:3px;font-size:14px;cursor:pointer}
+#pvpOffEntry{display:flex;flex-direction:column;gap:6px;padding:12px;margin-bottom:12px;border:1px solid #3d8f4b;border-radius:8px;background:rgba(47,111,58,.12)}#pvpOffEntry span{opacity:.85;font-size:13px}
 .pr-slot .tag{margin-left:auto;font-size:14px;color:#ffb800}
 .pr-specs{margin-top:auto;padding-top:8px}
 .pr-spechd{display:flex;align-items:center;gap:8px;background:#2b2d31;border:1px solid #3a3d43;padding:5px 10px;width:max-content;cursor:pointer;font-family:var(--font-display);font-size:19px;letter-spacing:.05em}
@@ -14036,9 +14474,16 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       }
       try { mapImg = typeof PVP_IMG !== "undefined" ? PVP_IMG : ""; } catch (e) {}
       setInterval(() => { const e = $("pvpEntry"); if (e) e.hidden = !isDev1() || Coop.connected(); }, 1000);
+      if (window.AZ_DEV && sec) {                                         // Zumbi Developer: a sala personalizada offline, com bots
+        const d = document.createElement("div"); d.id = "pvpOffEntry";
+        d.innerHTML = '<b>Sala personalizada offline</b><span>A mesma sala do online (rodadas, placar, fumaça e granada), sem internet. Você escolhe quantos bots entram em cada time.</span><button type="button" class="btn" id="pvpOffNew">Criar sala offline</button>';
+        sec.insertBefore(d, sec.firstChild);
+        d.querySelector("#pvpOffNew").addEventListener("click", () => showCreate(null, true));
+        setInterval(() => { d.hidden = Coop.connected(); }, 1000);
+      }
     }
     // ---------------- criar / configurar ----------------
-    function showCreate(cur) {
+    function showCreate(cur, offline) {
       build();
       const edit = !!cur, c = Object.assign(def(), cur || {});
       const ov = document.createElement("div"); ov.className = "pv-ov"; ov.id = "pvpCreate";
@@ -14066,6 +14511,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
           rounds: Number(q("#pvRounds").value), hp: Number(q("#pvHp").value), time: 90, ammo: q("#pvAmmo").value === "1", spd: Number(q("#pvSpd").value),
         };
         if (edit) { if (n.max + n.spec > (Coop.st.pvp.max + Coop.st.pvp.spec)) { q("#pvErr").textContent = "A sala já foi aberta com " + (Coop.st.pvp.max + Coop.st.pvp.spec) + " vagas no total. Para mais vagas, crie outra sala."; return; } Coop.pvpConfig(n); close(); return; }
+        if (offline) { Coop.pvpOffline(n); close(); return; }                // Zumbi Developer: sem servidor
         if (!isDev1()) { q("#pvErr").textContent = "Só a conta dev1 cria salas personalizadas."; return; }
         q("#pvOk").disabled = true; q("#pvErr").textContent = "Criando a sala...";
         await Coop.pvpCreate(n);
@@ -14095,26 +14541,29 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
         let rows = "";
         for (let j = 1; j <= size; j++) {
           const p = seated.find((q) => q.team === t && q.slot === j);
-          rows += p ? '<button type="button" class="pr-slot' + (p.id === meId ? " me" : "") + '" data-t="' + t + '" data-s="' + j + '"><span translate="no">' + esc(p.name) + "</span>" + (p.id === "p1" ? '<span class="tag">DONO</span>' : p.id === meId ? '<span class="tag">VOCÊ</span>' : "") + "</button>"
-            : '<button type="button" class="pr-slot empty" data-t="' + t + '" data-s="' + j + '">' + (st.started ? "—" : "Entrar aqui") + "</button>";
+          const ed = st.local && st.host && !st.started;                         // sala offline: + bot nos lugares vazios, ✕ tira o bot
+          rows += p ? '<button type="button" class="pr-slot' + (p.id === meId ? " me" : "") + '" data-t="' + t + '" data-s="' + j + '"><span translate="no">' + esc(p.name) + "</span>" + (p.id === "p1" ? '<span class="tag">DONO</span>' : p.id === meId ? '<span class="tag">VOCÊ</span>' : "") + (ed && p.bot ? '<span class="tag pr-rm" data-rmbot="' + esc(p.id) + '" title="Tirar bot">✕</span>' : "") + "</button>"
+            : '<button type="button" class="pr-slot empty" data-t="' + t + '" data-s="' + j + '">' + (st.started ? "—" : "Entrar aqui") + (ed ? '<span class="tag pr-add" data-bot="' + t + ':' + j + '">+ BOT</span>' : "") + "</button>";
         }
         teams += '<div class="pr-team" style="--tc:' + Coop.teamColor(t) + '"><div class="num">' + t + '</div><div class="slots">' + rows + "</div></div>";
       }
       const img = mapImg ? mapImg.day : "";
       const canGo = st.host && !st.started && Coop.pvpCanStart();
       el.innerHTML = '<div class="pr-main"><div class="pr-left"><div class="pr-head"><span class="bar"></span><b translate="no">ID ' + esc(st.label || st.code) + "</b>" + (c.pw ? "🔒" : "") +
-        '<span class="ic">' + (st.host && !st.started ? '<button type="button" data-a="cfg" title="Configurar" aria-label="Configurar">⚙</button>' : "") + '<button type="button" data-a="share" title="Convidar" aria-label="Convidar">⇪</button></span></div>' +
+        '<span class="ic">' + (st.host && !st.started ? '<button type="button" data-a="cfg" title="Configurar" aria-label="Configurar">⚙</button>' : "") + '' + (st.local ? "" : '<button type="button" data-a="share" title="Convidar" aria-label="Convidar">⇪</button>') + '</span></div>' +
         '<div class="pr-name" translate="no">' + esc(c.name || "") + "</div>" +
         '<div class="pr-map" style="background-image:url(' + img + ')"><i>☀</i><span>PORTO · DIA</span></div>' +
         '<dl class="pr-info"><dt>Modo da sala:</dt><dd>PERSONALIZADA</dd><dt>Tipo de sala:</dt><dd>' + c.mode.toUpperCase() + " (" + seated.length + "/" + c.max + ")</dd><dt>Modo de jogo:</dt><dd>" + modeText(c).toUpperCase() + "</dd></dl>" +
         '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas para vencer</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>3:00</b><span>Gigantes</span><b>APÓS 3:00</b></div></div></div>" +
         '<div class="pr-right"><div class="pr-teams">' + teams + '</div><div class="pr-specs"><div class="pr-spechd" data-a="spec">▲ <span>ASSISTIR (' + specs.length + "/" + c.spec + ")</span></div>" +
         (specs.length ? '<div class="pr-speclist">' + specs.map((p) => '<span translate="no"' + (p.id === meId ? ' class="me"' : "") + ">" + esc(p.name) + "</span>").join("") + "</div>" : "") + "</div></div></div>" +
-        '<div class="pr-foot"><button type="button" class="sb" data-a="share">CONVIDAR AMIGOS</button><button type="button" class="sb dark" data-a="leave">SAIR DA SALA</button><div class="pr-msg" id="prMsg">' +
+        '<div class="pr-foot">' + (st.local ? "" : '<button type="button" class="sb" data-a="share">CONVIDAR AMIGOS</button>') + '<button type="button" class="sb dark" data-a="leave">SAIR DA SALA</button><div class="pr-msg" id="prMsg">' +
         esc(st.started ? "Partida em andamento: quem entrar agora assiste." : st.host ? (canGo ? "Quando todos estiverem nos times, toque em Começar." : "Precisa de jogadores em pelo menos 2 times para começar.") : "Aguardando o dono da sala começar.") + "</div>" +
         (st.host ? '<button type="button" class="pr-go" data-a="go"' + (canGo ? "" : " disabled") + ">COMEÇAR</button>" : "") + "</div>";
     }
     function onRoomClick(e) {
+      const bb = e.target.closest("[data-bot],[data-rmbot]");
+      if (bb) { if (bb.hasAttribute("data-bot")) { const [t, j] = bb.getAttribute("data-bot").split(":").map(Number); Coop.pvpBot(t, j); } else Coop.pvpUnbot(bb.getAttribute("data-rmbot")); return; }
       const b = e.target.closest("[data-a],[data-t]"); if (!b) return;
       const st = Coop.st, a = b.getAttribute("data-a");
       if (b.hasAttribute("data-t")) { Coop.pvpSeat(Number(b.getAttribute("data-t")), Number(b.getAttribute("data-s"))); return; }
@@ -14519,7 +14968,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     function place(o, P) { o.position.set(P[0], P[1], P[2]); o.rotation.set(P[3], P[4], P[5]); }
     function update(g, dt) {
       if (!act) return;
-      if (!dbg && (!g.alive || g.team === "z" || g.gm !== "pvp" || g.spec || !g.pv || g.pv.ph !== "play")) { stop(); return; }
+      if (!dbg && (!g.alive || g.team === "z" || (g.gm !== "pvp" && g.gm !== "dev") || (g.gm === "pvp" && (g.spec || !g.pv || g.pv.ph !== "play")))) { stop(); return; }
       if (dbg) { phase = dbg[0]; t = dbg[1]; }
       else t += dt;
       const bb = g.moving ? Math.sin(g.bob) : 0, sprint = g.sprinting ? 1 : 0;
@@ -14622,7 +15071,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     function stop() { act = false; want = false; if (fovG) fovG.visible = false; }
     function update(g, dt) {
       if (!act) return;
-      if (!g.alive || g.team === "z" || (g.gm !== "infect" && g.gm !== "pvp") || (g.gm === "pvp" && (g.spec || !g.pv || g.pv.ph !== "play"))) { stop(); return; }
+      if (!g.alive || g.team === "z" || (g.gm !== "infect" && g.gm !== "pvp" && g.gm !== "dev") || (g.gm === "pvp" && (g.spec || !g.pv || g.pv.ph !== "play"))) { stop(); return; }
       const k = Math.tan((camera.fov * Math.PI) / 360) / Math.tan((73.74 * Math.PI) / 360);   // modelo feito para FOV 90 (CS 1.6)
       fovG.scale.set(k, k, 1); PotFX.vmShade(V.mats);
       if (phase === "deploy") { t += dt * 1.5; if (t >= DEPLOY_END) { phase = "hold"; t = 0; if (want) { want = false; fire(); } } }
@@ -14709,12 +15158,12 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
   //  FUMAÇA (sala personalizada): granada de fumaça com volume de verdade, no estilo do CS2.
   //  Cada fumaça é um domo de ~300 nuvenzinhas (quadrados virados para a câmera, 1 chamada de desenho por fumaça)
   //  que cresce a partir do ponto onde a granada caiu e não atravessa parede nem contêiner.
-  //  Tiros abrem um túnel no caminho da bala que se fecha em ~1,6 s; explosões abrem um buraco grande por ~3 s.
+  //  Tiros abrem um túnel fino (~40 cm) cortado pixel a pixel, que se fecha em ~0,8 s; explosões abrem um buraco grande por ~2,2 s.
   //  Tudo é visual (cada aparelho desenha o seu); quem decide onde a fumaça está é o anfitrião (g.areas k="smoke").
   // =====================================================================================================
   const SmokeFX = (() => {
     const R = 3.4, H = 3.1, GAP0 = 0.62, LIFE = 18, FADE = 2.2, GROW = 1.5;
-    const HOLE_R = 0.7, HOLE_LIFE = 1.6, BLAST_LIFE = 3;
+    const HOLE_R = 0.2, HOLE_LIFE = 0.8, BLAST_LIFE = 2.2, MAXH = 12;   // túnel da bala: 20 cm de raio (furo de ~40 cm)
     let tex = null, base = null, mat = null;
     const views = new Map(), cans = new Map(), holes = [];
     const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -14739,20 +15188,30 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       base.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
       base.setIndex([0, 1, 2, 0, 2, 3]);
       mat = new THREE.ShaderMaterial({
-        uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, tint: { value: new THREE.Color(0xc4c4bf) } }]),
+        uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, tint: { value: new THREE.Color(0xc4c4bf) }, hN: { value: 0 } }]),
         vertexShader: [
-          "attribute vec3 ofs; attribute vec4 dat;", "varying vec2 vUv; varying float vA; varying float vS;", "#include <fog_pars_vertex>",
+          "attribute vec3 ofs; attribute vec4 dat;", "varying vec2 vUv; varying float vA; varying float vS; varying vec3 vW;", "#include <fog_pars_vertex>",
           "void main() {", "  vUv = uv; vA = dat.y; vS = dat.w;", "  vec4 mvPosition = modelViewMatrix * vec4(ofs, 1.0);",
-          "  float c = cos(dat.z), s = sin(dat.z);", "  mvPosition.xy += vec2(c * position.x - s * position.y, s * position.x + c * position.y) * dat.x;",
+          "  float c = cos(dat.z), s = sin(dat.z);", "  vec2 q = vec2(c * position.x - s * position.y, s * position.x + c * position.y) * dat.x;",
+          "  mvPosition.xy += q;",
+          "  vW = ofs + vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]) * q.x + vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]) * q.y;",   // o mesmo ponto no mundo
           "  gl_Position = projectionMatrix * mvPosition;", "  #include <fog_vertex>", "}",
         ].join("\n"),
         fragmentShader: [
-          "uniform sampler2D map; uniform vec3 tint;", "varying vec2 vUv; varying float vA; varying float vS;", "#include <fog_pars_fragment>",
-          "void main() {", "  float a = texture2D(map, vUv).a * vA;", "  if (a < 0.004) discard;", "  gl_FragColor = vec4(tint * vS, a);", "  #include <fog_fragment>", "}",
+          "uniform sampler2D map; uniform vec3 tint; uniform vec4 hA[" + MAXH + "]; uniform vec4 hB[" + MAXH + "]; uniform int hN;", "varying vec2 vUv; varying float vA; varying float vS; varying vec3 vW;", "#include <fog_pars_fragment>",
+          "void main() {", "  float a = texture2D(map, vUv).a * vA;", "  if (a < 0.004) discard;",
+          "  for (int i = 0; i < " + MAXH + "; i++) {",                                        // túneis das balas: some só o que está a poucos centímetros do caminho
+          "    if (i >= hN) break;",
+          "    vec3 p0 = hA[i].xyz, ab = hB[i].xyz - p0; float t = clamp(dot(vW - p0, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);",
+          "    float r = hA[i].w; a *= smoothstep(r * 0.45, r, length(vW - p0 - ab * t));",
+          "  }",
+          "  if (a < 0.004) discard;", "  gl_FragColor = vec4(tint * vS, a);", "  #include <fog_fragment>", "}",
         ].join("\n"),
         transparent: true, depthWrite: false, fog: true,
       });
       mat.uniforms.map.value = tex;
+      mat.uniforms.hA = { value: Array.from({ length: MAXH }, () => new THREE.Vector4()) };   // fora do merge: o merge copiaria a lista
+      mat.uniforms.hB = { value: Array.from({ length: MAXH }, () => new THREE.Vector4()) };
     }
     // ---------- montar uma fumaça ----------
     function build(a) {
@@ -14799,7 +15258,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       v.age += dt;
       const t = a.t === undefined ? LIFE - v.age : a.t, fade = Math.max(0, Math.min(1, t / FADE)), age = v.age;
       const P = v.P, O = v.ofs.array, D = v.dat.array, cur = v.cur, n = v.n, cam = camera.position;
-      const near = holes.filter((h) => (h.blast ? Math.hypot(h.ax - v.c[0], h.ay - v.c[1], h.az - v.c[2]) : segDist(v.c[0], v.c[1], v.c[2], h)) < R + h.r + 1);
+      const near = holes.filter((h) => h.blast && Math.hypot(h.ax - v.c[0], h.ay - v.c[1], h.az - v.c[2]) < R + h.r + 1);   // bala: corte fino no shader
       const alphaK = [], sizeK = [];
       for (let i = 0; i < n; i++) {
         const o = i * 8, d = P[o + 3];
@@ -14811,7 +15270,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
         let f = 1;
         for (const h of near) {
           const r = holeRadius(h); if (r <= 0.01) continue;
-          const dist = h.blast ? Math.hypot(x - h.ax, y - h.ay, z - h.az) : segDist(x, y, z, h);
+          const dist = Math.hypot(x - h.ax, y - h.ay, z - h.az);
           const sz = P[o + 4] * 0.5;                                      // a nuvenzinha tem tamanho: some se a borda dela tapar o túnel
           f *= sstep(r * 0.6 + sz * 0.45, r + sz * 0.95, dist);
           if (f <= 0) break;
@@ -14840,7 +15299,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     }
     // ---------- por quadro ----------
     function sync(g, dt) {
-      const pvp = !!g && g.gm === "pvp";
+      const pvp = !!g && (g.gm === "pvp" || g.gm === "dev");            // laboratório do Zumbi Developer também
       const seen = new Set();
       if (pvp) for (const a of g.areas || []) {
         if (a.k !== "smoke") continue;
@@ -14859,6 +15318,11 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       for (const [id, c] of cans) if (!seenC.has(id)) { scene.remove(c); cans.delete(id); }
       for (let i = holes.length - 1; i >= 0; i--) { holes[i].t += dt; if (holes[i].t >= holes[i].life) holes.splice(i, 1); }
       if (!views.size) holes.length = 0;
+      if (mat) {
+        let n = 0; const A = mat.uniforms.hA.value, B = mat.uniforms.hB.value;
+        for (let i = holes.length - 1; i >= 0 && n < MAXH; i--) { const h = holes[i]; if (h.blast) continue; const r = holeRadius(h); if (r <= 0.004) continue; A[n].set(h.ax, h.ay, h.az, r); B[n].set(h.bx, h.by, h.bz, 0); n++; }
+        mat.uniforms.hN.value = n;
+      }
     }
     function ray(ax, ay, az, bx, by, bz) {                                // tiro (espaço da cena): abre um túnel se passar perto de alguma fumaça
       if (!views.size) return;
@@ -15077,12 +15541,17 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     return g;
   }
   function syncZombies(g) {
-    const seen = new Set();
+    const seen = new Set(), twFar = g.gm === "predio" && g.tw && g.tw.P && !g.tw.P.roof ? TowerView.FAR + 1 : 0;
     for (const z of g.zombies) {
       if (z.puppet && z.puppet === Coop.st.id) continue;                 // infecção: o próprio zumbi não aparece na câmera
       seen.add(z.id);
       let v = zviews.get(z.id);
       if (!v) { v = z.lumber ? new LumberView(z) : z.tank ? new TankView(z) : z.samurai ? new SamuraiView(z) : z.wraith ? new WraithView(z) : new ZombieView(z); if (z.puppet) redSkin(v); zviews.set(z.id, v); }
+      if (twFar) {                                                   // prédio: zumbi além da névoa não é desenhado (nem animado)
+        const far = Math.hypot(camera.position.x - z.x, camera.position.z + z.y) > twFar;
+        v.root.visible = !far; if (v.shadow) v.shadow.visible = !far;
+        if (far) continue;
+      }
       v.update(z);
       if (v.pickLod) v.pickLod();                                    // nível de detalhe pela distância (zumbis e chefes)
       if (DevMode.ON) DevMode.pose(v, z);
@@ -15140,10 +15609,10 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     const ro = runOpts(); runUsed = ro.used; burnFlash = 0;
     game = new Game({ loadout: loadoutSel(), diff: Coop.inRoom() && !Coop.isHost() ? Coop.st.diff : S.diff, perks: ro.perks, melee: ro.melee });
     clearAllies(); Coop.attach(game); Coop.sendInfo(ro);
-    const twMode = !DevMode.ON && S.mode === "predio" && !Coop.inRoom() && game.gm !== "infect";
+    const twMode = DevMode.ON && S.mode === "predio" && !Coop.inRoom() && game.gm !== "infect";   // Modo Prédio só no app de desenvolvedor
     useMap(game.gm === "infect" ? "italia" : game.gm === "pvp" ? "porto" : twMode ? "predio" : game.diff.big ? "grande" : "arena");   // Infecção: vila italiana; Prédio: andares; Extremo/Apocalipse: mapa grande; resto: arena
     if (twMode) { game.towerStart(Math.min(S.twLevel | 0, S.twUnlocked | 0), 0); TowerUI.start(); } else TowerUI.off();
-    if (DevMode.ON) DevMode.start();
+    if (DevMode.ON && !twMode && !Coop.inRoom()) DevMode.start();   // sala offline do Developer: partida normal, sem o laboratório
     setMeleeModel(wallet.melee); updateWho();
     vmKey = ""; setViewGun(game.w());
     adsT = 0; sprintBlend = 0; hfov = S.fov; dmgT = 0; $("feed").innerHTML = "";
@@ -15282,8 +15751,8 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
       else if (game.gm === "predio" && c === KB.potFire) { if (!game.towerThrow()) { feedLine("NADA PARA JOGAR", false); Snd.play("deny", 0.5); } }
       else if (game.gm === "predio" && c === KB.potHeal) { if (!game.towerHeal()) { feedLine(game.hp >= game.maxHp ? "VIDA CHEIA" : "SEM CURATIVOS NA MOCHILA", false); Snd.play("deny", 0.5); } }
       else if (c === KB.potCycle) cyclePot();
-      else if (c === KB.potFire && game.gm === "pvp") throwSmoke();
-      else if (c === KB.potHeal && game.gm === "pvp") throwGren("frag");
+      else if (c === KB.potFire && (game.gm === "pvp" || game.gm === "dev")) throwSmoke();
+      else if (c === KB.potHeal && (game.gm === "pvp" || game.gm === "dev")) throwGren("frag");
       else if (c === KB.potFire) throwPot("fire");
       else if (c === KB.potHeal) throwPot("heal");
       else if (c === KB.mute) { S.muted = Snd.toggleMute(); saveSettings(); }
@@ -15404,9 +15873,11 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
   }
   let lastPot = "fire";
   function throwGren(k) {                                         // sala personalizada: 1 fumaça (G) e 1 granada (H) por rodada
-    if (game.gm !== "pvp" || !game.alive || game.spec) return;
-    if (!game.pv || game.pv.ph !== "play") { feedLine("ESPERE A RODADA COMEÇAR", false); Snd.play("deny", 0.5); return; }
+    const dev = game.gm === "dev";                                  // Zumbi Developer: laboratório, à vontade e sem precisar de sala online
+    if ((game.gm !== "pvp" && !dev) || !game.alive || game.spec) return;
+    if (!dev && (!game.pv || game.pv.ph !== "play")) { feedLine("ESPERE A RODADA COMEÇAR", false); Snd.play("deny", 0.5); return; }
     const left = k === "frag" ? "fragLeft" : "smokeLeft";
+    if (dev) game[left] = 9;
     if (PotVM.busy()) { if (PotVM.holding()) { const same = PotVM.kind() === k; PotVM.stop(); if (same) return; } else return; }   // mesma tecla guarda; outra troca
     if (!(game[left] > 0)) { feedLine(k === "frag" ? "SEM GRANADA NESTA RODADA" : "SEM FUMAÇA NESTA RODADA", false); Snd.play("deny", 0.6); return; }
     if (game.knifeOut) game.knifeOut = false;
@@ -15414,7 +15885,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     PotVM.start(k, (kk) => {                                     // o próprio jogador puxa o pino e arremessa: a granada sai da mão no começo do arremesso
       if (!(game[left] > 0)) return;
       const T = game.myThrow(kk); if (!T) return;
-      if (Coop.throwPot(game, T)) { game[left]--; game.shake = Math.max(game.shake, 0.12); buzz(20); }
+      if (dev ? game.throwPotion("me", T.k, T.o, T.d) : Coop.throwPot(game, T)) { game[left]--; game.shake = Math.max(game.shake, 0.12); buzz(20); }
     });
   }
   const throwSmoke = () => throwGren("smoke");
@@ -15466,8 +15937,8 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
     else if (act === "use" && game.gm === "predio") game.towerUse();
     else if (act === "potfire" && game.gm === "predio") { if (!game.towerThrow()) Snd.play("deny", 0.5); }
     else if (act === "potheal" && game.gm === "predio") { if (!game.towerHeal()) Snd.play("deny", 0.5); }
-    else if (act === "potfire" && game.gm === "pvp") throwSmoke();
-    else if (act === "potheal" && game.gm === "pvp") throwGren("frag");
+    else if (act === "potfire" && (game.gm === "pvp" || game.gm === "dev")) throwSmoke();
+    else if (act === "potheal" && (game.gm === "pvp" || game.gm === "dev")) throwGren("frag");
     else if (act === "potfire") throwPot("fire");
     else if (act === "potheal") throwPot("heal");
     else if (act === "autofire") { S.autoFire = !S.autoFire; saveSettings(); feedLine(S.autoFire ? "TIRO AUTOMÁTICO LIGADO" : "TIRO AUTOMÁTICO DESLIGADO", false); }   // só existe no HUD de toque
@@ -16200,7 +16671,7 @@ const SFX_DATA = {"shot_p45":["SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAA
 
   // ---------------- início ----------------
   if (window.AZ_DEV) window.__arena = {   // atalho de depuração: só no app de desenvolvedor (no jogo publicado deixava mexer na partida pelo console)
-    get game() { return game; }, get state() { return state; }, S, startGame, toMenu, TS, touchOn, get pvPivot() { return pvPivot; }, showTab, renderArsenal, ui };
+    get game() { return game; }, get state() { return state; }, S, startGame, toMenu, TS, touchOn, get pvPivot() { return pvPivot; }, showTab, renderArsenal, ui, DevMode, camera, renderer };
   hfov = 70;
   Coop.bindUI(); renderBinds();
   menuGame = makeMenuGame();
