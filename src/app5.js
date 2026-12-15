@@ -268,7 +268,7 @@
     const twMode = DevMode.ON && S.mode === "predio" && !Coop.inRoom() && game.gm !== "infect";   // Modo Prédio só no app de desenvolvedor
     useMap(game.gm === "infect" ? "italia" : game.gm === "pvp" ? "porto" : twMode ? "predio" : game.diff.big ? "grande" : "arena");   // Infecção: vila italiana; Prédio: andares; Extremo/Apocalipse: mapa grande; resto: arena
     if (twMode) { game.towerStart(Math.min(S.twLevel | 0, S.twUnlocked | 0), 0); TowerUI.start(); } else TowerUI.off();
-    if (DevMode.ON && !twMode) DevMode.start();
+    if (DevMode.ON && !twMode && !Coop.inRoom()) DevMode.start();   // sala offline do Developer: partida normal, sem o laboratório
     setMeleeModel(wallet.melee); updateWho();
     vmKey = ""; setViewGun(game.w());
     adsT = 0; sprintBlend = 0; hfov = S.fov; dmgT = 0; $("feed").innerHTML = "";
@@ -407,8 +407,8 @@
       else if (game.gm === "predio" && c === KB.potFire) { if (!game.towerThrow()) { feedLine("NADA PARA JOGAR", false); Snd.play("deny", 0.5); } }
       else if (game.gm === "predio" && c === KB.potHeal) { if (!game.towerHeal()) { feedLine(game.hp >= game.maxHp ? "VIDA CHEIA" : "SEM CURATIVOS NA MOCHILA", false); Snd.play("deny", 0.5); } }
       else if (c === KB.potCycle) cyclePot();
-      else if (c === KB.potFire && game.gm === "pvp") throwSmoke();
-      else if (c === KB.potHeal && game.gm === "pvp") throwGren("frag");
+      else if (c === KB.potFire && (game.gm === "pvp" || game.gm === "dev")) throwSmoke();
+      else if (c === KB.potHeal && (game.gm === "pvp" || game.gm === "dev")) throwGren("frag");
       else if (c === KB.potFire) throwPot("fire");
       else if (c === KB.potHeal) throwPot("heal");
       else if (c === KB.mute) { S.muted = Snd.toggleMute(); saveSettings(); }
@@ -529,9 +529,11 @@
   }
   let lastPot = "fire";
   function throwGren(k) {                                         // sala personalizada: 1 fumaça (G) e 1 granada (H) por rodada
-    if (game.gm !== "pvp" || !game.alive || game.spec) return;
-    if (!game.pv || game.pv.ph !== "play") { feedLine("ESPERE A RODADA COMEÇAR", false); Snd.play("deny", 0.5); return; }
+    const dev = game.gm === "dev";                                  // Zumbi Developer: laboratório, à vontade e sem precisar de sala online
+    if ((game.gm !== "pvp" && !dev) || !game.alive || game.spec) return;
+    if (!dev && (!game.pv || game.pv.ph !== "play")) { feedLine("ESPERE A RODADA COMEÇAR", false); Snd.play("deny", 0.5); return; }
     const left = k === "frag" ? "fragLeft" : "smokeLeft";
+    if (dev) game[left] = 9;
     if (PotVM.busy()) { if (PotVM.holding()) { const same = PotVM.kind() === k; PotVM.stop(); if (same) return; } else return; }   // mesma tecla guarda; outra troca
     if (!(game[left] > 0)) { feedLine(k === "frag" ? "SEM GRANADA NESTA RODADA" : "SEM FUMAÇA NESTA RODADA", false); Snd.play("deny", 0.6); return; }
     if (game.knifeOut) game.knifeOut = false;
@@ -539,7 +541,7 @@
     PotVM.start(k, (kk) => {                                     // o próprio jogador puxa o pino e arremessa: a granada sai da mão no começo do arremesso
       if (!(game[left] > 0)) return;
       const T = game.myThrow(kk); if (!T) return;
-      if (Coop.throwPot(game, T)) { game[left]--; game.shake = Math.max(game.shake, 0.12); buzz(20); }
+      if (dev ? game.throwPotion("me", T.k, T.o, T.d) : Coop.throwPot(game, T)) { game[left]--; game.shake = Math.max(game.shake, 0.12); buzz(20); }
     });
   }
   const throwSmoke = () => throwGren("smoke");
@@ -591,8 +593,8 @@
     else if (act === "use" && game.gm === "predio") game.towerUse();
     else if (act === "potfire" && game.gm === "predio") { if (!game.towerThrow()) Snd.play("deny", 0.5); }
     else if (act === "potheal" && game.gm === "predio") { if (!game.towerHeal()) Snd.play("deny", 0.5); }
-    else if (act === "potfire" && game.gm === "pvp") throwSmoke();
-    else if (act === "potheal" && game.gm === "pvp") throwGren("frag");
+    else if (act === "potfire" && (game.gm === "pvp" || game.gm === "dev")) throwSmoke();
+    else if (act === "potheal" && (game.gm === "pvp" || game.gm === "dev")) throwGren("frag");
     else if (act === "potfire") throwPot("fire");
     else if (act === "potheal") throwPot("heal");
     else if (act === "autofire") { S.autoFire = !S.autoFire; saveSettings(); feedLine(S.autoFire ? "TIRO AUTOMÁTICO LIGADO" : "TIRO AUTOMÁTICO DESLIGADO", false); }   // só existe no HUD de toque

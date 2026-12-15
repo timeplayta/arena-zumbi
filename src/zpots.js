@@ -300,7 +300,7 @@
     function place(o, P) { o.position.set(P[0], P[1], P[2]); o.rotation.set(P[3], P[4], P[5]); }
     function update(g, dt) {
       if (!act) return;
-      if (!dbg && (!g.alive || g.team === "z" || g.gm !== "pvp" || g.spec || !g.pv || g.pv.ph !== "play")) { stop(); return; }
+      if (!dbg && (!g.alive || g.team === "z" || (g.gm !== "pvp" && g.gm !== "dev") || (g.gm === "pvp" && (g.spec || !g.pv || g.pv.ph !== "play")))) { stop(); return; }
       if (dbg) { phase = dbg[0]; t = dbg[1]; }
       else t += dt;
       const bb = g.moving ? Math.sin(g.bob) : 0, sprint = g.sprinting ? 1 : 0;
@@ -403,7 +403,7 @@
     function stop() { act = false; want = false; if (fovG) fovG.visible = false; }
     function update(g, dt) {
       if (!act) return;
-      if (!g.alive || g.team === "z" || (g.gm !== "infect" && g.gm !== "pvp") || (g.gm === "pvp" && (g.spec || !g.pv || g.pv.ph !== "play"))) { stop(); return; }
+      if (!g.alive || g.team === "z" || (g.gm !== "infect" && g.gm !== "pvp" && g.gm !== "dev") || (g.gm === "pvp" && (g.spec || !g.pv || g.pv.ph !== "play"))) { stop(); return; }
       const k = Math.tan((camera.fov * Math.PI) / 360) / Math.tan((73.74 * Math.PI) / 360);   // modelo feito para FOV 90 (CS 1.6)
       fovG.scale.set(k, k, 1); PotFX.vmShade(V.mats);
       if (phase === "deploy") { t += dt * 1.5; if (t >= DEPLOY_END) { phase = "hold"; t = 0; if (want) { want = false; fire(); } } }

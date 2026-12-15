@@ -412,7 +412,7 @@
       }
       const pb = $("btnPlay"); if (pb) pb.textContent = on && !st.host ? "Aguardando anfitrião" : on ? (st.gm === "infect" ? "Iniciar infecção" : "Jogar em co-op") : "Jogar";
     }
-    function lobbyList() { return Object.keys(lobby).map((id) => ({ id, name: lobby[id].name, team: lobby[id].team || 0, slot: lobby[id].slot || 0, spec: lobby[id].spec ? 1 : 0 })); }
+    function lobbyList() { return Object.keys(lobby).map((id) => ({ id, name: lobby[id].name, team: lobby[id].team || 0, slot: lobby[id].slot || 0, spec: lobby[id].spec ? 1 : 0, bot: lobby[id].bot ? 1 : 0 })); }
     function pvPublic() { if (!st.pvp) return null; const c = Object.assign({}, st.pvp); c.pw = c.pw ? 1 : 0; return c; }
     function hostLobby() {
       st.players = [{ id: "p1", name: st.name || "Anfitrião", team: st.me ? st.me.team : 0, slot: st.me ? st.me.slot : 0, spec: st.me && st.me.spec ? 1 : 0 }].concat(lobbyList());
@@ -510,6 +510,7 @@
     }
     function hostAddRemote(id) {
       const L = lobby[id]; if (!L || !game || !game.coop) return;
+      if (L.bot) { const a = game.addBot(id, L.name); a.team = String((st.teams && st.teams[id]) || L.team); if (game.gm === "pvp") game.pvJoin(a); return; }   // sala offline: bot
       if (game.gm === "pvp" && (L.spec || !st.teams || !st.teams[id])) { L.needFull = true; return; }   // quem assiste não entra no mapa
       if (game.gm === "pvp") { const a = game.addRemote(id, L.name, L.info || {}); a.team = st.teams[id]; game.pvJoin(a); L.needFull = true; return; }
       if (game.gm === "infect" && 1 + game.others.length >= MAX_INF) {            // jogador de verdade entrou: sai um bot
@@ -696,10 +697,27 @@
       st.gmSel = "pvp"; st.pvp = pendPvp = cfg; const id = String(1000000 + Math.floor(Math.random() * 8999999)); cfg.id = id;
       return open("host", id, cfg.pw || "");
     }
+    // sala personalizada OFFLINE (só no Zumbi Developer): o próprio aparelho é o anfitrião e os outros lugares são bots
+    function pvpOffline(cfg) {
+      if (!window.AZ_DEV) return;                                            // só no app de desenvolvedor
+      leave(true);
+      st.local = true; st.status = "on"; st.host = true; st.id = "p1"; st.gm = st.gmSel = "pvp"; st.code = st.label = "OFFLINE";
+      st.pvp = cfg; cfg.id = "OFFLINE"; cfg.pw = ""; cfg.spec = 0; st.name = (S.name || "Desenvolvedor").slice(0, 14);
+      st.started = false; st.stamp = Math.random().toString(36).slice(2, 8); st.me = { team: 0, slot: 0, spec: false }; pvPlace("p1", null);
+      setMsg("Sala offline: coloque bots nos lugares vazios.", "ok"); hostLobby();
+    }
+    function pvpBot(team, slot) {                                            // + bot num lugar vazio
+      if (!window.AZ_DEV || !st.local || st.gm !== "pvp" || st.started) return;
+      if (pvSeats().some((q) => q.team === team && q.slot === slot)) return;
+      let k = 1; while (lobby["b" + k]) k++;
+      lobby["b" + k] = { name: BOT_NAMES[(k - 1) % BOT_NAMES.length] + " (bot)", team, slot, spec: false, info: {}, bot: true };
+      hostLobby();
+    }
+    function pvpUnbot(id) { if (!st.local || st.started || !lobby[id] || !lobby[id].bot) return; delete lobby[id]; hostLobby(); }
     function pvpSeat(team, slot) { if (st.started) return; if (st.host) { pvPlace("p1", { team, slot }); hostLobby(); } else send({ t: "pslot", team, slot }); }
     function pvpSpec() { if (st.started) return; if (st.host) { pvPlace("p1", "spec"); hostLobby(); } else send({ t: "pslot", spec: 1 }); }
     function pvpConfig(cfg) { if (!st.host || st.started) return; const pw = st.pvp.pw; st.pvp = Object.assign(st.pvp, cfg, { pw }); pvReseat(); hostLobby(); }
     function pvpCanStart() { const t = new Set(pvSeats().map((q) => q.team)); return t.size >= 2; }
     return { st, active, ended, attach, afterUpdate, hostStartBroadcast, sendInfo, hud, onToMenu, bindUI, p2pState, netStat: () => Object.assign({ rtt: Math.round(NS.rtt) }, p2pState()), nameOf, slotOf, shirtOf, claw, throwPot, connected, leave, isHost: () => st.host, inRoom: () => connected(), toast: (m) => setMsg(m, "err"), lobby,
-      pvpCreate, pvpSeat, pvpSpec, pvpConfig, pvpCanStart, pvTeams, teamColor: (t) => colorHex(TEAMC[((Number(t) || 1) - 1) % 8]), setMsg };
+      pvpCreate, pvpOffline, pvpBot, pvpUnbot, pvpSeat, pvpSpec, pvpConfig, pvpCanStart, pvTeams, teamColor: (t) => colorHex(TEAMC[((Number(t) || 1) - 1) % 8]), setMsg };
   })();

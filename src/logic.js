@@ -1706,7 +1706,7 @@ const Logic = (function () {
       if (this.gm === "infect") { this.updateInfect(dt); this.updateZombies(dt); this.updatePickups(dt); this.updateBoosts(dt); this.updatePots(dt); }
       else if (this.gm === "explore") { this.updateBoosts(dt); }
       else if (this.gm === "predio") { this.updateTower(dt); this.updateZombies(dt); this.updatePickups(dt); }
-      else if (this.gm === "dev") { this.updateZombies(dt * (this.zts === undefined ? 1 : this.zts)); this.updatePickups(dt); }   // Zumbi Developer: sem ondas
+      else if (this.gm === "dev") { this.updateZombies(dt * (this.zts === undefined ? 1 : this.zts)); this.updatePickups(dt); this.updatePots(dt); }   // Zumbi Developer: sem ondas (+ fumaça e granada de teste)
       else if (this.gm === "pvp") { this.updatePvp(dt); if (this.zombies.length) this.updateZombies(dt); this.updatePots(dt); this.pvHist(); return; }   // + granadas de fumaça     // sala personalizada: sem zumbis, rodadas entre jogadores
       else { this.updateWaves(dt); this.updateZombies(dt); this.updatePickups(dt); this.updateCracks(dt); }
       if (this.coop && !this.alive && !this.reviveWait && !this.over && !this.others.some((o) => o.alive)) this.over = true;   // (a sala personalizada sai antes, em updatePvp)
@@ -1849,11 +1849,11 @@ const Logic = (function () {
     //  cura: nuvem de 3,5 m por 6 s, +16 de vida/s para os humanos dentro
     // =====================================================================================================
     throwPotion(id, k, o, d) {                                        // anfitrião: cria a garrafa voando
-      const pvp = this.gm === "pvp";
+      const dev = this.gm === "dev", pvp = this.gm === "pvp" || dev;   // Zumbi Developer: fumaça e granada à vontade no laboratório (offline)
       if (pvp ? k !== "smoke" && k !== "frag" : this.gm !== "infect" || (k !== "fire" && k !== "heal")) return false;
-      const me = id === this.coop.id, q = me ? { team: this.team || "h", alive: this.alive } : this.remote(id);
+      const me = dev || id === this.coop.id, q = me ? { team: this.team || "h", alive: this.alive } : this.remote(id);
       if (!q || !q.alive || (!pvp && (q.team || "h") !== "h")) return false;
-      if (pvp) {                                                      // sala personalizada: 1 fumaça por jogador a cada rodada
+      if (pvp && !dev) {                                                      // sala personalizada: 1 fumaça por jogador a cada rodada
         const P = this.pv; if (!P || P.ph !== "play") return false;
         P.sm = P.sm || {}; const key = id + ":" + k; if ((P.sm[key] || 0) >= 1) return false; P.sm[key] = (P.sm[key] || 0) + 1;   // 1 de cada tipo
       }
@@ -1864,7 +1864,7 @@ const Logic = (function () {
     }
     myThrow(k) {                                                      // jogador local: direção da mira
       if (this.potCd > 0 || !this.alive) return null;
-      if (this.gm === "pvp" ? (k !== "smoke" && k !== "frag") || this.spec || !this.pv || this.pv.ph !== "play" : (this.team || "h") !== "h" || this.gm !== "infect") return null;
+      if (this.gm === "dev" ? k !== "smoke" && k !== "frag" : this.gm === "pvp" ? (k !== "smoke" && k !== "frag") || this.spec || !this.pv || this.pv.ph !== "play" : (this.team || "h") !== "h" || this.gm !== "infect") return null;
       this.potCd = POT.cd;
       const cp = Math.cos(this.pitch), d = [-Math.sin(this.yaw) * cp, Math.cos(this.yaw) * cp, Math.sin(this.pitch)];
       const o = [this.px + d[0] * 0.4, this.py + d[1] * 0.4, (this.gz || 0) + EYE_H - CROUCH_DROP * (this.crouchT || 0) - 0.15];
@@ -1935,6 +1935,16 @@ const Logic = (function () {
     fragBoom(p) {
       const F = POT.frag, gz = groundAt(p.x, p.y, p.z + 0.3), z = Math.max(p.z, gz);
       this.events.push(["frag_boom", p.x, p.y, z]);
+      if (this.gm === "dev") {                                        // laboratório: a explosão fere os zumbis invocados (para testar o raio)
+        for (const q of this.zombies) {
+          if (q.state === "dead") continue;
+          const d = Math.hypot(q.x - p.x, q.y - p.y, ((q.gz || 0) + 1) - (z + 0.3));
+          if (d >= F.r || segBlocked(p.x, p.y, q.x, q.y, Math.min(z + 0.5, (q.gz || 0) + 1.2))) continue;
+          const dmg = F.dmg * Math.pow(1 - d / F.r, 1.3); if (dmg < 2) continue;
+          const sv = this._shooter; this._shooter = null; try { this.damageZombie(q, dmg, "body", [q.x, q.y, (q.gz || 0) + 1.1], { melee: true, knock: 0 }); } finally { this._shooter = sv; }
+        }
+        return;
+      }
       if (!this.pv || this.pv.ph !== "play") return;
       const own = p.own, o = own && own !== this.coop.id ? this.remote(own) : null;
       const team = o ? o.team : own === this.coop.id ? this.team : null;
@@ -2597,9 +2607,79 @@ const Logic = (function () {
       this.zombies.push(z);
     }
   };
+  // ---------- bots da sala personalizada offline (Zumbi Developer) ----------
+  GP.pvSmokeBlocks = function (x1, y1, x2, y2) {                    // a fumaça tapa a visão do bot (não enxerga através dela)
+    const r = POT.smoke.r * 0.85;
+    for (const a of this.areas) {
+      if (a.k !== "smoke") continue;
+      const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1, t = clamp(((a.x - x1) * dx + (a.y - y1) * dy) / L2, 0, 1);
+      if (Math.hypot(x1 + dx * t - a.x, y1 + dy * t - a.y) < r) return true;
+    }
+    return false;
+  };
+  GP.pvBots = function (dt) {
+    const P = this.pv, play = P.ph === "play", ps = this.pvList(), AI = BOT_AI;
+    for (const o of this.others) {
+      const B = o.bot; if (!B || !o.alive) continue;
+      if (!play) { o.mv = 0; o.cr = 0; B.tg = null; B.lk = null; B.path = null; this.botScan(o, dt); continue; }   // preparação: fica no lugar olhando em volta
+      const oz = o.gz || 0, sp = PLAYER_SPEED * (P.spd || 1);
+      B.repath = (B.repath || 0) - dt; B.visT = (B.visT || 0) - dt; B.shootT -= dt; B.lkT = (B.lkT || 0) - dt;
+      if (B.visT <= 0) {                                               // procura inimigo à vista: campo de visão de 120°, ouve a 6 m, fumaça tapa
+        B.visT = 0.15; let best = null, bd = 1e9;
+        for (const q of ps) {
+          if (!q.alive || q.team === o.team || (q.p && q.p.hid)) continue;
+          const d = Math.hypot(q.x - o.x, q.y - o.y) + Math.abs(q.gz - oz) * 1.5; if (d > 60 || d >= bd) continue;
+          if (d > 6 && !this.inFov(o, q.x, q.y, AI.fov)) continue;
+          if (this.pvSmokeBlocks(o.x, o.y, q.x, q.y)) continue;
+          if (!this.botLos(o, q.x, q.y, q.gz + (q.cr ? 0.9 : 1.3))) continue;
+          bd = d; best = q;
+        }
+        if (best && best.id !== B.tg) B.shootT = Math.max(B.shootT, 0.22 + this.rnd() * 0.3);   // tempo de reação ao ver alguém novo
+        B.tg = best ? best.id : null;
+        if (best) { B.lk = [best.x, best.y, best.gz]; B.lkT = 5; B.goalK = ""; }
+      }
+      const tg = B.tg ? ps.find((q) => q.id === B.tg && q.alive) : null;
+      let moving = false;
+      if (tg) {                                                        // troca de tiro: anda de lado, às vezes agacha, aproxima se está longe
+        const d = Math.hypot(tg.x - o.x, tg.y - o.y), ang = Math.atan2(-(tg.x - o.x), tg.y - o.y);
+        B.strT = (B.strT || 0) - dt; B.crT = (B.crT || 0) - dt;
+        if (B.strT <= 0) { B.strT = 0.45 + this.rnd() * 0.9; B.strD = this.rnd() < 0.5 ? -1 : 1; if (this.rnd() < 0.22) B.crT = 0.7 + this.rnd() * 0.9; }
+        o.cr = B.crT > 0 ? 1 : 0;
+        if (!o.cr) { const far = d > 18; this.botMove(o, far ? ang : ang + B.strD * 1.5708, sp * (far ? 0.9 : 0.5), dt); moving = true; B.path = null; }
+        if (B.shootT <= 0) {
+          const c = o.cfgs[0], ex = o.x, ey = o.y, ez = oz + (o.cr ? 1.15 : 1.6), hz = tg.gz + (tg.cr ? 0.95 : 1.3);
+          const err = B.aimErr * 1.15 * (moving ? AI.moveErr * 0.75 : 1) * (d > 20 ? 1.5 : 1) * (o.cr ? 0.7 : 1);
+          const yaw = Math.atan2(-(tg.x - ex), tg.y - ey) + (this.rnd() - 0.5) * err * 2, pit = Math.atan2(hz - ez, Math.hypot(tg.x - ex, tg.y - ey)) + (this.rnd() - 0.5) * err * 2;
+          o.yaw = yaw; o.pitch = pit;
+          const cp = Math.cos(pit), dirs = [];
+          for (let k = 0; k < c.pellets; k++) { const j = c.pellets > 1 ? 0.06 : 0; dirs.push([-Math.sin(yaw + (this.rnd() - 0.5) * j) * cp, Math.cos(yaw + (this.rnd() - 0.5) * j) * cp, Math.sin(pit)]); }
+          this.remoteShot(o.id, { s: 0, o: [ex, ey, ez], d: dirs });
+          B.shootT = Math.max(c.delay, 0.11) * (1 + this.rnd() * AI.fireVar) * (c.auto ? 1 : 1.6);
+        }
+        o.yaw = ang;
+      } else {
+        o.cr = 0;
+        if (B.lk && B.lkT > 0) {                                       // perdeu de vista: vai até onde viu o inimigo pela última vez
+          if (!B.path || B.repath <= 0 || B.goalK !== "lk") { this.botGo(o, B.lk[0], B.lk[1], B.lk[2], 6000); B.goalK = "lk"; B.repath = 1.5; }
+          moving = this.botFollow(o, dt, sp * 0.95); if (moving) o.yaw = B.moveAng; else B.lkT = 0;
+        } else {                                                       // ninguém à vista: caça pelo mapa na direção (aproximada) de um inimigo
+          if (!B.path || B.repath <= 0 || B.goalK !== "hunt") {
+            const en = ps.filter((q) => q.alive && q.team !== o.team), e = en.length ? en[this.randint(en.length)] : null;
+            let goal = null;
+            if (e) { const M = Nav.get(); for (let k = 0; k < 6 && !goal; k++) { const id = Nav.locate(e.x + (this.rnd() - 0.5) * 18, e.y + (this.rnd() - 0.5) * 18, e.gz); if (id >= 0) goal = [M.X[id], M.Y[id], M.Z[id]]; } }
+            if (!goal) goal = Nav.randomNode(() => this.rnd());
+            this.botGo(o, goal[0], goal[1], goal[2], 7000); B.goalK = "hunt"; B.repath = 5 + this.rnd() * 3;
+          }
+          moving = this.botFollow(o, dt, sp * 0.95); if (moving) o.yaw = B.moveAng; else { B.path = null; this.botScan(o, dt); }
+        }
+      }
+      if (!moving) o.mv = 0;
+    }
+  };
   GP.updatePvp = function (dt) {
     const P = this.pv; if (!P) return;
     P.t -= dt;
+    if (this.others.some((o) => o.bot)) this.pvBots(dt);
     if (P.ph === "prep") {
       const nt = new Set(this.pvList().map((q) => q.team)).size;
       if (nt < 2) { P.wait = (P.wait || 0) + dt; P.t = Math.max(P.t, 1); if (P.wait > 25) { P.m = "-"; P.ph = "over"; this.over = true; this.events.push(["pv_over", "-"]); } return; }   // esperando os outros carregarem

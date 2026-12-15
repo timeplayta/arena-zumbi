@@ -51,6 +51,9 @@
 .pr-slot{height:34px;border:0;border-bottom:1px solid #2e3136;background:#45484e;color:#fff;text-align:left;padding:0 10px;font-family:var(--font-display);font-size:20px;letter-spacing:.03em;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
 .pr-slot.empty{background:#34373c;color:#888;font-size:16px}
 .pr-slot.me{box-shadow:inset 3px 0 0 #ffb800;background:#545049}
+.pr-slot .tag.pr-add{margin-left:auto;background:#2f6f3a;color:#fff;padding:2px 8px;border-radius:3px;font-size:14px;cursor:pointer}.pr-slot .tag.pr-add:hover{background:#3d8f4b}
+.pr-slot .tag.pr-rm{margin-left:auto;background:#7a2a2a;color:#fff;padding:2px 8px;border-radius:3px;font-size:14px;cursor:pointer}
+#pvpOffEntry{display:flex;flex-direction:column;gap:6px;padding:12px;margin-bottom:12px;border:1px solid #3d8f4b;border-radius:8px;background:rgba(47,111,58,.12)}#pvpOffEntry span{opacity:.85;font-size:13px}
 .pr-slot .tag{margin-left:auto;font-size:14px;color:#ffb800}
 .pr-specs{margin-top:auto;padding-top:8px}
 .pr-spechd{display:flex;align-items:center;gap:8px;background:#2b2d31;border:1px solid #3a3d43;padding:5px 10px;width:max-content;cursor:pointer;font-family:var(--font-display);font-size:19px;letter-spacing:.05em}
@@ -108,9 +111,16 @@
       }
       try { mapImg = typeof PVP_IMG !== "undefined" ? PVP_IMG : ""; } catch (e) {}
       setInterval(() => { const e = $("pvpEntry"); if (e) e.hidden = !isDev1() || Coop.connected(); }, 1000);
+      if (window.AZ_DEV && sec) {                                         // Zumbi Developer: a sala personalizada offline, com bots
+        const d = document.createElement("div"); d.id = "pvpOffEntry";
+        d.innerHTML = '<b>Sala personalizada offline</b><span>A mesma sala do online (rodadas, placar, fumaça e granada), sem internet. Você escolhe quantos bots entram em cada time.</span><button type="button" class="btn" id="pvpOffNew">Criar sala offline</button>';
+        sec.insertBefore(d, sec.firstChild);
+        d.querySelector("#pvpOffNew").addEventListener("click", () => showCreate(null, true));
+        setInterval(() => { d.hidden = Coop.connected(); }, 1000);
+      }
     }
     // ---------------- criar / configurar ----------------
-    function showCreate(cur) {
+    function showCreate(cur, offline) {
       build();
       const edit = !!cur, c = Object.assign(def(), cur || {});
       const ov = document.createElement("div"); ov.className = "pv-ov"; ov.id = "pvpCreate";
@@ -138,6 +148,7 @@
           rounds: Number(q("#pvRounds").value), hp: Number(q("#pvHp").value), time: 90, ammo: q("#pvAmmo").value === "1", spd: Number(q("#pvSpd").value),
         };
         if (edit) { if (n.max + n.spec > (Coop.st.pvp.max + Coop.st.pvp.spec)) { q("#pvErr").textContent = "A sala já foi aberta com " + (Coop.st.pvp.max + Coop.st.pvp.spec) + " vagas no total. Para mais vagas, crie outra sala."; return; } Coop.pvpConfig(n); close(); return; }
+        if (offline) { Coop.pvpOffline(n); close(); return; }                // Zumbi Developer: sem servidor
         if (!isDev1()) { q("#pvErr").textContent = "Só a conta dev1 cria salas personalizadas."; return; }
         q("#pvOk").disabled = true; q("#pvErr").textContent = "Criando a sala...";
         await Coop.pvpCreate(n);
@@ -167,26 +178,29 @@
         let rows = "";
         for (let j = 1; j <= size; j++) {
           const p = seated.find((q) => q.team === t && q.slot === j);
-          rows += p ? '<button type="button" class="pr-slot' + (p.id === meId ? " me" : "") + '" data-t="' + t + '" data-s="' + j + '"><span translate="no">' + esc(p.name) + "</span>" + (p.id === "p1" ? '<span class="tag">DONO</span>' : p.id === meId ? '<span class="tag">VOCÊ</span>' : "") + "</button>"
-            : '<button type="button" class="pr-slot empty" data-t="' + t + '" data-s="' + j + '">' + (st.started ? "—" : "Entrar aqui") + "</button>";
+          const ed = st.local && st.host && !st.started;                         // sala offline: + bot nos lugares vazios, ✕ tira o bot
+          rows += p ? '<button type="button" class="pr-slot' + (p.id === meId ? " me" : "") + '" data-t="' + t + '" data-s="' + j + '"><span translate="no">' + esc(p.name) + "</span>" + (p.id === "p1" ? '<span class="tag">DONO</span>' : p.id === meId ? '<span class="tag">VOCÊ</span>' : "") + (ed && p.bot ? '<span class="tag pr-rm" data-rmbot="' + esc(p.id) + '" title="Tirar bot">✕</span>' : "") + "</button>"
+            : '<button type="button" class="pr-slot empty" data-t="' + t + '" data-s="' + j + '">' + (st.started ? "—" : "Entrar aqui") + (ed ? '<span class="tag pr-add" data-bot="' + t + ':' + j + '">+ BOT</span>' : "") + "</button>";
         }
         teams += '<div class="pr-team" style="--tc:' + Coop.teamColor(t) + '"><div class="num">' + t + '</div><div class="slots">' + rows + "</div></div>";
       }
       const img = mapImg ? mapImg.day : "";
       const canGo = st.host && !st.started && Coop.pvpCanStart();
       el.innerHTML = '<div class="pr-main"><div class="pr-left"><div class="pr-head"><span class="bar"></span><b translate="no">ID ' + esc(st.label || st.code) + "</b>" + (c.pw ? "🔒" : "") +
-        '<span class="ic">' + (st.host && !st.started ? '<button type="button" data-a="cfg" title="Configurar" aria-label="Configurar">⚙</button>' : "") + '<button type="button" data-a="share" title="Convidar" aria-label="Convidar">⇪</button></span></div>' +
+        '<span class="ic">' + (st.host && !st.started ? '<button type="button" data-a="cfg" title="Configurar" aria-label="Configurar">⚙</button>' : "") + '' + (st.local ? "" : '<button type="button" data-a="share" title="Convidar" aria-label="Convidar">⇪</button>') + '</span></div>' +
         '<div class="pr-name" translate="no">' + esc(c.name || "") + "</div>" +
         '<div class="pr-map" style="background-image:url(' + img + ')"><i>☀</i><span>PORTO · DIA</span></div>' +
         '<dl class="pr-info"><dt>Modo da sala:</dt><dd>PERSONALIZADA</dd><dt>Tipo de sala:</dt><dd>' + c.mode.toUpperCase() + " (" + seated.length + "/" + c.max + ")</dd><dt>Modo de jogo:</dt><dd>" + modeText(c).toUpperCase() + "</dd></dl>" +
         '<div class="pr-comp"><h4>MODO COMPETITIVO</h4><div class="pr-grid"><span>Rodadas para vencer</span><b>' + c.rounds + "</b><span>Vida</span><b>" + c.hp + "</b><span>Munição finita</span><b>" + (c.ammo ? "SIM" : "NÃO") + "</b><span>Veloc. de mov.</span><b>" + Math.round(c.spd * 100) + "%</b><span>Tempo da rodada</span><b>3:00</b><span>Gigantes</span><b>APÓS 3:00</b></div></div></div>" +
         '<div class="pr-right"><div class="pr-teams">' + teams + '</div><div class="pr-specs"><div class="pr-spechd" data-a="spec">▲ <span>ASSISTIR (' + specs.length + "/" + c.spec + ")</span></div>" +
         (specs.length ? '<div class="pr-speclist">' + specs.map((p) => '<span translate="no"' + (p.id === meId ? ' class="me"' : "") + ">" + esc(p.name) + "</span>").join("") + "</div>" : "") + "</div></div></div>" +
-        '<div class="pr-foot"><button type="button" class="sb" data-a="share">CONVIDAR AMIGOS</button><button type="button" class="sb dark" data-a="leave">SAIR DA SALA</button><div class="pr-msg" id="prMsg">' +
+        '<div class="pr-foot">' + (st.local ? "" : '<button type="button" class="sb" data-a="share">CONVIDAR AMIGOS</button>') + '<button type="button" class="sb dark" data-a="leave">SAIR DA SALA</button><div class="pr-msg" id="prMsg">' +
         esc(st.started ? "Partida em andamento: quem entrar agora assiste." : st.host ? (canGo ? "Quando todos estiverem nos times, toque em Começar." : "Precisa de jogadores em pelo menos 2 times para começar.") : "Aguardando o dono da sala começar.") + "</div>" +
         (st.host ? '<button type="button" class="pr-go" data-a="go"' + (canGo ? "" : " disabled") + ">COMEÇAR</button>" : "") + "</div>";
     }
     function onRoomClick(e) {
+      const bb = e.target.closest("[data-bot],[data-rmbot]");
+      if (bb) { if (bb.hasAttribute("data-bot")) { const [t, j] = bb.getAttribute("data-bot").split(":").map(Number); Coop.pvpBot(t, j); } else Coop.pvpUnbot(bb.getAttribute("data-rmbot")); return; }
       const b = e.target.closest("[data-a],[data-t]"); if (!b) return;
       const st = Coop.st, a = b.getAttribute("data-a");
       if (b.hasAttribute("data-t")) { Coop.pvpSeat(Number(b.getAttribute("data-t")), Number(b.getAttribute("data-s"))); return; }

@@ -143,7 +143,7 @@
     }
     // ---------- por quadro ----------
     function sync(g, dt) {
-      const pvp = !!g && g.gm === "pvp";
+      const pvp = !!g && (g.gm === "pvp" || g.gm === "dev");            // laboratório do Zumbi Developer também
       const seen = new Set();
       if (pvp) for (const a of g.areas || []) {
         if (a.k !== "smoke") continue;
