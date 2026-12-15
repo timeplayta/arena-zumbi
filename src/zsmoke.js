@@ -2,12 +2,12 @@
   //  FUMAÇA (sala personalizada): granada de fumaça com volume de verdade, no estilo do CS2.
   //  Cada fumaça é um domo de ~300 nuvenzinhas (quadrados virados para a câmera, 1 chamada de desenho por fumaça)
   //  que cresce a partir do ponto onde a granada caiu e não atravessa parede nem contêiner.
-  //  Tiros abrem um túnel no caminho da bala que se fecha em ~1,6 s; explosões abrem um buraco grande por ~3 s.
+  //  Tiros abrem um túnel fino (pouco maior que a bala) cortado pixel a pixel, que se fecha em ~0,8 s; explosões abrem um buraco grande por ~2,2 s.
   //  Tudo é visual (cada aparelho desenha o seu); quem decide onde a fumaça está é o anfitrião (g.areas k="smoke").
   // =====================================================================================================
   const SmokeFX = (() => {
     const R = 3.4, H = 3.1, GAP0 = 0.62, LIFE = 18, FADE = 2.2, GROW = 1.5;
-    const HOLE_R = 0.7, HOLE_LIFE = 1.6, BLAST_LIFE = 3;
+    const HOLE_R = 0.11, HOLE_LIFE = 0.8, BLAST_LIFE = 2.2, MAXH = 12;   // túnel da bala: 11 cm de raio (furo de ~22 cm)
     let tex = null, base = null, mat = null;
     const views = new Map(), cans = new Map(), holes = [];
     const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -32,20 +32,30 @@
       base.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
       base.setIndex([0, 1, 2, 0, 2, 3]);
       mat = new THREE.ShaderMaterial({
-        uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, tint: { value: new THREE.Color(0xc4c4bf) } }]),
+        uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { map: { value: null }, tint: { value: new THREE.Color(0xc4c4bf) }, hN: { value: 0 } }]),
         vertexShader: [
-          "attribute vec3 ofs; attribute vec4 dat;", "varying vec2 vUv; varying float vA; varying float vS;", "#include <fog_pars_vertex>",
+          "attribute vec3 ofs; attribute vec4 dat;", "varying vec2 vUv; varying float vA; varying float vS; varying vec3 vW;", "#include <fog_pars_vertex>",
           "void main() {", "  vUv = uv; vA = dat.y; vS = dat.w;", "  vec4 mvPosition = modelViewMatrix * vec4(ofs, 1.0);",
-          "  float c = cos(dat.z), s = sin(dat.z);", "  mvPosition.xy += vec2(c * position.x - s * position.y, s * position.x + c * position.y) * dat.x;",
+          "  float c = cos(dat.z), s = sin(dat.z);", "  vec2 q = vec2(c * position.x - s * position.y, s * position.x + c * position.y) * dat.x;",
+          "  mvPosition.xy += q;",
+          "  vW = ofs + vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]) * q.x + vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]) * q.y;",   // o mesmo ponto no mundo
           "  gl_Position = projectionMatrix * mvPosition;", "  #include <fog_vertex>", "}",
         ].join("\n"),
         fragmentShader: [
-          "uniform sampler2D map; uniform vec3 tint;", "varying vec2 vUv; varying float vA; varying float vS;", "#include <fog_pars_fragment>",
-          "void main() {", "  float a = texture2D(map, vUv).a * vA;", "  if (a < 0.004) discard;", "  gl_FragColor = vec4(tint * vS, a);", "  #include <fog_fragment>", "}",
+          "uniform sampler2D map; uniform vec3 tint; uniform vec4 hA[" + MAXH + "]; uniform vec4 hB[" + MAXH + "]; uniform int hN;", "varying vec2 vUv; varying float vA; varying float vS; varying vec3 vW;", "#include <fog_pars_fragment>",
+          "void main() {", "  float a = texture2D(map, vUv).a * vA;", "  if (a < 0.004) discard;",
+          "  for (int i = 0; i < " + MAXH + "; i++) {",                                        // túneis das balas: some só o que está a poucos centímetros do caminho
+          "    if (i >= hN) break;",
+          "    vec3 p0 = hA[i].xyz, ab = hB[i].xyz - p0; float t = clamp(dot(vW - p0, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);",
+          "    float r = hA[i].w; a *= smoothstep(r * 0.45, r, length(vW - p0 - ab * t));",
+          "  }",
+          "  if (a < 0.004) discard;", "  gl_FragColor = vec4(tint * vS, a);", "  #include <fog_fragment>", "}",
         ].join("\n"),
         transparent: true, depthWrite: false, fog: true,
       });
       mat.uniforms.map.value = tex;
+      mat.uniforms.hA = { value: Array.from({ length: MAXH }, () => new THREE.Vector4()) };   // fora do merge: o merge copiaria a lista
+      mat.uniforms.hB = { value: Array.from({ length: MAXH }, () => new THREE.Vector4()) };
     }
     // ---------- montar uma fumaça ----------
     function build(a) {
@@ -92,7 +102,7 @@
       v.age += dt;
       const t = a.t === undefined ? LIFE - v.age : a.t, fade = Math.max(0, Math.min(1, t / FADE)), age = v.age;
       const P = v.P, O = v.ofs.array, D = v.dat.array, cur = v.cur, n = v.n, cam = camera.position;
-      const near = holes.filter((h) => (h.blast ? Math.hypot(h.ax - v.c[0], h.ay - v.c[1], h.az - v.c[2]) : segDist(v.c[0], v.c[1], v.c[2], h)) < R + h.r + 1);
+      const near = holes.filter((h) => h.blast && Math.hypot(h.ax - v.c[0], h.ay - v.c[1], h.az - v.c[2]) < R + h.r + 1);   // bala: corte fino no shader
       const alphaK = [], sizeK = [];
       for (let i = 0; i < n; i++) {
         const o = i * 8, d = P[o + 3];
@@ -104,7 +114,7 @@
         let f = 1;
         for (const h of near) {
           const r = holeRadius(h); if (r <= 0.01) continue;
-          const dist = h.blast ? Math.hypot(x - h.ax, y - h.ay, z - h.az) : segDist(x, y, z, h);
+          const dist = Math.hypot(x - h.ax, y - h.ay, z - h.az);
           const sz = P[o + 4] * 0.5;                                      // a nuvenzinha tem tamanho: some se a borda dela tapar o túnel
           f *= sstep(r * 0.6 + sz * 0.45, r + sz * 0.95, dist);
           if (f <= 0) break;
@@ -152,6 +162,11 @@
       for (const [id, c] of cans) if (!seenC.has(id)) { scene.remove(c); cans.delete(id); }
       for (let i = holes.length - 1; i >= 0; i--) { holes[i].t += dt; if (holes[i].t >= holes[i].life) holes.splice(i, 1); }
       if (!views.size) holes.length = 0;
+      if (mat) {
+        let n = 0; const A = mat.uniforms.hA.value, B = mat.uniforms.hB.value;
+        for (let i = holes.length - 1; i >= 0 && n < MAXH; i--) { const h = holes[i]; if (h.blast) continue; const r = holeRadius(h); if (r <= 0.004) continue; A[n].set(h.ax, h.ay, h.az, r); B[n].set(h.bx, h.by, h.bz, 0); n++; }
+        mat.uniforms.hN.value = n;
+      }
     }
     function ray(ax, ay, az, bx, by, bz) {                                // tiro (espaço da cena): abre um túnel se passar perto de alguma fumaça
       if (!views.size) return;
