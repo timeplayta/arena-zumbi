@@ -2,12 +2,12 @@
   //  FUMAÇA (sala personalizada): granada de fumaça com volume de verdade, no estilo do CS2.
   //  Cada fumaça é um domo de ~300 nuvenzinhas (quadrados virados para a câmera, 1 chamada de desenho por fumaça)
   //  que cresce a partir do ponto onde a granada caiu e não atravessa parede nem contêiner.
-  //  Tiros abrem um túnel fino (pouco maior que a bala) cortado pixel a pixel, que se fecha em ~0,8 s; explosões abrem um buraco grande por ~2,2 s.
+  //  Tiros abrem um túnel fino (~40 cm) cortado pixel a pixel, que se fecha em ~0,8 s; explosões abrem um buraco grande por ~2,2 s.
   //  Tudo é visual (cada aparelho desenha o seu); quem decide onde a fumaça está é o anfitrião (g.areas k="smoke").
   // =====================================================================================================
   const SmokeFX = (() => {
     const R = 3.4, H = 3.1, GAP0 = 0.62, LIFE = 18, FADE = 2.2, GROW = 1.5;
-    const HOLE_R = 0.11, HOLE_LIFE = 0.8, BLAST_LIFE = 2.2, MAXH = 12;   // túnel da bala: 11 cm de raio (furo de ~22 cm)
+    const HOLE_R = 0.2, HOLE_LIFE = 0.8, BLAST_LIFE = 2.2, MAXH = 12;   // túnel da bala: 20 cm de raio (furo de ~40 cm)
     let tex = null, base = null, mat = null;
     const views = new Map(), cans = new Map(), holes = [];
     const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
