@@ -337,7 +337,10 @@
       const m = mats(), grp = new THREE.Group(); grp.position.set(l.x, 0, -l.y); grp.rotation.y = [0, -Math.PI / 2, Math.PI, Math.PI / 2][l.face] + Math.PI; g.add(grp);
       // no grupo: frente para +z local (depois da rotação, aponta para FACE[l.face])
       const W = 1.4, D = 0.7, Hh = 2.1;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(W, Hh, D), m.lockerB); body.position.y = Hh / 2; grp.add(body);
+      // corpo: o modelo 3D "armario" (src/propmdl.js) se existir, esticado para a mesma caixa; senão a caixa feita por código.
+      // As portas continuam por código (abrem e fecham); o modelo do armário deve vir sem portas (cortadas no Blender).
+      const mdl = window.PROPMDL && PROPMDL.mesh("armario", { w: W, h: Hh, d: D });
+      if (mdl) grp.add(mdl); else { const body = new THREE.Mesh(new THREE.BoxGeometry(W, Hh, D), m.lockerB); body.position.y = Hh / 2; grp.add(body); }
       const doors = [];
       for (const s of [-1, 1]) {
         const piv = new THREE.Group(); piv.position.set(s * W / 2, 0, D / 2 + 0.01); grp.add(piv);
