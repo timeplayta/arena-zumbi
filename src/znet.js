@@ -410,7 +410,8 @@
         e.innerHTML = st.players.map((p, i) => '<div class="coop-p"><i style="background:' + colorHex(shirtOf(p.id)) + '"></i><b>' + p.name.replace(/[<>&]/g, "") + "</b>" + (p.id === "p1" ? "<span>anfitrião</span>" : "") + (p.id === st.id ? "<span>você</span>" : "") + "</div>").join("");
         $("coopHint").textContent = st.host ? (st.started ? "Partida em andamento. Quem entrar agora cai direto no jogo." : "Quando todos entrarem, clique em Jogar (embaixo) para começar.") : (st.started ? "Partida em andamento." : "Aguardando o anfitrião iniciar a partida.");
       }
-      const pb = $("btnPlay"); if (pb) pb.textContent = on && !st.host ? "Aguardando anfitrião" : on ? (st.gm === "infect" ? "Iniciar infecção" : "Jogar em co-op") : "Jogar";
+      const dev = !!window.AZ_DEV, twSel = dev && S.mode === "predio";      // Zumbi Developer: o botão segue o modo escolhido (Laboratório / Prédio)
+      const pb = $("btnPlay"); if (pb) pb.textContent = twSel ? "Entrar no prédio" : on && !st.host ? "Aguardando anfitrião" : on ? (st.gm === "infect" ? "Iniciar infecção" : "Jogar em co-op") : dev ? "Entrar no laboratório" : "Jogar";
     }
     function lobbyList() { return Object.keys(lobby).map((id) => ({ id, name: lobby[id].name, team: lobby[id].team || 0, slot: lobby[id].slot || 0, spec: lobby[id].spec ? 1 : 0, bot: lobby[id].bot ? 1 : 0 })); }
     function pvPublic() { if (!st.pvp) return null; const c = Object.assign({}, st.pvp); c.pw = c.pw ? 1 : 0; return c; }

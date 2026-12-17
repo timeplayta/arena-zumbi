@@ -336,7 +336,15 @@
     $("btnToMenu2").hidden = pvp;
     setTimeout(() => { if (state === "dead") { $("dead").hidden = false; PvpUI.hud(game); } }, 900);
   }
-  $("btnPlay").addEventListener("click", startGame);
+  $("btnPlay").addEventListener("click", () => {
+    // Zumbi Developer com o Prédio escolhido: uma sala aberta (ex.: Infecção offline que ficou aberta ao voltar ao menu)
+    // fazia o botão começar uma partida normal da sala em vez do prédio
+    if (DevMode.ON && S.mode === "predio" && Coop.inRoom()) {
+      if (Coop.st.local) Coop.leave(true);                                   // sala offline com bots: fecha e entra no prédio
+      else { showTab("online"); Coop.toast("O Prédio é para um jogador: saia da sala para entrar no prédio."); return; }
+    }
+    startGame();
+  });
   $("btnResume").addEventListener("click", resume);
   $("btnRestart").addEventListener("click", () => (game && game.gm === "pvp" ? toMenu() : startGame()));
   $("btnToMenu1").addEventListener("click", toMenu);

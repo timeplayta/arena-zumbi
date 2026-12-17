@@ -196,6 +196,7 @@
       "Sala criada. Passe o nome (e a senha) aos amigos.": ["Room created. Share the name (and password) with your friends.", "Sala creada. Pasa el nombre (y la contraseña) a tus amigos."], "Você entrou na sala.": ["You joined the room.", "Entraste a la sala."],
       "Erro.": ["Error.", "Error."], "O anfitrião saiu da sala.": ["The host left the room.", "El anfitrión salió de la sala."], "Offline": ["Offline", "Sin conexión"], "Sala offline com bots.": ["Offline room with bots.", "Sala sin conexión con bots."],
       "Só o anfitrião inicia a partida.": ["Only the host can start the match.", "Solo el anfitrión inicia la partida."],
+      "O Prédio é para um jogador: saia da sala para entrar no prédio.": ["The Building is single-player: leave the room to enter the building.", "El Edificio es para un jugador: sal de la sala para entrar al edificio."],
       "Essa sala já existe. Escolha outro nome.": ["That room already exists. Pick another name.", "Esa sala ya existe. Elige otro nombre."], "Sala não encontrada. Confira o nome.": ["Room not found. Check the name.", "Sala no encontrada. Revisa el nombre."],
       // ---------- controles ----------
       "Celular": ["Mobile", "Móvil"], "Lado esquerdo": ["Left side", "Lado izquierdo"], "Arraste para andar. Empurre até o fim para correr": ["Drag to walk. Push all the way to run", "Arrastra para caminar. Empuja hasta el final para correr"],
